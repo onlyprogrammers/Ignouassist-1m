@@ -165,11 +165,11 @@ export default function HomePage() {
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <div>
               <Badge className="mb-6 bg-white/20 text-white border-white/30">Why Choose Us</Badge>
-              <h3 className="text-4xl md:text-5xl font-bold mb-8 leading-tight">
+              <h3 className="text-2xl md:text-3xl font-bold mb-4 leading-tight">
                 Why 50,000+ Students
                 <span className="text-yellow-300"> Trust Us</span>
               </h3>
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {[
                   {
                     icon: CheckCircle,
@@ -197,7 +197,7 @@ export default function HomePage() {
                       <feature.icon className="h-6 w-6 text-yellow-300" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-xl mb-2 group-hover:text-yellow-300 transition-colors">
+                      <h4 className="font-semibold text-base mb-2 group-hover:text-yellow-300 transition-colors">
                         {feature.title}
                       </h4>
                       <p className="text-blue-100 leading-relaxed">{feature.description}</p>
@@ -209,7 +209,7 @@ export default function HomePage() {
             <div className="relative">
               <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
                 <h4 className="text-2xl font-bold mb-6 text-center">Student Success Stats</h4>
-                <div className="grid grid-cols-2 gap-6">
+                <div className="flex flex-row gap-4 justify-between">
                   {[
                     { label: "Students Helped", value: "50,000+", icon: Users },
                     { label: "Success Rate", value: "95%", icon: TrendingUp },
@@ -218,8 +218,8 @@ export default function HomePage() {
                   ].map((stat, index) => (
                     <div key={index} className="text-center group">
                       <stat.icon className="h-8 w-8 mx-auto mb-2 text-yellow-300 group-hover:scale-110 transition-transform" />
-                      <div className="text-3xl font-bold text-yellow-300 mb-1">{stat.value}</div>
-                      <p className="text-blue-100 text-sm">{stat.label}</p>
+                      <div className="text-xl font-bold text-yellow-300 mb-1">{stat.value}</div>
+                      <p className="text-xs text-blue-100">{stat.label}</p>
                     </div>
                   ))}
                 </div>
@@ -234,27 +234,27 @@ export default function HomePage() {
         <div className="container mx-auto">
           <div className="text-center mb-16">
             <Badge className="mb-4 bg-green-100 text-green-700">Student Success Stories</Badge>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">What Our Students Say</h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">What Our Students Say</h2>
+            <p className="text-base text-gray-600 max-w-3xl mx-auto">
               Real stories from real students who achieved their dreams with our help
             </p>
           </div>
 
-          {/* Mobile: 1 column, Tablet: 2 columns, Desktop: 3 columns */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {/* Mobile: flex-row, Desktop: 3 columns */}
+          <div className="flex flex-row gap-4 overflow-x-auto md:grid md:grid-cols-3 md:gap-8">
             {[
               {
                 name: "Rahul Singh",
                 program: "BCA Graduate",
-                image: "/placeholder.svg?height=80&width=80",
+                image: "/placeholder.svg?height=60&width=60",
                 rating: 5,
                 comment:
-                  "IGNOU Hub transformed my academic journey! Their assignments helped me score 85% consistently. The support team is incredible!",
+                  "IGNOU Hub transformed my academic journey! Their assignments helped me score 85% consistently.",
               },
               {
                 name: "Priya Sharma",
                 program: "MBA Student",
-                image: "/placeholder.svg?height=80&width=80",
+                image: "/placeholder.svg?height=60&width=60",
                 rating: 5,
                 comment:
                   "The study notes are comprehensive and easy to understand. I'm on track to complete my MBA with distinction!",
@@ -262,36 +262,38 @@ export default function HomePage() {
               {
                 name: "Deepak Gupta",
                 program: "MA Graduate",
-                image: "/placeholder.svg?height=80&width=80",
+                image: "/placeholder.svg?height=60&width=60",
                 rating: 5,
                 comment:
-                  "Affordable pricing, excellent quality, and amazing support. The synopsis help was invaluable for my project work!",
+                  "Affordable pricing, excellent quality, and amazing support. The synopsis help was invaluable!",
               },
             ].map((testimonial, index) => (
               <Card
                 key={index}
-                className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+                className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 flex-shrink-0 w-64 md:w-auto"
               >
-                <CardHeader className="text-center p-8">
-                  <div className="relative mb-6">
+                <CardHeader className="text-center p-4 md:p-8">
+                  <div className="relative mb-3 md:mb-6">
                     <img
                       src={testimonial.image || "/placeholder.svg"}
                       alt={testimonial.name}
-                      className="w-20 h-20 rounded-full mx-auto border-4 border-blue-100"
+                      className="w-12 h-12 md:w-20 md:h-20 rounded-full mx-auto border-4 border-blue-100"
                     />
-                    <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-semibold">
+                    <div className="absolute -bottom-1 md:-bottom-2 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white px-2 py-0.5 md:px-3 md:py-1 rounded-full text-xs font-semibold">
                       Verified
                     </div>
                   </div>
-                  <div className="flex justify-center mb-4">
+                  <div className="flex justify-center mb-2 md:mb-4">
                     {[...Array(testimonial.rating)].map((_, i) => (
-                      <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                      <Star key={i} className="h-3 w-3 md:h-5 md:w-5 fill-yellow-400 text-yellow-400" />
                     ))}
                   </div>
-                  <p className="text-gray-600 mb-6 italic leading-relaxed">"{testimonial.comment}"</p>
+                  <p className="text-gray-600 mb-3 md:mb-6 italic leading-relaxed text-xs md:text-base">
+                    "{testimonial.comment}"
+                  </p>
                   <div>
-                    <h4 className="font-semibold text-lg text-gray-900">{testimonial.name}</h4>
-                    <p className="text-blue-600 font-medium">{testimonial.program}</p>
+                    <h4 className="font-semibold text-sm md:text-base text-gray-900">{testimonial.name}</h4>
+                    <p className="text-blue-600 font-medium text-xs md:text-base">{testimonial.program}</p>
                   </div>
                 </CardHeader>
               </Card>
@@ -327,7 +329,7 @@ export default function HomePage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="text-lg px-8 py-4 text-white border-white/50 hover:bg-white/10 hover:border-white transform hover:scale-105 transition-all duration-300"
+                className="text-lg px-8 py-4 text-white border-white/50 hover:bg-white/10 hover:border-white transform hover:scale-105 transition-all duration-300 bg-transparent"
               >
                 <Users className="mr-2 h-5 w-5" />
                 Talk to Expert

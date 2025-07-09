@@ -15,7 +15,7 @@ export default function HeroSlider() {
       subtitle: "AI-Powered Learning Platform",
       description:
         "Experience the future of distance learning with our advanced AI-driven study materials and personalized guidance.",
-      image: "/placeholder.svg?height=600&width=800",
+      image: "/placeholder.svg?height=400&width=600",
       gradient: "from-blue-600 via-purple-600 to-cyan-500",
       stats: { students: "50K+", success: "95%", courses: "500+" },
       cta: "Start Learning",
@@ -27,7 +27,7 @@ export default function HeroSlider() {
       subtitle: "Expert-Crafted Solutions",
       description:
         "Get access to premium assignments written by subject experts with guaranteed high scores and instant delivery.",
-      image: "/placeholder.svg?height=600&width=800",
+      image: "/placeholder.svg?height=400&width=600",
       gradient: "from-emerald-500 via-teal-500 to-blue-600",
       stats: { assignments: "10K+", rating: "4.9★", delivery: "24h" },
       cta: "Get Assignments",
@@ -39,7 +39,7 @@ export default function HeroSlider() {
       subtitle: "Your Success Gateway",
       description:
         "Track your progress, access grade cards, and connect with fellow students in our comprehensive academic ecosystem.",
-      image: "/placeholder.svg?height=600&width=800",
+      image: "/placeholder.svg?height=400&width=600",
       gradient: "from-pink-500 via-red-500 to-orange-500",
       stats: { grades: "A+", community: "25K", support: "24/7" },
       cta: "View Results",
@@ -63,14 +63,14 @@ export default function HeroSlider() {
   }
 
   return (
-    <div className="relative h-screen overflow-hidden bg-black">
+    <div className="relative h-[70vh] md:h-[80vh] overflow-hidden bg-black">
       {/* Animated Background */}
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
 
         {/* Floating Particles */}
         <div className="absolute inset-0">
-          {[...Array(50)].map((_, i) => (
+          {[...Array(30)].map((_, i) => (
             <div
               key={i}
               className="absolute w-1 h-1 bg-white rounded-full opacity-30 animate-pulse"
@@ -101,81 +101,81 @@ export default function HeroSlider() {
 
       {/* Slider Content */}
       <div className="relative h-full flex items-center">
-        <div className="container mx-auto px-4">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+        <div className="container mx-auto px-3 md:px-4">
+          <div className="grid lg:grid-cols-2 gap-6 md:gap-8 items-center">
             {/* Left Content */}
-            <div className="text-white space-y-8 z-10">
-              <div className="space-y-4">
+            <div className="text-white space-y-4 md:space-y-6 z-10">
+              <div className="space-y-2 md:space-y-3">
                 <Badge
-                  className={`bg-gradient-to-r ${slides[currentSlide].gradient} text-white border-0 px-4 py-2 text-sm font-medium`}
+                  className={`bg-gradient-to-r ${slides[currentSlide].gradient} text-white border-0 px-2 py-1 text-xs font-medium`}
                 >
-                  <Zap className="mr-2 h-4 w-4" />
+                  <Zap className="mr-1 h-3 w-3" />
                   {slides[currentSlide].subtitle}
                 </Badge>
 
-                <h1 className="text-5xl md:text-7xl font-bold leading-tight">
+                <h1 className="text-2xl md:text-4xl lg:text-5xl font-bold leading-tight">
                   <span className={`bg-gradient-to-r ${slides[currentSlide].gradient} bg-clip-text text-transparent`}>
                     {slides[currentSlide].title}
                   </span>
                 </h1>
 
-                <p className="text-xl md:text-2xl text-gray-300 leading-relaxed max-w-2xl">
+                <p className="text-sm md:text-base lg:text-lg text-gray-300 leading-relaxed max-w-xl">
                   {slides[currentSlide].description}
                 </p>
               </div>
 
               {/* Stats */}
-              <div className="grid grid-cols-3 gap-6">
+              <div className="grid grid-cols-3 gap-3 md:gap-4">
                 {Object.entries(slides[currentSlide].stats).map(([key, value], index) => (
                   <div key={key} className="text-center">
                     <div
-                      className={`text-2xl md:text-3xl font-bold bg-gradient-to-r ${slides[currentSlide].gradient} bg-clip-text text-transparent`}
+                      className={`text-lg md:text-xl lg:text-2xl font-bold bg-gradient-to-r ${slides[currentSlide].gradient} bg-clip-text text-transparent`}
                     >
                       {value}
                     </div>
-                    <div className="text-sm text-gray-400 capitalize">{key}</div>
+                    <div className="text-xs text-gray-400 capitalize">{key}</div>
                   </div>
                 ))}
               </div>
 
-              {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4">
+              {/* CTA Buttons - Now flex-row */}
+              <div className="flex flex-row gap-2 md:gap-3">
                 <Button
-                  size="lg"
-                  className={`bg-gradient-to-r ${slides[currentSlide].gradient} hover:opacity-90 text-white border-0 px-8 py-4 text-lg font-medium transform hover:scale-105 transition-all duration-300 shadow-2xl`}
+                  size="sm"
+                  className={`bg-gradient-to-r ${slides[currentSlide].gradient} hover:opacity-90 text-white border-0 px-4 py-2 text-sm font-medium transform hover:scale-105 transition-all duration-300 shadow-2xl flex-1 md:flex-none`}
                 >
                   {(() => {
                     const IconComponent = slides[currentSlide].ctaIcon
-                    return <IconComponent className="mr-2 h-5 w-5" />
+                    return <IconComponent className="mr-1 h-4 w-4" />
                   })()}
                   {slides[currentSlide].cta}
                 </Button>
 
                 <Button
-                  size="lg"
+                  size="sm"
                   variant="outline"
-                  className="border-2 border-white/30 text-white hover:bg-white/10 px-8 py-4 text-lg font-medium backdrop-blur-sm"
+                  className="border-2 border-white/30 text-white hover:bg-white/10 px-4 py-2 text-sm font-medium backdrop-blur-sm flex-1 md:flex-none bg-transparent"
                 >
-                  <Users className="mr-2 h-5 w-5" />
-                  Join Community
+                  <Users className="mr-1 h-4 w-4" />
+                  Join
                 </Button>
               </div>
             </div>
 
-            {/* Right Content - Image */}
+            {/* Right Content - Smaller Image */}
             <div className="relative">
               <div className="relative group">
                 {/* Glowing Border */}
                 <div
-                  className={`absolute -inset-1 bg-gradient-to-r ${slides[currentSlide].gradient} rounded-2xl blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse`}
+                  className={`absolute -inset-1 bg-gradient-to-r ${slides[currentSlide].gradient} rounded-xl blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200 animate-pulse`}
                 ></div>
 
-                {/* Image Container */}
-                <div className="relative bg-black rounded-2xl overflow-hidden">
+                {/* Image Container - Reduced size */}
+                <div className="relative bg-black rounded-xl overflow-hidden">
                   <img
                     src={slides[currentSlide].image || "/placeholder.svg"}
                     alt={slides[currentSlide].title}
-                    className="w-full h-96 md:h-[500px] object-cover transform group-hover:scale-105 transition-transform duration-700"
+                    className="w-full h-48 md:h-64 lg:h-80 object-cover transform group-hover:scale-105 transition-transform duration-700"
                   />
 
                   {/* Overlay */}
@@ -184,21 +184,21 @@ export default function HeroSlider() {
                   ></div>
 
                   {/* Floating Elements */}
-                  <div className="absolute top-4 right-4">
-                    <div className="bg-white/10 backdrop-blur-sm rounded-full p-3">
-                      <Star className="h-6 w-6 text-yellow-400 fill-yellow-400" />
+                  <div className="absolute top-2 right-2">
+                    <div className="bg-white/10 backdrop-blur-sm rounded-full p-2">
+                      <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Floating Cards */}
-              <div className="absolute -bottom-6 -left-6 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
-                <div className="flex items-center space-x-3">
+              {/* Floating Cards - Smaller */}
+              <div className="absolute -bottom-3 -left-3 bg-white/10 backdrop-blur-sm rounded-lg p-2 border border-white/20">
+                <div className="flex items-center space-x-2">
                   <div
-                    className={`w-3 h-3 rounded-full bg-gradient-to-r ${slides[currentSlide].gradient} animate-pulse`}
+                    className={`w-2 h-2 rounded-full bg-gradient-to-r ${slides[currentSlide].gradient} animate-pulse`}
                   ></div>
-                  <span className="text-white font-medium">Live Support</span>
+                  <span className="text-white font-medium text-xs">Live Support</span>
                 </div>
               </div>
             </div>
@@ -207,23 +207,23 @@ export default function HeroSlider() {
       </div>
 
       {/* Navigation */}
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex items-center space-x-4">
+      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center space-x-3">
         <Button
           variant="ghost"
           size="icon"
           onClick={prevSlide}
-          className="text-white hover:bg-white/10 border border-white/20 backdrop-blur-sm"
+          className="text-white hover:bg-white/10 border border-white/20 backdrop-blur-sm h-8 w-8"
         >
-          <ChevronLeft className="h-5 w-5" />
+          <ChevronLeft className="h-4 w-4" />
         </Button>
 
         {/* Dots */}
-        <div className="flex space-x-2">
+        <div className="flex space-x-1">
           {slides.map((_, index) => (
             <button
               key={index}
               onClick={() => setCurrentSlide(index)}
-              className={`w-3 h-3 rounded-full transition-all duration-300 ${
+              className={`w-2 h-2 rounded-full transition-all duration-300 ${
                 index === currentSlide
                   ? `bg-gradient-to-r ${slides[currentSlide].gradient}`
                   : "bg-white/30 hover:bg-white/50"
@@ -236,14 +236,14 @@ export default function HeroSlider() {
           variant="ghost"
           size="icon"
           onClick={nextSlide}
-          className="text-white hover:bg-white/10 border border-white/20 backdrop-blur-sm"
+          className="text-white hover:bg-white/10 border border-white/20 backdrop-blur-sm h-8 w-8"
         >
-          <ChevronRight className="h-5 w-5" />
+          <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
 
       {/* Progress Bar */}
-      <div className="absolute bottom-0 left-0 w-full h-1 bg-white/10">
+      <div className="absolute bottom-0 left-0 w-full h-0.5 bg-white/10">
         <div
           className={`h-full bg-gradient-to-r ${slides[currentSlide].gradient} transition-all duration-5000 ease-linear`}
           style={{ width: `${((currentSlide + 1) / slides.length) * 100}%` }}
