@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Input } from "@/components/ui/input"
 import { GraduationCap, Search, HelpCircle, MessageCircle } from "lucide-react"
+import { SlidingNavbar } from "@/components/sliding-navbar"
 
 export default function FAQPage() {
   const faqCategories = [
@@ -157,41 +158,7 @@ export default function FAQPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
       {/* Navigation */}
-      <nav className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center space-x-2">
-              <GraduationCap className="h-8 w-8 text-blue-600" />
-              <span className="text-2xl font-bold text-gray-900">IGNOU Hub</span>
-            </Link>
-            <div className="hidden md:flex items-center space-x-6">
-              <Link href="/" className="text-gray-600 hover:text-blue-600 transition-colors">
-                Home
-              </Link>
-              <Link href="/services" className="text-gray-600 hover:text-blue-600 transition-colors">
-                Services
-              </Link>
-              <Link href="/about" className="text-gray-600 hover:text-blue-600 transition-colors">
-                About
-              </Link>
-              <Link href="/contact" className="text-gray-600 hover:text-blue-600 transition-colors">
-                Contact
-              </Link>
-              <Link href="/faq" className="text-blue-600 font-medium">
-                FAQ
-              </Link>
-            </div>
-            <div className="flex items-center space-x-3">
-              <Link href="/signin">
-                <Button variant="outline">Sign In</Button>
-              </Link>
-              <Link href="/signup">
-                <Button>Sign Up</Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <SlidingNavbar />
 
       {/* Hero Section */}
       <section className="py-16 px-4">
