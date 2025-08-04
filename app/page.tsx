@@ -23,17 +23,28 @@ import {
   TrendingUp,
   Heart,
 } from "lucide-react"
+import Head from "next/head"
+import { use, useEffect, useState } from "react"
 
 export default function HomePage() {
+
+
+
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+      <Head>
+        <title>Home - IGNOU Assist</title>
+        <meta name="description" content="Your one-stop solution for IGNOU assignments, study materials, and more." />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@450" />
+      </Head>
       <SlidingNavbar />
 
       {/* Hero Slider */}
       <HeroSlider />
 
       {/* Services Grid */}
-      <section className="py-20 px-4 bg-white relative">
+      <section className="py-14 px-4 bg-white relative">
         <div className="container mx-auto">
           <div className="text-center mb-16">
             <Badge className="mb-4 bg-blue-100 text-blue-700">Our Services</Badge>
@@ -207,9 +218,9 @@ export default function HomePage() {
               </div>
             </div>
             <div className="relative">
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
-                <h4 className="text-2xl font-bold mb-6 text-center">Student Success Stats</h4>
-                <div className="flex flex-row gap-4 justify-between">
+              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/20">
+                <h4 className="text-xl font-bold mb-3 text-center">Student Success Stats</h4>
+                <div className="flex flex-row gap-2 justify-between">
                   {[
                     { label: "Students Helped", value: "50,000+", icon: Users },
                     { label: "Success Rate", value: "95%", icon: TrendingUp },
@@ -217,8 +228,8 @@ export default function HomePage() {
                     { label: "Years Experience", value: "10+", icon: Award },
                   ].map((stat, index) => (
                     <div key={index} className="text-center group">
-                      <stat.icon className="h-8 w-8 mx-auto mb-2 text-yellow-300 group-hover:scale-110 transition-transform" />
-                      <div className="text-xl font-bold text-yellow-300 mb-1">{stat.value}</div>
+                      <stat.icon className="h-5 w-5 mx-auto mb-2 text-yellow-300 group-hover:scale-110 transition-transform" />
+                      <div className="text-lg font-bold text-yellow-300 mb-1">{stat.value}</div>
                       <p className="text-xs text-blue-100">{stat.label}</p>
                     </div>
                   ))}

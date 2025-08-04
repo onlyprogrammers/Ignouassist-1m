@@ -51,13 +51,11 @@ export default function ProductCard({
       <CardContent className="p-2 lg:p-4">
         {/* Image Section */}
         <div className="relative mb-2 lg:mb-3">
-          <Link href={itemLink}>
             <img
               src={image || "/placeholder.svg"}
               alt={title}
               className="w-full h-32 lg:h-48 object-cover rounded-lg group-hover:scale-105 transition-transform duration-300"
             />
-          </Link>
 
           {/* Badges */}
           <div className="absolute top-1 lg:top-2 left-1 lg:left-2 flex flex-col gap-1">

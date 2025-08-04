@@ -7,6 +7,16 @@ import { ChevronLeft, ChevronRight, Play, Zap, Star, BookOpen, Trophy, Users } f
 
 export default function HeroSlider() {
   const [currentSlide, setCurrentSlide] = useState(0)
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 500)
+    }
+    window.addEventListener("resize", handleResize)
+    handleResize() // Initial check
+    return () => window.removeEventListener("resize", handleResize)
+  }, [])
 
   const slides = [
     {
@@ -63,7 +73,7 @@ export default function HeroSlider() {
   }
 
   return (
-    <div className="relative h-[70vh] md:h-[80vh] overflow-hidden bg-black">
+    <div className="relative h-[max-content] md:h-[80vh] p-1 py-3 overflow-hidden bg-black">
       {/* Animated Background */}
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
@@ -102,7 +112,7 @@ export default function HeroSlider() {
       {/* Slider Content */}
       <div className="relative h-full flex items-center">
         <div className="container mx-auto px-3 md:px-4">
-          <div className="grid lg:grid-cols-2 gap-6 md:gap-8 items-center">
+          <div className="grid lg:grid-cols-2 gap-6 md:gap-8 items-center flex-col-reverse md:flex-row" style={{ display: isMobile ? "flex" : "grid", flexDirection: isMobile ? "column-reverse" : "row" }}>
             {/* Left Content */}
             <div className="text-white space-y-4 md:space-y-6 z-10">
               <div className="space-y-2 md:space-y-3">
@@ -176,6 +186,7 @@ export default function HeroSlider() {
                     src={slides[currentSlide].image || "/placeholder.svg"}
                     alt={slides[currentSlide].title}
                     className="w-full h-48 md:h-64 lg:h-80 object-cover transform group-hover:scale-105 transition-transform duration-700"
+                    style={{ width: isMobile ? "100vw" : "100%" }}
                   />
 
                   {/* Overlay */}
