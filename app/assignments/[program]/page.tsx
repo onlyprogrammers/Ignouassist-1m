@@ -304,7 +304,7 @@ export default function ProgramPage({ params }: { params: { program: string } })
               <h3 className="text-lg lg:text-xl font-bold text-gray-900 mb-2">Program Statistics</h3>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+            <div className="grid grid-rows-2 lg:grid-cols-4 gap-4 text-center mobflex">
               <div>
                 <div className="text-2xl lg:text-3xl font-bold text-blue-600 mb-1">
                   {currentProgram.semesters.length}

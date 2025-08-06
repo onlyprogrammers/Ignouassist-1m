@@ -321,8 +321,8 @@ export default function SemesterAssignmentsPage({ params }: { params: { program:
 
       {/* Quick Stats */}
       <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-        <div className="container mx-auto px-4 py-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+        <div className="container mx-auto px-4 py-3">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 text-center mobflex">
             <div>
               <div className="text-2xl lg:text-3xl font-bold mb-1">{filteredAssignments.length}</div>
               <div className="text-sm text-blue-100">Assignments</div>

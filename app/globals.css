@@ -320,3 +320,12 @@ html {
 .glitch-effect:hover {
   animation: glitch 0.3s ease-in-out;
 }
+
+
+@media  (max-width:500px){
+  
+  .mobflex{
+    display: flex !important;
+  }
+  
+}

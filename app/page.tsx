@@ -44,15 +44,15 @@ export default function HomePage() {
       <HeroSlider />
 
       {/* Services Grid */}
-      <section className="py-14 px-4 bg-white relative">
+      <section className="py-8 px-4 bg-white relative">
         <div className="container mx-auto">
-          <div className="text-center mb-16">
+          <div className="text-center mb-4">
             <Badge className="mb-4 bg-blue-100 text-blue-700">Our Services</Badge>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+            <h2 className="text-xl md:text-5xl font-bold text-gray-900 mb-4">
               Everything You Need for
               <span className="text-blue-600"> IGNOU Success</span>
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+            <p className="text-sm text-gray-600 max-w-3xl mx-auto">
               From assignments to grade cards, we provide comprehensive support for your entire academic journey
             </p>
           </div>
@@ -241,7 +241,7 @@ export default function HomePage() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-20 px-4 bg-gray-50">
+      <section className="py-6 px-4 bg-gray-50">
         <div className="container mx-auto">
           <div className="text-center mb-16">
             <Badge className="mb-4 bg-green-100 text-green-700">Student Success Stories</Badge>
@@ -314,23 +314,23 @@ export default function HomePage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 px-4 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white relative overflow-hidden">
+      <section className="py-10 px-4 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-black/20"></div>
         <div className="container mx-auto text-center relative z-10">
-          <h3 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+          <h3 className="text-2xl md:text-5xl font-bold mb-3 leading-tight">
             Ready to Start Your
             <span className="text-yellow-300"> Success Story?</span>
           </h3>
-          <p className="text-xl mb-8 opacity-90 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-sm mb-8 opacity-90 max-w-3xl mx-auto leading-relaxed">
             Join thousands of successful students and get access to premium study materials, expert guidance, and 24/7
             support for your IGNOU journey
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/signup">
               <Button
-                size="lg"
+                size="sm"
                 variant="secondary"
-                className="text-lg px-8 py-4 bg-white text-blue-600 hover:bg-gray-100 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
+                className="text-sm px-8 py-4 bg-white text-blue-600 hover:bg-gray-100 shadow-xl hover:shadow-2xl transform hover:scale-105 transition-all duration-300"
               >
                 <Zap className="mr-2 h-5 w-5" />
                 Start Free Trial
@@ -338,9 +338,9 @@ export default function HomePage() {
             </Link>
             <Link href="/contact">
               <Button
-                size="lg"
+                size="sm"
                 variant="outline"
-                className="text-lg px-8 py-4 text-white border-white/50 hover:bg-white/10 hover:border-white transform hover:scale-105 transition-all duration-300 bg-transparent"
+                className="text-sm px-8 py-4 text-white border-white/50 hover:bg-white/10 hover:border-white transform hover:scale-105 transition-all duration-300 bg-transparent"
               >
                 <Users className="mr-2 h-5 w-5" />
                 Talk to Expert

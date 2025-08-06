@@ -84,20 +84,20 @@ export default function AssignmentsPage() {
 
       {/* Header */}
       <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-        <div className="container mx-auto px-4 py-8 lg:py-12">
+        <div className="container mx-auto px-4 py-4 lg:py-8">
           <div className="text-center">
             <div className="inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-2 mb-4">
               <GraduationCap className="h-5 w-5" />
               <span className="text-sm font-medium">IGNOU Assignments</span>
             </div>
-            <h1 className="text-3xl lg:text-5xl font-bold mb-4">Find Your Program Assignments</h1>
-            <p className="text-blue-100 text-lg lg:text-xl max-w-2xl mx-auto">
+            <h1 className="text-lg lg:text-2xl font-bold mb-2">Find Your Program Assignments</h1>
+            <p className="text-blue-100 text-sm lg:text-xl max-w-2xl mx-auto">
               Download high-quality assignments for all IGNOU programs with detailed solutions and explanations
             </p>
           </div>
 
-          <div className="flex justify-center mt-8">
-            <div className="flex items-center gap-6 text-sm">
+          <div className="flex justify-center mt-4">
+            <div className="flex items-center gap-4 text-sm">
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4" />
                 <span>50K+ Downloads</span>
@@ -117,9 +117,9 @@ export default function AssignmentsPage() {
 
       {/* Search Bar */}
       <div className="bg-white border-b shadow-sm">
-        <div className="container mx-auto px-4 py-4">
+        <div className="container mx-auto px-4 py-2">
           <div className="max-w-2xl mx-auto relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
             <Input
               placeholder="Search for programs, subjects, or assignment codes..."
               className="pl-12 h-12 text-base border-gray-300 focus:border-blue-500"
@@ -128,10 +128,10 @@ export default function AssignmentsPage() {
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8 lg:py-12">
+      <div className="container mx-auto px-4 py-4 lg:py-12">
         {/* Popular Programs */}
-        <div className="mb-12">
-          <div className="text-center mb-8">
+        <div className="mb-8">
+          <div className="text-center mb-4">
             <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4">Popular Programs</h2>
             <p className="text-gray-600 text-lg">Most downloaded assignments by our students</p>
           </div>
