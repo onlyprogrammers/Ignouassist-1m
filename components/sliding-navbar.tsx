@@ -74,7 +74,7 @@ export function SlidingNavbar() {
               ))}
             </div>
 
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
               <Link href="/signin">
                 <Button
                   variant="outline"
@@ -125,7 +125,7 @@ export function SlidingNavbar() {
                   </div>
 
                   {/* Navigation Items - Reduced spacing */}
-                  <div className="flex-1 py-3">
+                  <div className="flex-1 py-3 overflow-y-auto">
                     <div className="space-y-1 px-3">
                       {navItems.map((item, index) => (
                         <Link

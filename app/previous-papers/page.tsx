@@ -1,149 +1,223 @@
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Filter, FileText, Calendar } from "lucide-react"
+import { Card, CardContent } from "@/components/ui/card"
 import { SlidingNavbar } from "@/components/sliding-navbar"
-import ProductCard from "@/components/product-card"
+import { GraduationCap, Search, TrendingUp, Users, Star } from "lucide-react"
+import { Input } from "@/components/ui/input"
+import Link from "next/link"
 
-export default function PreviousPapersPage() {
-  const papers = [
+export default function question-papersPage() {
+  const popularPrograms = [
     {
-      id: "1",
-      code: "BEGC-101",
-      title: "An Introduction to Literature - June 2023",
-      program: "BA",
-      semester: "1st",
-      price: 0,
-      type: "free" as const,
-      rating: 4.6,
-      reviews: 2800,
-      downloads: 8900,
-      description: "Previous year question paper with detailed solutions and marking scheme",
-      image: "/placeholder.svg?height=200&width=300",
-      category: "paper" as const,
-    },
-    {
-      id: "2",
-      code: "BCS-011",
-      title: "Computer Basics - December 2023",
-      program: "BCA",
-      semester: "1st",
-      price: 49,
-      originalPrice: 99,
-      type: "premium" as const,
+      code: "BCA",
+      name: "Bachelor of Computer Applications",
+      slug: "bca",
+      students: "25K+",
       rating: 4.8,
-      reviews: 1900,
-      downloads: 5600,
-      description: "Latest question paper with complete solutions and exam pattern analysis",
-      image: "/placeholder.svg?height=200&width=300",
-      category: "paper" as const,
+      question-papers: 120,
+      color: "bg-blue-500",
+      textColor: "text-blue-600",
+      bgColor: "bg-blue-50",
     },
     {
-      id: "3",
-      code: "BCOS-183",
-      title: "Computer Application - June 2023",
-      program: "B.Com",
-      semester: "1st",
-      price: 0,
-      type: "free" as const,
+      code: "MCA",
+      name: "Master of Computer Applications",
+      slug: "mca",
+      students: "15K+",
+      rating: 4.7,
+      question-papers: 80,
+      color: "bg-purple-500",
+      textColor: "text-purple-600",
+      bgColor: "bg-purple-50",
+    },
+    {
+      code: "BA",
+      name: "Bachelor of Arts",
+      slug: "ba",
+      students: "30K+",
+      rating: 4.6,
+      question-papers: 150,
+      color: "bg-green-500",
+      textColor: "text-green-600",
+      bgColor: "bg-green-50",
+    },
+    {
+      code: "BCOM",
+      name: "Bachelor of Commerce",
+      slug: "bcom",
+      students: "20K+",
       rating: 4.5,
-      reviews: 3200,
-      downloads: 11200,
-      description: "Previous year paper with business application focus and detailed answers",
-      image: "/placeholder.svg?height=200&width=300",
-      category: "paper" as const,
+      question-papers: 100,
+      color: "bg-orange-500",
+      textColor: "text-orange-600",
+      bgColor: "bg-orange-50",
     },
     {
-      id: "4",
-      code: "MCS-011",
-      title: "Problem Solving - December 2023",
-      program: "MCA",
-      semester: "1st",
-      price: 79,
-      originalPrice: 149,
-      type: "premium" as const,
-      rating: 4.9,
-      reviews: 1200,
-      downloads: 3400,
-      description: "Programming question paper with code solutions and algorithm explanations",
-      image: "/placeholder.svg?height=200&width=300",
-      category: "paper" as const,
+      code: "BBA",
+      name: "Bachelor of Business Administration",
+      slug: "bba",
+      students: "18K+",
+      rating: 4.4,
+      question-papers: 90,
+      color: "bg-pink-500",
+      textColor: "text-pink-600",
+      bgColor: "bg-pink-50",
     },
   ]
 
+  const otherPrograms = [
+    { code: "BSC", name: "Bachelor of Science", slug: "bsc" },
+    { code: "MSC", name: "Master of Science", slug: "msc" },
+    { code: "BED", name: "Bachelor of Education", slug: "bed" },
+    { code: "MED", name: "Master of Education", slug: "med" },
+    { code: "MBA", name: "Master of Business Administration", slug: "mba" },
+    { code: "MCOM", name: "Master of Commerce", slug: "mcom" },
+    { code: "BTS", name: "Bachelor of Tourism Studies", slug: "bts" },
+    { code: "MTS", name: "Master of Tourism Studies", slug: "mts" },
+    { code: "BLIS", name: "Bachelor of Library and Information Science", slug: "blis" },
+    { code: "MLIS", name: "Master of Library and Information Science", slug: "mlis" },
+    { code: "PGDCA", name: "Post Graduate Diploma in Computer Applications", slug: "pgdca" },
+    { code: "PGDIBO", name: "Post Graduate Diploma in International Business Operations", slug: "pgdibo" },
+  ]
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
       <SlidingNavbar />
 
       {/* Header */}
-      <div className="bg-white/80 backdrop-blur-sm border-b border-purple-200">
-        <div className="container mx-auto px-2 lg:px-4 py-3 lg:py-6">
-          <div className="flex items-center gap-2 lg:gap-3 mb-2 lg:mb-4">
-            <div className="relative">
-              <FileText className="h-6 w-6 lg:h-8 lg:w-8 text-purple-600" />
-              <Calendar className="absolute -bottom-1 -right-1 h-3 w-3 lg:h-4 lg:w-4 text-pink-500" />
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
+        <div className="container mx-auto px-4 py-4 lg:py-8">
+          <div className="text-center">
+            <div className="inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-2 mb-4">
+              <GraduationCap className="h-5 w-5" />
+              <span className="text-sm font-medium">IGNOU question-papers</span>
             </div>
-            <h1 className="text-xl lg:text-3xl font-bold text-gray-900">Previous Question Papers</h1>
+            <h1 className="text-lg lg:text-2xl font-bold mb-2">Find Your Program question-papers</h1>
+            <p className="text-blue-100 text-sm lg:text-xl max-w-2xl mx-auto">
+              Download high-quality question-papers for all IGNOU programs with detailed solutions and explanations
+            </p>
           </div>
-          <p className="text-sm lg:text-lg text-gray-600">Past exam papers with solutions to boost your preparation</p>
-        </div>
-      </div>
 
-      {/* Filters */}
-      <div className="bg-white/60 backdrop-blur-sm border-b border-purple-100">
-        <div className="container mx-auto px-2 lg:px-4 py-2 lg:py-4">
-          <div className="flex flex-col lg:flex-row gap-2 lg:gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-2 lg:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <Input
-                  placeholder="Search question papers..."
-                  className="pl-8 lg:pl-10 h-8 lg:h-10 text-sm border-purple-200 focus:border-purple-400"
-                />
+          <div className="flex justify-center mt-4">
+            <div className="flex items-center gap-4 text-sm">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="h-4 w-4" />
+                <span>50K+ Downloads</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4" />
+                <span>25K+ Students</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Star className="h-4 w-4 fill-current" />
+                <span>4.8 Rating</span>
               </div>
             </div>
-            <div className="flex gap-2">
-              <Select>
-                <SelectTrigger className="w-20 lg:w-28 h-8 lg:h-10 text-xs lg:text-sm border-purple-200">
-                  <SelectValue placeholder="Year" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="2023">2023</SelectItem>
-                  <SelectItem value="2022">2022</SelectItem>
-                  <SelectItem value="2021">2021</SelectItem>
-                  <SelectItem value="2020">2020</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select>
-                <SelectTrigger className="w-24 lg:w-32 h-8 lg:h-10 text-xs lg:text-sm border-purple-200">
-                  <SelectValue placeholder="Program" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  <SelectItem value="ba">BA</SelectItem>
-                  <SelectItem value="bca">BCA</SelectItem>
-                  <SelectItem value="bcom">B.Com</SelectItem>
-                  <SelectItem value="mca">MCA</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 lg:h-10 px-2 lg:px-4 border-purple-200 hover:bg-purple-50 bg-transparent"
-              >
-                <Filter className="h-3 w-3 lg:h-4 lg:w-4" />
-              </Button>
-            </div>
           </div>
         </div>
       </div>
 
-      {/* Products Grid */}
-      <div className="container mx-auto px-2 lg:px-4 py-3 lg:py-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-6">
-          {papers.map((paper) => (
-            <ProductCard key={paper.id} {...paper} />
-          ))}
+      {/* Search Bar */}
+      <div className="bg-white border-b shadow-sm">
+        <div className="container mx-auto px-4 py-2">
+          <div className="max-w-2xl mx-auto relative">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Input
+              placeholder="Search for programs, subjects, or question-paper codes..."
+              className="pl-12 h-12 text-base border-gray-300 focus:border-blue-500"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 py-4 lg:py-12">
+        {/* Popular Programs */}
+        <div className="mb-8">
+          <div className="text-center mb-4">
+            <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4">Popular Programs</h2>
+            <p className="text-gray-600 text-lg">Most downloaded question-papers by our students</p>
+          </div>
+
+          <div className="grid grid-cols-4 md:grid-cols-5 lg:grid-cols-5 gap-3 md:gap-6">
+            {popularPrograms.map((program) => (
+              <Link key={program.code} href={`/question-papers/${program.slug}`}>
+                <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer border-0 shadow-lg hover:scale-105">
+                  <CardContent className="p-3 md:p-6 text-center">
+                    <div
+                      className={`w-12 h-12 md:w-16 md:h-16 ${program.color} rounded-full flex items-center justify-center mx-auto mb-2 md:mb-4 group-hover:scale-110 transition-transform`}
+                    >
+                      <span className="text-white font-bold text-sm md:text-lg">{program.code}</span>
+                    </div>
+                    <h3 className="font-bold text-gray-900 text-xs md:text-sm mb-1 md:mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors">
+                      {program.name}
+                    </h3>
+                    <div className="space-y-1 text-xs text-gray-500">
+                      <div className="flex items-center justify-center gap-1">
+                        <Users className="h-3 w-3" />
+                        <span>{program.students}</span>
+                      </div>
+                      <div className="flex items-center justify-center gap-1">
+                        <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                        <span>{program.rating}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Other Programs */}
+        <div>
+          <div className="text-center mb-8">
+            <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4">All Programs</h2>
+            <p className="text-gray-600 text-lg">Browse question-papers for all IGNOU programs</p>
+          </div>
+
+          <div className="grid grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-4">
+            {otherPrograms.map((program) => (
+              <Link key={program.code} href={`/question-papers/${program.slug}`}>
+                <Card className="group hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105">
+                  <CardContent className="p-3 md:p-4 text-center">
+                    <div className="w-10 h-10 md:w-12 md:h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-2 group-hover:bg-blue-100 transition-colors">
+                      <span className="text-gray-600 font-semibold text-xs md:text-sm group-hover:text-blue-600">
+                        {program.code}
+                      </span>
+                    </div>
+                    <h3 className="font-medium text-gray-900 text-xs line-clamp-2 group-hover:text-blue-600 transition-colors">
+                      {program.name}
+                    </h3>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Stats Section */}
+        <div className="mt-16 bg-white rounded-2xl shadow-lg p-6 lg:p-8">
+          <div className="text-center mb-8">
+            <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">Why Choose Our question-papers?</h3>
+            <p className="text-gray-600">Trusted by thousands of IGNOU students</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 text-center">
+            <div>
+              <div className="text-3xl lg:text-4xl font-bold text-blue-600 mb-2">500+</div>
+              <div className="text-gray-600">Programs Covered</div>
+            </div>
+            <div>
+              <div className="text-3xl lg:text-4xl font-bold text-green-600 mb-2">10K+</div>
+              <div className="text-gray-600">question-papers</div>
+            </div>
+            <div>
+              <div className="text-3xl lg:text-4xl font-bold text-purple-600 mb-2">4.8</div>
+              <div className="text-gray-600">Average Rating</div>
+            </div>
+            <div>
+              <div className="text-3xl lg:text-4xl font-bold text-orange-600 mb-2">95%</div>
+              <div className="text-gray-600">Success Rate</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

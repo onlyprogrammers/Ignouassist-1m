@@ -145,19 +145,19 @@ export default function HomePage() {
                 </div>
                 <CardHeader className="text-center p-3 lg:p-6">
                   <div
-                    className={`w-8 h-8 lg:w-16 lg:h-16 mx-auto mb-2 lg:mb-4 rounded-full bg-gradient-to-r from-${service.color}-100 to-${service.color}-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
+                    className={` flex flex-wrap w-[max-content] gap-2 h-auto lg:w-[max-content] lg:h-8 mx-auto mb-1 lg:mb-4 rounded-full bg-gradient-to-r from-${service.color}-100 to-${service.color}-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
                   >
-                    <service.icon className={`h-4 w-4 lg:h-8 lg:w-8 text-${service.color}-600`} />
+                    <service.icon className={`h-4 w-4 lg:h-4 lg:w-4 text-${service.color}-600`} />
+                    <CardTitle className="text-sm lg:text-xl mb-1 lg:mb-2 group-hover:text-blue-600 transition-colors">
+                      {service.title}
+                    </CardTitle>
                   </div>
-                  <CardTitle className="text-sm lg:text-xl mb-1 lg:mb-2 group-hover:text-blue-600 transition-colors">
-                    {service.title}
-                  </CardTitle>
                   <CardDescription className="text-xs lg:text-base text-gray-600 leading-relaxed hidden lg:block">
                     {service.description}
                   </CardDescription>
                   <Button
                     variant="ghost"
-                    className="mt-2 lg:mt-4 text-xs lg:text-base group-hover:bg-blue-50 group-hover:text-blue-600 p-1 lg:p-2"
+                    className="mt-1 lg:mt-4 text-xs lg:text-base group-hover:bg-blue-50 group-hover:text-blue-600 p-1 lg:p-2"
                   >
                     Learn More{" "}
                     <ArrowRight className="ml-1 lg:ml-2 h-3 w-3 lg:h-4 lg:w-4 group-hover:translate-x-1 transition-transform" />
