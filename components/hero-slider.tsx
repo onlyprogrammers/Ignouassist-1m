@@ -4,6 +4,11 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ChevronLeft, ChevronRight, Play, Zap, Star, BookOpen, Trophy, Users } from "lucide-react"
+import slider1 from '@/components/images/logos/slider1.png'
+import slider2 from '@/components/images/logos/slider2.png'
+import slider3 from '@/components/images/logos/slider3.png'
+import Image from "next/image"
+import Link from "next/link"
 
 export default function HeroSlider() {
   const [currentSlide, setCurrentSlide] = useState(0)
@@ -25,11 +30,12 @@ export default function HeroSlider() {
       subtitle: "AI-Powered Learning Platform",
       description:
         "Experience the future of distance learning with our advanced AI-driven study materials and personalized guidance.",
-      image: "/placeholder.svg?height=400&width=600",
+      image: slider1,
       gradient: "from-blue-600 via-purple-600 to-cyan-500",
       stats: { students: "50K+", success: "95%", courses: "500+" },
       cta: "Start Learning",
       ctaIcon: Play,
+      href: "browse"
     },
     {
       id: 2,
@@ -37,11 +43,12 @@ export default function HeroSlider() {
       subtitle: "Expert-Crafted Solutions",
       description:
         "Get access to premium assignments written by subject experts with guaranteed high scores and instant delivery.",
-      image: "/placeholder.svg?height=400&width=600",
+      image: slider2,
       gradient: "from-emerald-500 via-teal-500 to-blue-600",
       stats: { assignments: "10K+", rating: "4.9★", delivery: "24h" },
       cta: "Get Assignments",
       ctaIcon: BookOpen,
+      href: "/assignments"
     },
     {
       id: 3,
@@ -49,11 +56,12 @@ export default function HeroSlider() {
       subtitle: "Your Success Gateway",
       description:
         "Track your progress, access grade cards, and connect with fellow students in our comprehensive academic ecosystem.",
-      image: "/placeholder.svg?height=400&width=600",
+      image: slider3,
       gradient: "from-pink-500 via-red-500 to-orange-500",
       stats: { grades: "A+", community: "25K", support: "24/7" },
       cta: "View Results",
       ctaIcon: Trophy,
+      href: "/gradecard"
     },
   ]
 
@@ -150,16 +158,20 @@ export default function HeroSlider() {
 
               {/* CTA Buttons - Now flex-row */}
               <div className="flex flex-row gap-2 md:gap-3">
-                <Button
-                  size="sm"
-                  className={`bg-gradient-to-r ${slides[currentSlide].gradient} hover:opacity-90 text-white border-0 px-4 py-2 text-sm font-medium transform hover:scale-105 transition-all duration-300 shadow-2xl flex-1 md:flex-none`}
+                <Link
+                  href={slides[currentSlide].href}
                 >
-                  {(() => {
-                    const IconComponent = slides[currentSlide].ctaIcon
-                    return <IconComponent className="mr-1 h-4 w-4" />
-                  })()}
-                  {slides[currentSlide].cta}
-                </Button>
+                  <Button
+                    size="sm"
+                    className={`bg-gradient-to-r ${slides[currentSlide].gradient} hover:opacity-90 text-white border-0 px-4 py-2 text-sm font-medium transform hover:scale-105 transition-all duration-300 shadow-2xl flex-1 md:flex-none`}
+                  >
+                    {(() => {
+                      const IconComponent = slides[currentSlide].ctaIcon
+                      return <IconComponent className="mr-1 h-4 w-4" />
+                    })()}
+                    {slides[currentSlide].cta}
+                  </Button>
+                </Link>
 
                 <Button
                   size="sm"
@@ -182,7 +194,7 @@ export default function HeroSlider() {
 
                 {/* Image Container - Reduced size */}
                 <div className="relative bg-black rounded-xl overflow-hidden">
-                  <img
+                  <Image
                     src={slides[currentSlide].image || "/placeholder.svg"}
                     alt={slides[currentSlide].title}
                     className="w-full h-48 md:h-64 lg:h-80 object-cover transform group-hover:scale-105 transition-transform duration-700"
@@ -234,11 +246,10 @@ export default function HeroSlider() {
             <button
               key={index}
               onClick={() => setCurrentSlide(index)}
-              className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                index === currentSlide
+              className={`w-2 h-2 rounded-full transition-all duration-300 ${index === currentSlide
                   ? `bg-gradient-to-r ${slides[currentSlide].gradient}`
                   : "bg-white/30 hover:bg-white/50"
-              }`}
+                }`}
             />
           ))}
         </div>

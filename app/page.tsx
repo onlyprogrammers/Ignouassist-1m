@@ -25,6 +25,18 @@ import {
 } from "lucide-react"
 import Head from "next/head"
 import { use, useEffect, useState } from "react"
+import box1 from '@/components/images/logos/box1.png'
+import box2 from '@/components/images/logos/box2.png'
+import box3 from '@/components/images/logos/box3.png'
+import box4 from '@/components/images/logos/box4.png'
+import box5 from '@/components/images/logos/box5.png'
+import box6 from '@/components/images/logos/box6.png'
+import box7 from '@/components/images/logos/box7.png'
+import box8 from '@/components/images/logos/box8.png'
+import Image from "next/image"
+
+
+
 
 export default function HomePage() {
 
@@ -58,7 +70,7 @@ export default function HomePage() {
           </div>
 
           {/* Mobile: 2-column grid, Desktop: 4-column grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-8">
             {[
               {
                 icon: FileText,
@@ -66,7 +78,8 @@ export default function HomePage() {
                 description: "Expert-written assignments with guaranteed high scores",
                 color: "blue",
                 badge: "Most Popular",
-                image: "/placeholder.svg?height=200&width=300",
+                image: box1,
+                href: "/assignments"
               },
               {
                 icon: BookOpen,
@@ -74,7 +87,8 @@ export default function HomePage() {
                 description: "Comprehensive notes simplified for easy understanding",
                 color: "green",
                 badge: "Free Available",
-                image: "/placeholder.svg?height=200&width=300",
+                image: box2,
+                href: "/notes"
               },
               {
                 icon: Search,
@@ -82,7 +96,8 @@ export default function HomePage() {
                 description: "Expert guidance for project work and dissertations",
                 color: "purple",
                 badge: "Expert Support",
-                image: "/placeholder.svg?height=200&width=300",
+                image: box3,
+                href: "/synopsis"
               },
               {
                 icon: Download,
@@ -90,7 +105,8 @@ export default function HomePage() {
                 description: "Books, papers, and resources for comprehensive preparation",
                 color: "orange",
                 badge: "Instant Access",
-                image: "/placeholder.svg?height=200&width=300",
+                image: box4,
+                href: "/study-materials"
               },
               {
                 icon: Trophy,
@@ -98,7 +114,8 @@ export default function HomePage() {
                 description: "Easy access to results and academic progress tracking",
                 color: "red",
                 badge: "Real-time",
-                image: "/placeholder.svg?height=200&width=300",
+                image: box5,
+                href: "/gradecard"
               },
               {
                 icon: Calendar,
@@ -106,7 +123,8 @@ export default function HomePage() {
                 description: "Latest exam schedules and important notifications",
                 color: "indigo",
                 badge: "Always Updated",
-                image: "/placeholder.svg?height=200&width=300",
+                image: box6,
+                href: "/examupdates"
               },
               {
                 icon: Users,
@@ -114,7 +132,8 @@ export default function HomePage() {
                 description: "Connect with peers and join collaborative learning",
                 color: "teal",
                 badge: "Community",
-                image: "/placeholder.svg?height=200&width=300",
+                image: box7,
+                href: "/study-groups"
               },
               {
                 icon: GraduationCap,
@@ -122,7 +141,8 @@ export default function HomePage() {
                 description: "Professional counseling for your future career path",
                 color: "pink",
                 badge: "Expert Advice",
-                image: "/placeholder.svg?height=200&width=300",
+                image: box8,
+                href: "/career-guidance"
               },
             ].map((service, index) => (
               <Card
@@ -130,10 +150,10 @@ export default function HomePage() {
                 className="group hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border-0 shadow-lg overflow-hidden bg-gradient-to-br from-white to-gray-50"
               >
                 <div className="relative overflow-hidden">
-                  <img
-                    src={service.image || "/placeholder.svg"}
+                  <Image
+                    src={service.image }
                     alt={service.title}
-                    className="w-full h-24 lg:h-32 object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="w-full h-34 lg:h-32 object-cover group-hover:scale-110 transition-transform duration-500"
                   />
                   <div className="absolute top-1 right-1 lg:top-2 lg:right-2">
                     <Badge
@@ -155,13 +175,17 @@ export default function HomePage() {
                   <CardDescription className="text-xs lg:text-base text-gray-600 leading-relaxed hidden lg:block">
                     {service.description}
                   </CardDescription>
+                  <Link
+                  href={service.href}
+                  >
                   <Button
                     variant="ghost"
                     className="mt-1 lg:mt-4 text-xs lg:text-base group-hover:bg-blue-50 group-hover:text-blue-600 p-1 lg:p-2"
-                  >
+                    >
                     Learn More{" "}
                     <ArrowRight className="ml-1 lg:ml-2 h-3 w-3 lg:h-4 lg:w-4 group-hover:translate-x-1 transition-transform" />
                   </Button>
+                    </Link>
                 </CardHeader>
               </Card>
             ))}
