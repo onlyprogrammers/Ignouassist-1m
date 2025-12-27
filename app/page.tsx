@@ -46,7 +46,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       <Head>
-        <title>Home - IGNOU Assist</title>
+        <title>Home - IGNOU STUDY GUIDE</title>
         <meta name="description" content="Your one-stop solution for IGNOU assignments, study materials, and more." />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@450" />
       </Head>
