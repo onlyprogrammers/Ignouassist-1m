@@ -199,6 +199,7 @@ export default function HeroSlider() {
                     alt={slides[currentSlide].title}
                     className="w-full h-48 md:h-64 lg:h-80 object-cover transform group-hover:scale-105 transition-transform duration-700"
                     style={{ width: isMobile ? "100vw" : "100%" }}
+                    placeholder="blur"
                   />
 
                   {/* Overlay */}
