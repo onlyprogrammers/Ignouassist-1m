@@ -118,8 +118,8 @@ export function SlidingNavbar() {
                     <div className="flex items-center space-x-2">
                       <GraduationCap className="h-8 w-8" />
                       <div>
-                        <h2 className="text-lg font-bold">IGNOU Hub</h2>
-                        <p className="text-blue-100 text-xs">Your Success Partner</p>
+                        <h2 className="text-lg font-bold">IGNOU STUDY GUIDE</h2>
+                        
                       </div>
                     </div>
                   </div>
