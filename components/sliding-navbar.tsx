@@ -48,10 +48,10 @@ export function SlidingNavbar() {
                 <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
               </div>
               <div>
-                <span className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                  IGNOU Hub
+                <span className="text-sm font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  IGNOU STUDY GUIDE 
                 </span>
-                <div className="text-xs text-gray-500 font-medium">Your Success Partner</div>
+                
               </div>
             </Link>
 
