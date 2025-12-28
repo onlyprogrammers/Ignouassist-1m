@@ -56,22 +56,29 @@ export default function HomePage() {
       <HeroSlider />
 
       {/* Services Grid */}
-      <section className="py-8 px-4 bg-white relative">
+      <section className="py-4 px-4 bg-white relative">
         <div className="container mx-auto">
-          <div className="text-center mb-4">
-            <Badge className="mb-4 bg-blue-100 text-blue-700">Our Services</Badge>
-            <h2 className="text-xl md:text-5xl font-bold text-gray-900 mb-4">
+          <div className="text-center mb-2">
+            <Badge className="mb-2 bg-blue-100 text-blue-700">Our Services</Badge>
+            <h2 className="text-xl md:text-5xl font-bold text-gray-900 mb-2">
               Everything You Need for
               <span className="text-blue-600"> IGNOU Success</span>
             </h2>
-            <p className="text-sm text-gray-600 max-w-3xl mx-auto">
-              From assignments to grade cards, we provide comprehensive support for your entire academic journey
-            </p>
+            
           </div>
 
           {/* Mobile: 2-column grid, Desktop: 4-column grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-8">
+          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 lg:gap-8">
             {[
+               {
+                icon: Trophy,
+                title: "Grade Cards",
+                description: "Easy access to results and academic progress tracking",
+                color: "red",
+                badge: "Real-time",
+                image: box5,
+                href: "/gradecard"
+              },
               {
                 icon: FileText,
                 title: "Premium Assignments",
@@ -108,15 +115,7 @@ export default function HomePage() {
                 image: box4,
                 href: "/study-materials"
               },
-              {
-                icon: Trophy,
-                title: "Grade Cards",
-                description: "Easy access to results and academic progress tracking",
-                color: "red",
-                badge: "Real-time",
-                image: box5,
-                href: "/gradecard"
-              },
+             
               {
                 icon: Calendar,
                 title: "Exam Updates",
@@ -147,32 +146,33 @@ export default function HomePage() {
             ].map((service, index) => (
               <Card
                 key={index}
-                className="group hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border-0 shadow-lg overflow-hidden bg-gradient-to-br from-white to-gray-50"
+                className="group hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border-0 shadow-lg overflow-hidden bg-gradient-to-br from-white to-gray-50 gap-1"
               >
                 <div className="relative overflow-hidden">
                   <Image
-                    src={service.image }
+                    src={service.image}
                     alt={service.title}
                     className="w-full h-34 lg:h-32 object-cover group-hover:scale-110 transition-transform duration-500"
+                    sizes="150px"
                   />
-                  <div className="absolute top-1 right-1 lg:top-2 lg:right-2">
+                  <div className="absolute right-auto top-0 md:top-1 md:right-1 lg:top-2 lg:right-2">
                     <Badge
-                      className={`text-xs lg:text-sm bg-${service.color}-100 text-${service.color}-700 border-${service.color}-200`}
+                      className={`text-[9px] lg:text-sm bg-${service.color}-100 text-${service.color}-700 border-${service.color}-200`}
                     >
                       {service.badge}
                     </Badge>
                   </div>
                 </div>
-                <CardHeader className="text-center p-3 lg:p-6">
+                <CardHeader className="text-center p-2 lg:p-2">
                   <div
-                    className={` flex flex-wrap w-[max-content] gap-2 h-auto lg:w-[max-content] lg:h-8 mx-auto mb-1 lg:mb-4 rounded-full bg-gradient-to-r from-${service.color}-100 to-${service.color}-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
+                    className={` flex flex w-[max-content] translate-x-[-10px] gap-1 h-auto lg:w-[max-content] lg:h-8 mx-auto mb-1 lg:mb-2 rounded-full bg-gradient-to-r from-${service.color}-100 to-${service.color}-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
                   >
                     <service.icon className={`h-4 w-4 lg:h-4 lg:w-4 text-${service.color}-600`} />
-                    <CardTitle className="text-sm lg:text-xl mb-1 lg:mb-2 group-hover:text-blue-600 transition-colors">
+                    <CardTitle className="text-[10px] lg:text-lg mb-0 lg:mb-2 group-hover:text-blue-600 transition-colors">
                       {service.title}
                     </CardTitle>
                   </div>
-                  <CardDescription className="text-xs lg:text-base text-gray-600 leading-relaxed hidden lg:block">
+                  <CardDescription className="text-xs lg:text-sm text-gray-600 leading-relaxed hidden lg:block">
                     {service.description}
                   </CardDescription>
                   <Link
@@ -180,7 +180,7 @@ export default function HomePage() {
                   >
                   <Button
                     variant="ghost"
-                    className="mt-1 lg:mt-4 text-xs lg:text-base group-hover:bg-blue-50 group-hover:text-blue-600 p-1 lg:p-2"
+                    className=" lg:mt-4 text-xs lg:text-base group-hover:bg-blue-50 group-hover:text-blue-600  lg:p-2"
                     >
                     Learn More{" "}
                     <ArrowRight className="ml-1 lg:ml-2 h-3 w-3 lg:h-4 lg:w-4 group-hover:translate-x-1 transition-transform" />

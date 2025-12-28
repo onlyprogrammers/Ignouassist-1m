@@ -25,15 +25,15 @@ export default function ServicesPage() {
       {/* Services Grid */}
       <section className="py-16 px-4">
         <div className="container mx-auto">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-4 md:grid-cols-4 lg:grid-cols-4 gap-2">
             {/* Assignments */}
             <Card className="hover:shadow-xl transition-all duration-300 border-2 hover:border-blue-200">
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <FileText className="h-12 w-12 text-blue-600" />
+                  <FileText className="h-4 w-4 text-blue-600" />
                   <Badge variant="secondary">Most Popular</Badge>
                 </div>
-                <CardTitle className="text-2xl">Assignments</CardTitle>
+                <CardTitle className="text-lg">Assignments</CardTitle>
                 <CardDescription>
                   Ready-made assignments for all IGNOU courses with proper formatting, references, and plagiarism-free
                   content.
@@ -44,10 +44,10 @@ export default function ServicesPage() {
                   <li>• All subjects covered</li>
                   <li>• Proper formatting & references</li>
                   <li>• Plagiarism-free content</li>
-                  <li>• Quick delivery</li>
+                  <li>• Quick delivery</li>+
                   <li>• Revision support</li>
                 </ul>
-                <Button className="w-full">
+                <Button className="w-[max-content] py-1 text-[10px]">
                   Get Assignments <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </CardContent>
@@ -56,8 +56,8 @@ export default function ServicesPage() {
             {/* Study Notes */}
             <Card className="hover:shadow-xl transition-all duration-300 border-2 hover:border-green-200">
               <CardHeader>
-                <BookOpen className="h-12 w-12 text-green-600" />
-                <CardTitle className="text-2xl">Study Notes</CardTitle>
+                <BookOpen className="h-4 w-12 text-green-600" />
+                <CardTitle className="text-lg">Study Notes</CardTitle>
                 <CardDescription>
                   Comprehensive study notes for all subjects, simplified and easy to understand with key points
                   highlighted.
@@ -71,7 +71,7 @@ export default function ServicesPage() {
                   <li>• Exam-focused content</li>
                   <li>• Regular updates</li>
                 </ul>
-                <Button className="w-full" variant="outline">
+                <Button className="w-[max-content] py-1 text-[10px]" variant="outline">
                   Browse Notes <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </CardContent>
@@ -80,8 +80,8 @@ export default function ServicesPage() {
             {/* Synopsis */}
             <Card className="hover:shadow-xl transition-all duration-300 border-2 hover:border-purple-200">
               <CardHeader>
-                <Search className="h-12 w-12 text-purple-600" />
-                <CardTitle className="text-2xl">Synopsis</CardTitle>
+                <Search className="h-4 w-12 text-purple-600" />
+                <CardTitle className="text-lg">Synopsis</CardTitle>
                 <CardDescription>
                   Project synopsis and dissertation help for all programs with proper research methodology and
                   formatting.
@@ -95,7 +95,7 @@ export default function ServicesPage() {
                   <li>• Expert guidance</li>
                   <li>• Approval support</li>
                 </ul>
-                <Button className="w-full" variant="outline">
+                <Button className="w-[max-content] py-1 text-[10px]" variant="outline">
                   Get Synopsis Help <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </CardContent>
@@ -104,8 +104,8 @@ export default function ServicesPage() {
             {/* Books & Materials */}
             <Card className="hover:shadow-xl transition-all duration-300 border-2 hover:border-orange-200">
               <CardHeader>
-                <Download className="h-12 w-12 text-orange-600" />
-                <CardTitle className="text-2xl">Books & Materials</CardTitle>
+                <Download className="h-4 w-12 text-orange-600" />
+                <CardTitle className="text-lg">Books & Materials</CardTitle>
                 <CardDescription>
                   Digital books, reference materials, previous year papers, and study guides for comprehensive
                   preparation.
@@ -119,7 +119,7 @@ export default function ServicesPage() {
                   <li>• Study guides</li>
                   <li>• Instant download</li>
                 </ul>
-                <Button className="w-full" variant="outline">
+                <Button className="w-[max-content] py-1 text-[10px]" variant="outline">
                   Download Materials <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </CardContent>
@@ -129,10 +129,10 @@ export default function ServicesPage() {
             <Card className="hover:shadow-xl transition-all duration-300 border-2 hover:border-red-200">
               <CardHeader>
                 <div className="flex items-center justify-between">
-                  <Trophy className="h-12 w-12 text-red-600" />
+                  <Trophy className="h-4 w-12 text-red-600" />
                   <Badge variant="outline">New</Badge>
                 </div>
-                <CardTitle className="text-2xl">Grade Card</CardTitle>
+                <CardTitle className="text-lg">Grade Card</CardTitle>
                 <CardDescription>
                   View and download your academic results, grade cards, and track your academic progress easily.
                 </CardDescription>
@@ -146,7 +146,7 @@ export default function ServicesPage() {
                   <li>• Academic history</li>
                 </ul>
                 <Link href="/gradecard">
-                  <Button className="w-full" variant="outline">
+                  <Button className="w-[max-content] py-1 text-[10px]" variant="outline">
                     View Grade Card <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
@@ -156,8 +156,8 @@ export default function ServicesPage() {
             {/* Exam Schedule */}
             <Card className="hover:shadow-xl transition-all duration-300 border-2 hover:border-indigo-200">
               <CardHeader>
-                <Calendar className="h-12 w-12 text-indigo-600" />
-                <CardTitle className="text-2xl">Exam Schedule</CardTitle>
+                <Calendar className="h-4 w-12 text-indigo-600" />
+                <CardTitle className="text-lg">Exam Schedule</CardTitle>
                 <CardDescription>
                   Stay updated with exam dates, hall tickets, important notifications, and exam-related information.
                 </CardDescription>
@@ -170,7 +170,7 @@ export default function ServicesPage() {
                   <li>• Exam center details</li>
                   <li>• Reminder alerts</li>
                 </ul>
-                <Button className="w-full" variant="outline">
+                <Button className="w-[max-content] py-1 text-[10px]" variant="outline">
                   Check Schedule <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </CardContent>
@@ -193,7 +193,7 @@ export default function ServicesPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-[max-content] py-1 text-[10px]">
                   Join Community
                 </Button>
               </CardContent>
@@ -208,7 +208,7 @@ export default function ServicesPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-[max-content] py-1 text-[10px]">
                   Get Guidance
                 </Button>
               </CardContent>
@@ -224,7 +224,7 @@ export default function ServicesPage() {
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             <Card className="border-2">
               <CardHeader className="text-center">
-                <CardTitle className="text-2xl">Basic</CardTitle>
+                <CardTitle className="text-lg">Basic</CardTitle>
                 <div className="text-3xl font-bold text-blue-600">₹299</div>
                 <CardDescription>Per month</CardDescription>
               </CardHeader>
@@ -235,7 +235,7 @@ export default function ServicesPage() {
                   <li>• Email support</li>
                   <li>• Grade card access</li>
                 </ul>
-                <Button className="w-full mt-6" variant="outline">
+                <Button className="w-[max-content] py-1 text-[10px] mt-6" variant="outline">
                   Choose Basic
                 </Button>
               </CardContent>
@@ -246,7 +246,7 @@ export default function ServicesPage() {
                 <Badge className="bg-blue-500">Most Popular</Badge>
               </div>
               <CardHeader className="text-center">
-                <CardTitle className="text-2xl">Premium</CardTitle>
+                <CardTitle className="text-lg">Premium</CardTitle>
                 <div className="text-3xl font-bold text-blue-600">₹599</div>
                 <CardDescription>Per month</CardDescription>
               </CardHeader>
@@ -258,13 +258,13 @@ export default function ServicesPage() {
                   <li>• Synopsis help</li>
                   <li>• All books & materials</li>
                 </ul>
-                <Button className="w-full mt-6">Choose Premium</Button>
+                <Button className="w-[max-content] py-1 text-[10px] mt-6">Choose Premium</Button>
               </CardContent>
             </Card>
 
             <Card className="border-2">
               <CardHeader className="text-center">
-                <CardTitle className="text-2xl">Enterprise</CardTitle>
+                <CardTitle className="text-lg">Enterprise</CardTitle>
                 <div className="text-3xl font-bold text-blue-600">₹999</div>
                 <CardDescription>Per month</CardDescription>
               </CardHeader>
@@ -276,7 +276,7 @@ export default function ServicesPage() {
                   <li>• 24/7 phone support</li>
                   <li>• Custom materials</li>
                 </ul>
-                <Button className="w-full mt-6" variant="outline">
+                <Button className="w-[max-content] py-1 text-[10px] mt-6" variant="outline">
                   Choose Enterprise
                 </Button>
               </CardContent>

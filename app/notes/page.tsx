@@ -88,7 +88,7 @@ export default function notesPage() {
           <div className="text-center">
             <div className="inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-2 mb-4">
               <GraduationCap className="h-5 w-5" />
-              <span className="text-sm font-medium">IGNOU notes</span>
+              <span className="text-sm font-medium">NOTES</span>
             </div>
             <h1 className="text-lg lg:text-2xl font-bold mb-2">Find Your Program notes</h1>
             <p className="text-blue-100 text-sm lg:text-xl max-w-2xl mx-auto">
@@ -96,22 +96,7 @@ export default function notesPage() {
             </p>
           </div>
 
-          <div className="flex justify-center mt-4">
-            <div className="flex items-center gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4" />
-                <span>50K+ Downloads</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4" />
-                <span>25K+ Students</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Star className="h-4 w-4 fill-current" />
-                <span>4.8 Rating</span>
-              </div>
-            </div>
-          </div>
+         
         </div>
       </div>
 

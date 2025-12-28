@@ -4,9 +4,9 @@ import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { ChevronLeft, ChevronRight, Play, Zap, Star, BookOpen, Trophy, Users } from "lucide-react"
-import slider1 from '@/components/images/logos/slider1.png'
+import slider3 from '@/components/images/logos/slider1.png'
 import slider2 from '@/components/images/logos/slider2.png'
-import slider3 from '@/components/images/logos/slider3.png'
+import slider1 from '@/components/images/logos/slider3.png'
 import Image from "next/image"
 import Link from "next/link"
 
@@ -81,7 +81,7 @@ export default function HeroSlider() {
   }
 
   return (
-    <div className="relative h-[max-content] md:h-[80vh] p-1 py-3 overflow-hidden bg-black">
+    <div className="relative h-[max-content] md:h-[80vh] p-1 py-3 overflow-hidden bg-black" >
       {/* Animated Background */}
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
@@ -118,14 +118,14 @@ export default function HeroSlider() {
       </div>
 
       {/* Slider Content */}
-      <div className="relative h-full flex items-center">
+      <div className="relative h-full flex items-center" >
         <div className="container mx-auto px-3 md:px-4">
           <div className="grid lg:grid-cols-2 gap-6 md:gap-8 items-center flex-col-reverse md:flex-row" style={{ display: isMobile ? "flex" : "grid", flexDirection: isMobile ? "column-reverse" : "row" }}>
             {/* Left Content */}
-            <div className="text-white space-y-4 md:space-y-6 z-10">
+            <div className="text-white space-y-4 md:space-y-6 z-10 h-full flex flex-col justify-center">
               <div className="space-y-2 md:space-y-3">
                 <Badge
-                  className={`bg-gradient-to-r ${slides[currentSlide].gradient} text-white border-0 px-2 py-1 text-xs font-medium`}
+                  className={`bg-gradient-to-r ${slides[currentSlide].gradient} text-black border-0 px-2 py-1 text-xs font-medium`}
                 >
                   <Zap className="mr-1 h-3 w-3" />
                   {slides[currentSlide].subtitle}
@@ -137,13 +137,13 @@ export default function HeroSlider() {
                   </span>
                 </h1>
 
-                <p className="text-sm md:text-base lg:text-lg text-gray-300 leading-relaxed max-w-xl">
+                <p className="text-sm md:text-base lg:text-lg text-black leading-relaxed max-w-xl">
                   {slides[currentSlide].description}
                 </p>
               </div>
 
               {/* Stats */}
-              <div className="grid grid-cols-3 gap-3 md:gap-4">
+              <div className="grid grid-cols-3 gap-3 md:gap-4 invisible">
                 {Object.entries(slides[currentSlide].stats).map(([key, value], index) => (
                   <div key={key} className="text-center">
                     <div
@@ -151,7 +151,7 @@ export default function HeroSlider() {
                     >
                       {value}
                     </div>
-                    <div className="text-xs text-gray-400 capitalize">{key}</div>
+                    <div className="text-xs text-black capitalize outline rounded-xl ">{key}</div>
                   </div>
                 ))}
               </div>
@@ -185,7 +185,7 @@ export default function HeroSlider() {
             </div>
 
             {/* Right Content - Smaller Image */}
-            <div className="relative">
+            <div className="relative blur-xs " style={{position:isMobile?"absolute":"relative"}}>
               <div className="relative group">
                 {/* Glowing Border */}
                 <div
@@ -193,12 +193,12 @@ export default function HeroSlider() {
                 ></div>
 
                 {/* Image Container - Reduced size */}
-                <div className="relative bg-black rounded-xl overflow-hidden">
+                <div className="relative bg-black rounded-xl overflow-hidden blur-[1px]">
                   <Image
                     src={slides[currentSlide].image || "/placeholder.svg"}
                     alt={slides[currentSlide].title}
-                    className="w-full h-48 md:h-64 lg:h-80 object-cover transform group-hover:scale-105 transition-transform duration-700"
-                    style={{ width: isMobile ? "100vw" : "100%" }}
+                    className="w-full h-full md:h-64 lg:h-80 object-cover transform group-hover:scale-105 transition-transform duration-700"
+                    style={{ width: isMobile ? "120vw" : "100%" }}
                   />
 
                   {/* Overlay */}

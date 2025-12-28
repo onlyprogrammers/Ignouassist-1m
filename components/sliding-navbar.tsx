@@ -5,6 +5,9 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { Badge } from "@/components/ui/badge"
+import Image from "next/image"
+import fulllogo from "@/components/images/logos/fulllogo.png"
+import shortlogo from "@/components/images/logos/shortlogo.png"
 import {
   GraduationCap,
   Menu,
@@ -43,15 +46,18 @@ export function SlidingNavbar() {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center space-x-3 group">
-              <div className="relative">
-                <GraduationCap className="h-10 w-10 text-blue-600 group-hover:text-blue-700 transition-colors" />
-                <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-              </div>
+              
               <div>
-                <span className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                  IGNOU Hub
-                </span>
-                <div className="text-xs text-gray-500 font-medium">Your Success Partner</div>
+                 <Image
+                  
+                    src={fulllogo}
+                    alt="IGNOU STUDY GUIDE Logo"
+                    width={120}
+                    height={40}
+                    className="object-contain"
+                  />
+                
+                <div className="text-[8px] text-gray-500 font-medium">Your Success Partner</div>
               </div>
             </Link>
 
@@ -99,10 +105,15 @@ export function SlidingNavbar() {
         <div className="container mx-auto px-3 py-3">
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center space-x-2">
-              <GraduationCap className="h-7 w-7 text-blue-600" />
-              <span className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                IGNOU Hub
-              </span>
+             <Image
+                  
+                    src={shortlogo}
+                    alt="IGNOU STUDY GUIDE Logo"
+                    width={100}
+                    height={30}
+                    className="object-contain"
+                  />
+                
             </Link>
 
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
