@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { Badge } from "@/components/ui/badge"
 import Image from "next/image"
-import fulllogo from "@/components/images/logos/fulllogo.png"
-import shortlogo from "@/components/images/logos/shortlogo.png"
+import fulllogo from '@/components/images/logos/fulllogo.png'
+import shortlogo from '@/components/images/logos/shortlogo.png'
 import {
   GraduationCap,
   Menu,
