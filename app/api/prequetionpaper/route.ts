@@ -1,32 +1,5 @@
-import { NextResponse, NextRequest } from "next/server"
-import * as cheerio from "cheerio"
-export async function GET() {
-  try {
-    const url = "http://localhost:3000/api/scrapurl?url=https://www.ignouassignmentguru.com/download-previous-year-question-papers/";
-
-    const response = await fetch(url)
-    const html = await response.text();
-
-    const $ = cheerio.load(html);
-    const papers: { title: string, link: string }[] = [];
-    $("table tbody td").each((index, element) => {
-      const title = $(element).find("a").eq(0).text().trim();
-      const link = $(element).find("a").eq(0).attr("href");
-      if (title && link) {
-        papers.push({ title, link });
-      }
-    });
-    return NextResponse.json({ "papers" : papers });
-  } catch (error) {
-    console.error("Previous Question Paper API error:", error)
-    return NextResponse.json(
-      { error: "Failed to fetch previous question papers" },
-      { status: 500 }
-    )
-  }
-}
-
-
+import { NextResponse, NextRequest } from "next/server";
+import * as cheerio from "cheerio";
 
 interface Paper {
   year: string;
@@ -34,82 +7,172 @@ interface Paper {
   link: string;
 }
 
-interface ScrapedData {
-  title: string;
+interface SemesterGroup {
+  name: string;
   papers: Paper[];
-  summary: string;
 }
 
-// Mock data for different programmes
-const mockData: Record<string, ScrapedData> = {
-  "xx1": {
-    title: "Bachelor of Arts (General) - CBCS",
-    summary: "Bachelor of Arts General is a three-year undergraduate degree programme covering humanities and social sciences subjects.",
-    papers: [
-      { year: "2023", subject: "English (MES-001)", link: "https://example.com/bag-english-2023.pdf" },
-      { year: "2023", subject: "Hindi (MES-002)", link: "https://example.com/bag-hindi-2023.pdf" },
-      { year: "2023", subject: "History (MES-003)", link: "https://example.com/bag-history-2023.pdf" },
-      { year: "2023", subject: "Political Science (MES-004)", link: "https://example.com/bag-ps-2023.pdf" },
-      { year: "2022", subject: "English (MES-001)", link: "https://example.com/bag-english-2022.pdf" },
-      { year: "2022", subject: "Hindi (MES-002)", link: "https://example.com/bag-hindi-2022.pdf" },
-      { year: "2022", subject: "History (MES-003)", link: "https://example.com/bag-history-2022.pdf" },
-      { year: "2022", subject: "Political Science (MES-004)", link: "https://example.com/bag-ps-2022.pdf" },
-    ]
-  },
-  
-};
+interface ScrapedData {
+  title: string;
+  summary: string;
+  semesterGroups: SemesterGroup[];
+}
+
+function normalizeText(text: string) {
+  return text.replace(/\s+/g, " ").trim();
+}
+
+function buildPaperFromLink($: cheerio.CheerioAPI, element: any, baseUrl: string): Paper | null {
+  const href = $(element).attr("href")?.trim();
+  const rawText = normalizeText($(element).text());
+  if (!href || href.startsWith("#") || !rawText) return null;
+
+  let link = href;
+  try {
+    link = new URL(href, baseUrl).toString();
+  } catch {
+    // keep original href when URL resolution fails
+  }
+
+  if (!link || link.startsWith("#")) return null;
+
+  const yearMatch = rawText.match(/(19|20)\d{2}/);
+  const year = yearMatch ? yearMatch[0] : "";
+  let subject = rawText;
+
+  if (year) {
+    subject = rawText.replace(year, "").replace(/[-–—]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  if (!subject) subject = rawText;
+
+  return {
+    year,
+    subject,
+    link,
+  };
+}
+
+function groupSemesterPapers($: cheerio.CheerioAPI, baseUrl: string): SemesterGroup[] {
+  const groups: SemesterGroup[] = [];
+  const headingSelectors = "h2, h3, h4, h5";
+
+  $(headingSelectors).each((_, heading) => {
+    const headingText = normalizeText($(heading).text());
+    if (!headingText) return;
+
+    const normalized = headingText.toLowerCase();
+    if (/previous year question papers|previous year question paper|ignou|download|important|office|click here/.test(normalized)) {
+      return;
+    }
+
+    const papers: Paper[] = [];
+    let next = $(heading).next();
+
+    while (next.length) {
+      if (next.is(headingSelectors)) break;
+
+      next.find("a[href]").each((_, anchor) => {
+        const paper = buildPaperFromLink($, anchor, baseUrl);
+        if (paper) papers.push(paper);
+      });
+
+      if (next.is("table")) {
+        next.find("tbody tr").each((_, row) => {
+          const anchor = $(row).find("a[href]").first();
+          const paper = buildPaperFromLink($, anchor, baseUrl);
+          if (paper) papers.push(paper);
+        });
+      }
+
+      next = next.next();
+    }
+
+    if (papers.length > 0) {
+      groups.push({
+        name: headingText,
+        papers: papers.filter((paper, index, self) =>
+          index === self.findIndex((item) => item.link === paper.link && item.subject === paper.subject)
+        ),
+      });
+    }
+  });
+
+  if (groups.length > 0) {
+    return groups;
+  }
+
+  const fallbackPapers: Paper[] = [];
+  $("a[href]").each((_, anchor) => {
+    const paper = buildPaperFromLink($, anchor, baseUrl);
+    if (paper) fallbackPapers.push(paper);
+  });
+
+  if (fallbackPapers.length > 0) {
+    return [{ name: "Previous Question Papers", papers: fallbackPapers }];
+  }
+
+  return [];
+}
 
 export async function POST(request: NextRequest) {
-  
   try {
     const body = await request.json();
     const { programmeTitle, programmeLink } = body;
 
-    if (!programmeTitle) {
+    if (!programmeTitle || !programmeLink) {
       return NextResponse.json(
-        { success: false, error: "Programme title is required" },
+        { success: false, error: "programmeTitle and programmeLink are required" },
         { status: 400 }
       );
     }
 
-    console.log(`[v0] Fetching data for programme: ${programmeTitle}`);
+    const targetUrl = programmeLink;
+    const fetchUrl = new URL("/api/scrapurl", request.url);
+    fetchUrl.searchParams.set("url", targetUrl);
 
-    // Try to get mock data based on programme title
-    const key = Object.keys(mockData).find(k => 
-      programmeTitle.toUpperCase().includes(k.toUpperCase()) || 
-      k.toUpperCase().includes(programmeTitle.toUpperCase())
-    );
+    const response = await fetch(fetchUrl.toString(), {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      },
+    });
 
-    if (key && mockData[key]) {
-      console.log(`[v0] Found mock data for ${key}`);
-      return NextResponse.json({
-        success: true,
-        data: mockData[key]
-      });
+    if (!response.ok) {
+      return NextResponse.json(
+        { success: false, error: `Remote fetch failed with status ${response.status}` },
+        { status: 502 }
+      );
     }
 
-    // Default response with generic data
-    const defaultData: ScrapedData = {
-      title: programmeTitle,
-      summary: `Question papers for ${programmeTitle} programme. These are previous year examination papers that help students prepare for their final assessments.`,
-      papers: [
-        { year: "2023", subject: `${programmeTitle} - Paper 1`, link: programmeLink },
-        { year: "2023", subject: `${programmeTitle} - Paper 2`, link: programmeLink },
-        { year: "2022", subject: `${programmeTitle} - Paper 1`, link: programmeLink },
-        { year: "2022", subject: `${programmeTitle} - Paper 2`, link: programmeLink },
-        { year: "2021", subject: `${programmeTitle} - Paper 1`, link: programmeLink },
-      ]
-    };
+    const data = await response.json();
+    const html = typeof data.html === "string" ? data.html : "";
 
-    console.log(`[v0] Returning default data for ${programmeTitle}`);
+    if (!html) {
+      return NextResponse.json(
+        { success: false, error: "Unable to retrieve page HTML" },
+        { status: 502 }
+      );
+    }
+
+    const $ = cheerio.load(html);
+    const title = normalizeText($("h1").first().text()) || normalizeText($("title").text()) || programmeTitle;
+    const summary = normalizeText($("meta[name='description']").attr("content") || $("p").first().text()) || `Previous question papers for ${programmeTitle}.`;
+
+    const semesterGroups = groupSemesterPapers($, targetUrl);
+
     return NextResponse.json({
       success: true,
-      data: defaultData
+      data: {
+        title,
+        summary,
+        semesterGroups,
+      } as ScrapedData,
     });
   } catch (error) {
-    console.error("[v0] Error in scrape API:", error);
+    console.error("Previous Question Paper API error:", error);
     return NextResponse.json(
-      { success: false, error: "Failed to process request" },
+      { success: false, error: "Failed to fetch previous question papers" },
       { status: 500 }
     );
   }

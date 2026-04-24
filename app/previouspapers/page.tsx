@@ -8,10 +8,15 @@ interface Paper {
   link: string;
 }
 
+interface SemesterGroup {
+  name: string;
+  papers: Paper[];
+}
+
 interface ScrapedData {
   title: string;
-  papers: Paper[];
   summary: string;
+  semesterGroups: SemesterGroup[];
 }
 
 interface Programme {
@@ -254,72 +259,65 @@ export default function IGNOUProgrammeSearch() {
               </p>
             </div>
 
-            {/* Papers Table */}
-            <div className="bg-slate-800/40 border border-slate-700 rounded-2xl overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-700 bg-slate-900/50">
-                <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                  <Download className="w-5 h-5 text-blue-400" />
-                  Available Papers
-                </h3>
-              </div>
+            <div className="grid gap-6">
+              {scrapedData.semesterGroups.length > 0 ? (
+                scrapedData.semesterGroups.map((group, groupIdx) => (
+                  <div
+                    key={groupIdx}
+                    className="bg-slate-800/50 border border-slate-700 rounded-3xl p-6 shadow-lg shadow-slate-950/20"
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+                      <div>
+                        <p className="text-xs uppercase tracking-[0.3em] text-blue-300 font-semibold">
+                          {group.name}
+                        </p>
+                        <h3 className="mt-2 text-xl sm:text-2xl font-semibold text-white">
+                          {group.papers.length} paper{group.papers.length === 1 ? "" : "s"}
+                        </h3>
+                      </div>
+                      <span className="inline-flex items-center rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs text-blue-200">
+                        {group.papers.length} available
+                      </span>
+                    </div>
 
-              {scrapedData.papers.length > 0 ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-xs sm:text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-700 bg-slate-900/80">
-                        <th className="px-4 sm:px-6 py-3 text-left font-semibold text-slate-300 uppercase tracking-wider">
-                          Year
-                        </th>
-                        <th className="px-4 sm:px-6 py-3 text-left font-semibold text-slate-300 uppercase tracking-wider hidden sm:table-cell">
-                          Subject / Course
-                        </th>
-                        <th className="px-4 sm:px-6 py-3 text-right font-semibold text-slate-300 uppercase tracking-wider">
-                          Action
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-700">
-                      {scrapedData.papers.slice(0, 20).map((paper, idx) => (
-                        <tr
+                    <div className="space-y-3">
+                      {group.papers.map((paper, idx) => (
+                        <a
                           key={idx}
-                          className="hover:bg-slate-700/30 transition-colors"
+                          href={paper.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block rounded-3xl border border-slate-700 bg-slate-900/70 p-4 transition hover:border-blue-400/60 hover:bg-slate-900"
                         >
-                          <td className="px-4 sm:px-6 py-4 text-white font-medium">
-                            {paper.year}
-                          </td>
-                          <td className="px-4 sm:px-6 py-4 text-slate-300 hidden sm:table-cell text-sm line-clamp-2">
-                            {paper.subject}
-                          </td>
-                          <td className="px-4 sm:px-6 py-4 text-right">
-                            <a
-                              href={paper.link}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-3 py-2 bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 hover:text-blue-200 rounded-lg transition-colors text-xs sm:text-sm font-medium"
-                            >
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-white font-semibold text-sm sm:text-base truncate">
+                                {paper.subject || "Question Paper"}
+                              </p>
+                              <p className="text-slate-400 text-xs sm:text-sm mt-1">
+                                {paper.year ? `Year: ${paper.year}` : "Year information unavailable"}
+                              </p>
+                            </div>
+                            <span className="inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-2 text-blue-200 text-xs font-medium">
                               <Download className="w-4 h-4" />
-                              <span className="hidden sm:inline">Download</span>
-                              <span className="sm:hidden">View</span>
-                            </a>
-                          </td>
-                        </tr>
+                              Open Paper
+                            </span>
+                          </div>
+                        </a>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </div>
+                  </div>
+                ))
               ) : (
-                <div className="px-6 py-12 text-center text-slate-400">
-                  <p>No question papers found for this programme.</p>
+                <div className="rounded-3xl border border-slate-700 bg-slate-900/70 p-8 text-center text-slate-400">
+                  No semester-wise papers were found for this programme.
                 </div>
               )}
             </div>
 
-            {scrapedData.papers.length > 20 && (
-              <p className="text-center text-slate-400 text-xs sm:text-sm">
-                Showing 20 of {scrapedData.papers.length} available papers
-              </p>
-            )}
+            <p className="text-center text-slate-400 text-xs sm:text-sm">
+              Showing {scrapedData.semesterGroups.reduce((sum, group) => sum + group.papers.length, 0)} papers across {scrapedData.semesterGroups.length} groups.
+            </p>
           </div>
         )}
 
