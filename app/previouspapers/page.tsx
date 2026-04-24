@@ -248,75 +248,73 @@ export default function IGNOUProgrammeSearch() {
 
         {/* Results Section */}
         {scrapedData && (
-          <div className="mt-10 sm:mt-16 space-y-6 animate-in fade-in-50">
+          <div className="mt-8 space-y-4 animate-in fade-in-50">
             {/* Programme Summary Card */}
-            <div className="bg-gradient-to-br from-slate-800/60 to-slate-900/40 border border-slate-700 rounded-2xl p-6 sm:p-8">
-              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">
+            <div className="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 sm:p-5">
+              <h2 className="text-lg sm:text-xl font-semibold text-white mb-1">
                 {scrapedData.title}
               </h2>
-              <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
+              <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
                 {scrapedData.summary}
               </p>
             </div>
 
-            <div className="grid gap-6">
+            <div className="space-y-4">
               {scrapedData.semesterGroups.length > 0 ? (
                 scrapedData.semesterGroups.map((group, groupIdx) => (
                   <div
                     key={groupIdx}
-                    className="bg-slate-800/50 border border-slate-700 rounded-3xl p-6 shadow-lg shadow-slate-950/20"
+                    className="bg-slate-900/90 border border-slate-700 rounded-2xl p-3 sm:p-4"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                       <div>
-                        <p className="text-xs uppercase tracking-[0.3em] text-blue-300 font-semibold">
+                        <p className="text-[10px] uppercase tracking-[0.35em] text-slate-400 font-semibold mb-1">
                           {group.name}
                         </p>
-                        <h3 className="mt-2 text-xl sm:text-2xl font-semibold text-white">
+                        <p className="text-sm font-semibold text-white">
                           {group.papers.length} paper{group.papers.length === 1 ? "" : "s"}
-                        </h3>
+                        </p>
                       </div>
-                      <span className="inline-flex items-center rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs text-blue-200">
+                      <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-slate-300">
                         {group.papers.length} available
                       </span>
                     </div>
 
-                    <div className="space-y-3">
+                    <div className="divide-y divide-slate-800">
                       {group.papers.map((paper, idx) => (
                         <a
                           key={idx}
                           href={paper.link}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block rounded-3xl border border-slate-700 bg-slate-900/70 p-4 transition hover:border-blue-400/60 hover:bg-slate-900"
+                          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-3"
                         >
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="text-white font-semibold text-sm sm:text-base truncate">
-                                {paper.subject || "Question Paper"}
-                              </p>
-                              <p className="text-slate-400 text-xs sm:text-sm mt-1">
-                                {paper.year ? `Year: ${paper.year}` : "Year information unavailable"}
-                              </p>
-                            </div>
-                            <span className="inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-3 py-2 text-blue-200 text-xs font-medium">
-                              <Download className="w-4 h-4" />
-                              Open Paper
-                            </span>
+                          <div className="min-w-0 space-y-1">
+                            <p className="text-xs sm:text-sm text-slate-300 font-medium truncate">
+                              {idx + 1}. {paper.subject || "Question Paper"}
+                            </p>
+                            <p className="text-[10px] sm:text-xs text-slate-500">
+                              {paper.year ? `Year ${paper.year}` : "Year unknown"}
+                            </p>
                           </div>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-blue-200">
+                            <Download className="w-3 h-3" />
+                            open
+                          </span>
                         </a>
                       ))}
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="rounded-3xl border border-slate-700 bg-slate-900/70 p-8 text-center text-slate-400">
+                <div className="rounded-2xl border border-slate-700 bg-slate-900/70 p-4 text-center text-slate-400 text-sm">
                   No semester-wise papers were found for this programme.
                 </div>
               )}
             </div>
 
-            <p className="text-center text-slate-400 text-xs sm:text-sm">
-              Showing {scrapedData.semesterGroups.reduce((sum, group) => sum + group.papers.length, 0)} papers across {scrapedData.semesterGroups.length} groups.
+            <p className="text-center text-[11px] text-slate-500">
+              {scrapedData.semesterGroups.reduce((sum, group) => sum + group.papers.length, 0)} papers across {scrapedData.semesterGroups.length} sections.
             </p>
           </div>
         )}
