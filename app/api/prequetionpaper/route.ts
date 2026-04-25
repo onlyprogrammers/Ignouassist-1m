@@ -1,10 +1,17 @@
 import { NextResponse, NextRequest } from "next/server";
 import * as cheerio from "cheerio";
 
+interface CourseLinkVariant {
+  language: string;
+  link: string;
+}
+
 interface Paper {
   year: string;
   subject: string;
   link: string;
+  variants: CourseLinkVariant[];
+  courseCode?: string;
 }
 
 interface SemesterGroup {
@@ -22,49 +29,62 @@ function normalizeText(text: string) {
   return text.replace(/\s+/g, " ").trim();
 }
 
-function buildPaperFromLink($: cheerio.CheerioAPI, element: any, baseUrl: string): Paper | null {
-  const href = $(element).attr("href")?.trim();
-  const rawText = normalizeText($(element).text());
-  if (!href || href.startsWith("#") || !rawText) return null;
+function detectLanguage(text: string) {
+  if (/\b(hindi|हिंदी|hin)\b/i.test(text)) return "Hindi";
+  if (/\b(english|eng)\b/i.test(text)) return "English";
+  return "PDF";
+}
 
-  let link = href;
-  try {
-    link = new URL(href, baseUrl).toString();
-  } catch {
-    // keep original href when URL resolution fails
-  }
+function makePaperFromRow($: cheerio.CheerioAPI, row: any, baseUrl: string): Paper | null {
+  const cells = $(row).find("td, th");
+  if (!cells.length) return null;
 
-  if (!link || link.startsWith("#")) return null;
+  const courseCode = normalizeText($(cells).eq(0).text());
+  const courseTitle = normalizeText($(cells).eq(1).text());
+  const rowText = normalizeText($(row).text());
+  const subject = normalizeText([courseCode, courseTitle].filter(Boolean).join(" - ")) || "Question Paper";
 
-  const yearMatch = rawText.match(/(19|20)\d{2}/);
-  const year = yearMatch ? yearMatch[0] : "";
-  let subject = rawText;
+  const variants: CourseLinkVariant[] = [];
+  $(row)
+    .find("a[href]")
+    .each((_, anchor) => {
+      const href = $(anchor).attr("href")?.trim();
+      if (!href || href.startsWith("#")) return;
 
-  if (year) {
-    subject = rawText.replace(year, "").replace(/[-–—]/g, " ").replace(/\s+/g, " ").trim();
-  }
+      let link = href;
+      try {
+        link = new URL(href, baseUrl).toString();
+      } catch {
+        // keep original href when URL resolution fails
+      }
 
-  if (!subject) subject = rawText;
+      if (!link || link.startsWith("#")) return;
+
+      const anchorText = normalizeText($(anchor).text() || $(anchor).attr("title") || "");
+      const language = detectLanguage(`${anchorText} ${rowText}`);
+      if (!variants.some((item) => item.link === link)) {
+        variants.push({ language, link });
+      }
+    });
+
+  if (!variants.length) return null;
 
   return {
-    year,
+    year: "",
     subject,
-    link,
+    link: variants[0].link,
+    variants,
+    courseCode: courseCode || undefined,
   };
 }
 
-function groupSemesterPapers($: cheerio.CheerioAPI, baseUrl: string): SemesterGroup[] {
+async function groupSemesterPapers($: cheerio.CheerioAPI, baseUrl: string): Promise<SemesterGroup[]> {
   const groups: SemesterGroup[] = [];
-  const headingSelectors = "h2, h3, h4, h5";
+  const headingSelectors = "h1, h2, h3, h4, h5, h6";
 
   $(headingSelectors).each((_, heading) => {
     const headingText = normalizeText($(heading).text());
-    if (!headingText) return;
-
-    const normalized = headingText.toLowerCase();
-    if (/previous year question papers|previous year question paper|ignou|download|important|office|click here/.test(normalized)) {
-      return;
-    }
+    if (!headingText || !/semester/i.test(headingText)) return;
 
     const papers: Paper[] = [];
     let next = $(heading).next();
@@ -72,16 +92,21 @@ function groupSemesterPapers($: cheerio.CheerioAPI, baseUrl: string): SemesterGr
     while (next.length) {
       if (next.is(headingSelectors)) break;
 
-      next.find("a[href]").each((_, anchor) => {
-        const paper = buildPaperFromLink($, anchor, baseUrl);
-        if (paper) papers.push(paper);
-      });
-
       if (next.is("table")) {
-        next.find("tbody tr").each((_, row) => {
-          const anchor = $(row).find("a[href]").first();
-          const paper = buildPaperFromLink($, anchor, baseUrl);
-          if (paper) papers.push(paper);
+        next.find("tr").each((_, row) => {
+          const paper = makePaperFromRow($, row, baseUrl);
+          if (!paper) return;
+
+          const existing = papers.find((item) => item.subject.toLowerCase() === paper.subject.toLowerCase());
+          if (existing) {
+            paper.variants.forEach((variant) => {
+              if (!existing.variants.some((item) => item.link === variant.link)) {
+                existing.variants.push(variant);
+              }
+            });
+          } else {
+            papers.push(paper);
+          }
         });
       }
 
@@ -89,12 +114,7 @@ function groupSemesterPapers($: cheerio.CheerioAPI, baseUrl: string): SemesterGr
     }
 
     if (papers.length > 0) {
-      groups.push({
-        name: headingText,
-        papers: papers.filter((paper, index, self) =>
-          index === self.findIndex((item) => item.link === paper.link && item.subject === paper.subject)
-        ),
-      });
+      groups.push({ name: headingText, papers });
     }
   });
 
@@ -103,9 +123,24 @@ function groupSemesterPapers($: cheerio.CheerioAPI, baseUrl: string): SemesterGr
   }
 
   const fallbackPapers: Paper[] = [];
-  $("a[href]").each((_, anchor) => {
-    const paper = buildPaperFromLink($, anchor, baseUrl);
-    if (paper) fallbackPapers.push(paper);
+  $("table").each((_, table) => {
+    $(table)
+      .find("tr")
+      .each((_, row) => {
+        const paper = makePaperFromRow($, row, baseUrl);
+        if (!paper) return;
+
+        const existing = fallbackPapers.find((item) => item.subject.toLowerCase() === paper.subject.toLowerCase());
+        if (existing) {
+          paper.variants.forEach((variant) => {
+            if (!existing.variants.some((item) => item.link === variant.link)) {
+              existing.variants.push(variant);
+            }
+          });
+        } else {
+          fallbackPapers.push(paper);
+        }
+      });
   });
 
   if (fallbackPapers.length > 0) {
@@ -159,7 +194,7 @@ export async function POST(request: NextRequest) {
     const title = normalizeText($("h1").first().text()) || normalizeText($("title").text()) || programmeTitle;
     const summary = normalizeText($("meta[name='description']").attr("content") || $("p").first().text()) || `Previous question papers for ${programmeTitle}.`;
 
-    const semesterGroups = groupSemesterPapers($, targetUrl);
+    const semesterGroups = await groupSemesterPapers($, targetUrl);
 
     return NextResponse.json({
       success: true,

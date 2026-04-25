@@ -5,9 +5,50 @@ import './globals.css'
 import { Analytics } from "@vercel/analytics/next"
 
 export const metadata: Metadata = {
-  title: 'Ignou study guide App',
-  description: 'Created with Ignou study guide',
-  generator: 'Ignou study guide.dev',
+  title: {
+    default: 'IGNOU Study Guide',
+    template: '%s | IGNOU Study Guide',
+  },
+  description:
+    'IGNOU Study Guide helps students access IGNOU assignments, study materials, previous question papers, grade cards, and career guidance in one place.',
+  generator: 'IGNOU Study Guide',
+  applicationName: 'IGNOU Study Guide',
+  keywords: [
+    'IGNOU',
+    'IGNOU assignments',
+    'IGNOU study materials',
+    'IGNOU question papers',
+    'IGNOU grade card',
+    'IGNOU career guidance',
+  ],
+  authors: [{ name: 'IGNOU Study Guide' }],
+  openGraph: {
+    title: 'IGNOU Study Guide',
+    description:
+      'Access IGNOU assignments, previous question papers, study notes, grade cards and career guidance in one portal.',
+    type: 'website',
+    siteName: 'IGNOU Study Guide',
+    locale: 'en_US',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'IGNOU Study Guide',
+    description:
+      'Access IGNOU assignments, previous question papers, study notes, grade cards and career guidance in one portal.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+    },
+  },
+  icons: {
+    icon: '/favicon.ico',
+    shortcut: '/favicon.ico',
+    apple: '/favicon.ico',
+  },
 }
 
 export default function RootLayout({
@@ -27,8 +68,9 @@ html {
         `}</style>
       </head>
       <body>
-        {children}</body>
-      <Analytics />
+        {children}
+        <Analytics />
+      </body>
     </html>
   )
 }

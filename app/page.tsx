@@ -23,7 +23,6 @@ import {
   TrendingUp,
   Heart,
 } from "lucide-react"
-import Head from "next/head"
 import { use, useEffect, useState } from "react"
 import box1 from '@/components/images/logos/box1.png'
 import box2 from '@/components/images/logos/box2.png'
@@ -39,8 +38,23 @@ import BrowseMaterials from "@/components/browsemat"
 import QuickLinks from "@/components/quicklinks"
 import ResourceSuggestion from "@/components/ui/resourcesuggesion"
 
-
-
+export const metadata = {
+  title: 'Home - IGNOU Assist',
+  description:
+    'Your one-stop solution for IGNOU assignments, study materials, previous question papers, grade cards, and career guidance.',
+  openGraph: {
+    title: 'Home - IGNOU Assist',
+    description:
+      'Your one-stop solution for IGNOU assignments, study materials, previous question papers, grade cards, and career guidance.',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Home - IGNOU Assist',
+    description:
+      'Your one-stop solution for IGNOU assignments, study materials, previous question papers, grade cards, and career guidance.',
+  },
+}
 
 export default function HomePage() {
 
@@ -49,11 +63,6 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50" style={{userSelect:'none'}}>
-      <Head>
-        <title>Home - IGNOU Assist</title>
-        <meta name="description" content="Your one-stop solution for IGNOU assignments, study materials, and more." />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Markazi+Text:wght@450" />
-      </Head>
       <SlidingNavbar />
 
       {/* Hero Slider */}

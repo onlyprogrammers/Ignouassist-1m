@@ -1,11 +1,20 @@
 'use client'
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
+import { useRouter } from 'next/navigation';
 import { ChevronDown, Search, Loader, AlertCircle, Download } from 'lucide-react';
+import { SlidingNavbar } from "@/components/sliding-navbar";
+
+interface CourseVariant {
+  language: string;
+  link: string;
+}
 
 interface Paper {
   year: string;
   subject: string;
   link: string;
+  variants: CourseVariant[];
+  courseCode?: string;
 }
 
 interface SemesterGroup {
@@ -24,8 +33,26 @@ interface Programme {
   link: string;
 }
 
+function normalizeSubject(subject: string) {
+  return subject
+    .replace(/\b(hindi|english|eng|hin)\b/gi, "")
+    .replace(/[–—‑]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+function stripLanguageFromSubject(subject: string) {
+  return subject
+    .replace(/\b(hindi|english|eng|hin)\b/gi, "")
+    .replace(/[–—‑]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export default function IGNOUProgrammeSearch() {
 
+  const router = useRouter();
   const [programmes, setProgrammes] = useState<Programme[]>([]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Programme | null>(null);
@@ -34,9 +61,25 @@ export default function IGNOUProgrammeSearch() {
   const [scrapedData, setScrapedData] = useState<ScrapedData | null>(null);
   const [error, setError] = useState("");
   const [highlightIdx, setHighlightIdx] = useState(-1);
+  const [resultFilter, setResultFilter] = useState("");
+  const [selectedDownloadPaper, setSelectedDownloadPaper] = useState<Paper | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const createDownloadSlug = (name: string) =>
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+
+  const saveDownloadLinkAndNavigate = (link: string, title: string) => {
+    const slug = createDownloadSlug(title);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(`previouspapers-link-${slug}`, link);
+      router.push(`/previouspapers/${slug}`);
+    }
+  };
 
   // ✅ Fetch JSON
   useEffect(() => {
@@ -57,8 +100,60 @@ export default function IGNOUProgrammeSearch() {
   const filtered = query.length > 0
     ? programmes.filter(p =>
         p.title.toLowerCase().includes(query.toLowerCase())
-      ).slice(0, 8)
+      ).slice(0, 5)
     : [];
+
+  const mergedGroups = useMemo(() => {
+    if (!scrapedData) return [];
+
+    return scrapedData.semesterGroups
+      .map((group) => {
+        const mergedMap = new Map<string, Paper>();
+
+        group.papers.forEach((paper) => {
+          const key = paper.courseCode
+            ? paper.courseCode.toLowerCase()
+            : normalizeSubject(paper.subject);
+
+          const existing = mergedMap.get(key);
+          if (existing) {
+            paper.variants.forEach((variant) => {
+              if (!existing.variants.some((item) => item.link === variant.link)) {
+                existing.variants.push(variant);
+              }
+            });
+            existing.subject = stripLanguageFromSubject(existing.subject) || existing.subject;
+          } else {
+            mergedMap.set(key, {
+              ...paper,
+              subject: stripLanguageFromSubject(paper.subject) || paper.subject,
+            });
+          }
+        });
+
+        return {
+          ...group,
+          papers: Array.from(mergedMap.values()),
+        };
+      })
+      .filter((group) => group.papers.length > 0);
+  }, [scrapedData]);
+
+  const filteredGroups = mergedGroups
+    .map((group) => ({
+      ...group,
+      papers: group.papers.filter((paper) => {
+        const term = resultFilter.trim().toLowerCase();
+        if (!term) return true;
+        return (
+          paper.subject.toLowerCase().includes(term) ||
+          (paper.courseCode?.toLowerCase().includes(term) ?? false) ||
+          paper.year.toLowerCase().includes(term) ||
+          group.name.toLowerCase().includes(term)
+        );
+      }),
+    }))
+    .filter((group) => group.papers.length > 0);
 
   // ✅ Select
   const handleSelect = (prog: Programme) => {
@@ -138,109 +233,106 @@ export default function IGNOUProgrammeSearch() {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 relative overflow-hidden">
+    <>
+    <SlidingNavbar />
+    <div className="min-h-screen bg-black text-white relative overflow-hidden">
       {/* Animated background elements */}
-      <div className="fixed inset-0 opacity-40 pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-pulse" />
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-[-6rem] left-1/4 w-96 h-96 bg-gray-800/20 rounded-full blur-3xl" />
+        <div className="absolute bottom-[-6rem] right-1/4 w-96 h-96 bg-gray-700/20 rounded-full blur-3xl" />
       </div>
 
       <div className="relative z-4 max-w-4xl mx-auto px-2 sm:px-6 lg:px-8 py-3 sm:py-16">
         {/* Header Section */}
         <div className="text-center mb-3 sm:mb-6">
-          <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-400/30 rounded-full px-4 py-2 mb-3">
-            <span className="text-xs tracking-widest text-blue-300 uppercase font-medium">
+          <div className="inline-flex items-center gap-2 bg-gray-800 border border-gray-600 rounded-md px-4 py-2 mb-3">
+            <span className="text-xs tracking-widest text-gray-300 uppercase font-medium">
               📚 IGNOU Portal
             </span>
           </div>
 
           <h1 className="text-1xl sm:text-4xl lg:text-5xl font-bold text-white mb-1 tracking-tight">
-            Previous Year
-            <span className="block bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent italic mt-2">
-              Question Papers
-            </span>
+            Previous Year Question Papers
+          
           </h1>
 
-          <p className="text-slate-400 text-base sm:text-lg">
+          <p className="text-gray-400 text-base sm:text-lg">
             Access past exam papers from {programmes.length}+ programmes
           </p>
         </div>
 
         {/* Search Section */}
         <div ref={dropdownRef} className="relative mb-8 sm:mb-12">
-          <div className={`flex items-center gap-2 bg-slate-800/50 border rounded-2xl px-4 py-3 sm:py-4 transition-all duration-300 ${
-            showDropdown || selected 
-              ? 'border-blue-400/60 shadow-lg shadow-blue-500/20 ring-2 ring-blue-500/20' 
-              : 'border-slate-700 hover:border-slate-600'
+          <div className={`relative rounded-lg border border-gray-600 bg-gray-900 p-1 shadow-2xl transition-all duration-300 ${
+            showDropdown || selected
+              ? 'ring-2 ring-gray-500/20'
+              : 'hover:border-gray-500'
           }`}>
-            <Search className="w-5 h-5 text-blue-400/60 flex-shrink-0" />
+            <div className="flex flex-col gap-2 sm:gap-0 sm:flex-row sm:items-center">
+              <div className="relative flex-1">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  placeholder="Search programme (e.g., MBA, BCA)..."
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setShowDropdown(e.target.value.length > 0);
+                  }}
+                  onFocus={() => query.length > 0 && setShowDropdown(true)}
+                  onKeyDown={handleKeyDown}
+                  className="w-full rounded-md border border-gray-600 bg-gray-950 py-3 pl-4 pr-40 text-sm sm:text-base text-white placeholder-gray-500 outline-none transition focus:border-gray-400 focus:ring-2 focus:ring-gray-500/20"
+                />
+                {selected && (
+                  <button
+                    onClick={() => {
+                      setSelected(null);
+                      setQuery("");
+                      setScrapedData(null);
+                      setError("");
+                    }}
+                    className="absolute right-16 top-1/2 -translate-y-1/2 text-red-400 hover:text-white transition-colors text-lg z-10"
+                  >
+                    x
+                  </button>
+                )}
+                <button
+                  onClick={handleSearch}
+                  disabled={loading || !selected}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md bg-gray-700 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-white shadow-lg transition hover:bg-gray-600 disabled:cursor-not-allowed disabled:bg-gray-800 disabled:text-gray-400 flex items-center gap-1"
+                >
+                  {loading ? <Loader className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+                </button>
+              </div>
 
-            <input
-              ref={inputRef}
-              type="text"
-              placeholder="Search programme (e.g., MBA, BCA)..."
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setShowDropdown(e.target.value.length > 0);
-              }}
-              onFocus={() => query.length > 0 && setShowDropdown(true)}
-              onKeyDown={handleKeyDown}
-              className="flex-1 bg-transparent text-white placeholder-slate-500 outline-none text-sm sm:text-base"
-            />
+              <div className="flex items-center justify-between gap-3 sm:w-auto">
+              </div>
+            </div>
 
-            {selected && (
-              <button
-                onClick={() => {
-                  setSelected(null);
-                  setQuery("");
-                  setScrapedData(null);
-                  setError("");
-                }}
-                className="text-slate-400 hover:text-white transition-colors text-lg"
-              >
-                ✕
-              </button>
+            {/* Dropdown Menu */}
+            {showDropdown && filtered.length > 0 && (
+              <div className="absolute left-0 right-0 top-full z-50 mt-3 rounded-lg border border-gray-600 bg-gray-950 p-1 shadow-2xl max-h-80 overflow-y-auto">
+                {filtered.map((prog, idx) => (
+                  <button
+                    key={prog.title}
+                    onClick={() => handleSelect(prog)}
+                    className={`w-full text-left rounded-md px-4 py-3 text-sm sm:text-base transition ${
+                      idx === highlightIdx
+                        ? 'bg-gray-700 text-white'
+                        : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                    }`}
+                  >
+                    <div className="font-medium">{prog.title}</div>
+                  </button>
+                ))}
+              </div>
             )}
           </div>
-
-          {/* Dropdown Menu */}
-          {showDropdown && filtered.length > 0 && (
-            <div className="absolute top-full left-0 right-0 mt-2 bg-slate-800/95 backdrop-blur border border-slate-700 rounded-xl shadow-2xl z-50 max-h-80 overflow-y-auto">
-              {filtered.map((prog, idx) => (
-                <button
-                  key={prog.title}
-                  onClick={() => handleSelect(prog)}
-                  className={`w-full text-left px-4 py-3 transition-colors text-sm sm:text-base ${
-                    idx === highlightIdx
-                      ? 'bg-blue-600/40 text-white'
-                      : 'text-slate-300 hover:bg-slate-700/50 hover:text-white'
-                  } border-b border-slate-700 last:border-0`}
-                >
-                  <div className="font-medium">{prog.title}</div>
-                </button>
-              ))}
-            </div>
-          )}
         </div>
-
-        {/* Search Button */}
-        <button
-          onClick={handleSearch}
-          disabled={loading || !selected}
-          className={`w-full py-1 sm:py-4 px-6 rounded-xl font-semibold text-white transition-all duration-300 flex items-center justify-center gap-2 ${
-            loading || !selected
-              ? 'bg-slate-700 text-slate-400 cursor-not-allowed'
-              : 'bg-gradient-to-r from-blue-600 to-cyan-600 hover:shadow-lg hover:shadow-blue-500/40 active:scale-95'
-          }`}
-        >
-          {loading && <Loader className="w-5 h-5 animate-spin" />}
-          {loading ? 'Fetching Data...' : 'Get Question Papers'}
-        </button>
 
         {/* Error Alert */}
         {error && (
-          <div className="mt-6 bg-red-500/15 border border-red-500/40 rounded-xl p-4 flex gap-3">
+          <div className="mt-6 bg-red-900/20 border border-red-700 rounded-md p-4 flex gap-3">
             <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
             <p className="text-red-300 text-sm sm:text-base">{error}</p>
           </div>
@@ -250,80 +342,160 @@ export default function IGNOUProgrammeSearch() {
         {scrapedData && (
           <div className="mt-8 space-y-4 animate-in fade-in-50">
             {/* Programme Summary Card */}
-            <div className="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 sm:p-5">
+            <div className="bg-gray-900 border border-gray-600 rounded-lg p-4 sm:p-5">
               <h2 className="text-lg sm:text-xl font-semibold text-white mb-1">
                 {scrapedData.title}
               </h2>
-              <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
+              <p className="text-gray-400 text-xs sm:text-sm leading-relaxed">
                 {scrapedData.summary}
               </p>
             </div>
 
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="text-gray-400 text-sm">
+                Search within retrieved papers by course, code, year, or semester.
+              </div>
+              <div className="w-full sm:w-auto">
+                <input
+                  type="text"
+                  value={resultFilter}
+                  onChange={(e) => setResultFilter(e.target.value)}
+                  placeholder="Filter results..."
+                  className="w-full rounded-md border border-gray-600 bg-gray-900 px-4 py-3 text-sm text-white placeholder-gray-500 outline-none transition focus:border-gray-400 focus:ring-2 focus:ring-gray-500/20"
+                />
+              </div>
+            </div>
+
             <div className="space-y-4">
-              {scrapedData.semesterGroups.length > 0 ? (
-                scrapedData.semesterGroups.map((group, groupIdx) => (
+              {filteredGroups.length > 0 ? (
+                filteredGroups.map((group, groupIdx) => (
                   <div
                     key={groupIdx}
-                    className="bg-slate-900/90 border border-slate-700 rounded-2xl p-3 sm:p-4"
+                    className="bg-gray-900 border border-gray-600 rounded-lg p-3 sm:p-4"
                   >
+                    <h3 className="text-lg font-semibold text-white mb-3">
+                      {group.name}
+                    </h3>
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                       <div>
-                        <p className="text-[10px] uppercase tracking-[0.35em] text-slate-400 font-semibold mb-1">
-                          {group.name}
-                        </p>
                         <p className="text-sm font-semibold text-white">
                           {group.papers.length} paper{group.papers.length === 1 ? "" : "s"}
                         </p>
                       </div>
-                      <span className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-slate-300">
+                      <span className="inline-flex items-center rounded-md border border-gray-600 bg-gray-800 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-gray-300">
                         {group.papers.length} available
                       </span>
                     </div>
 
                     <div className="divide-y divide-slate-800">
                       {group.papers.map((paper, idx) => (
-                        <a
+                        <div
                           key={idx}
-                          href={paper.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-3"
+                          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-2 relative"
                         >
-                          <div className="min-w-0 space-y-1">
-                            <p className="text-xs sm:text-sm text-slate-300 font-medium truncate">
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <p className="text-sm sm:text-base text-gray-200 font-medium truncate">
                               {idx + 1}. {paper.subject || "Question Paper"}
                             </p>
-                            <p className="text-[10px] sm:text-xs text-slate-500">
-                              {paper.year ? `Year ${paper.year}` : "Year unknown"}
+                            <p className="text-[11px] sm:text-[12px] text-gray-500">
+                              {paper.year ? `Year ${paper.year}` : "Year"}
                             </p>
                           </div>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-1 text-[10px] uppercase tracking-[0.2em] text-blue-200">
-                            <Download className="w-3 h-3" />
-                            open
-                          </span>
-                        </a>
+
+                          <div className="flex-shrink-0 text-right w-[max-content] z-100 absolute bg-green-500 right-0">
+                            {paper.variants?.length > 1 ? (
+                              <button
+                                onClick={() => setSelectedDownloadPaper(paper)}
+                                className=" w-[max-content] inline-flex items-center gap-1 rounded-md bg-green-700 px-2 py-2 text-xs sm:text-[11px] uppercase tracking-[0.19em] text-gray-200 hover:bg-gray-600"
+                              >
+                                <Download className="w-4 h-4" />
+                                <span className=" w-[max-content]hidden sm:inline">Choose language</span>
+                              </button>
+                            ) : paper.variants?.length === 1 ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  saveDownloadLinkAndNavigate(
+                                    paper.variants[0].link,
+                                    paper.courseCode || paper.subject || `paper-${idx}`
+                                  )
+                                }
+                                className=" w-[max-content] absolute right-4 inline-flex items-center gap-1 rounded-md bg-gray-700 px-2 py-2 text-xs sm:text-[11px] uppercase tracking-[0.19em] text-gray-200 hover:bg-gray-600"
+                              >
+                                <Download className="w-4 h-4" />
+                                <span className="hidden sm:inline">Download {paper.variants[0].language}</span>
+                              </button>
+                            ) : (
+                              <span className="absolute right-4 inline-flex rounded-md border border-gray-600 bg-gray-800 px-2 py-2 text-[10px] uppercase tracking-[0.2em] text-gray-500">
+                                No download link
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       ))}
                     </div>
                   </div>
                 ))
               ) : (
-                <div className="rounded-2xl border border-slate-700 bg-slate-900/70 p-4 text-center text-slate-400 text-sm">
+                <div className="rounded-lg border border-gray-600 bg-gray-900/70 p-4 text-center text-gray-400 text-sm">
                   No semester-wise papers were found for this programme.
                 </div>
               )}
             </div>
 
             <p className="text-center text-[11px] text-slate-500">
-              {scrapedData.semesterGroups.reduce((sum, group) => sum + group.papers.length, 0)} papers across {scrapedData.semesterGroups.length} sections.
+              {filteredGroups.reduce((sum, group) => sum + group.papers.length, 0)} papers across {filteredGroups.length} sections.
             </p>
+          </div>
+        )}
+
+        {/* Download language modal */}
+        {selectedDownloadPaper && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm">
+            <div className="w-full max-w-lg rounded-lg border border-gray-600 bg-gray-900 p-6 shadow-2xl">
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div>
+                  <h3 className="text-lg font-semibold text-white">
+                    Choose language version
+                  </h3>
+                  <p className="text-gray-400 text-sm mt-1">
+                    {selectedDownloadPaper.subject}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setSelectedDownloadPaper(null)}
+                  className="text-gray-400 hover:text-white text-sm"
+                >
+                  Close
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                {selectedDownloadPaper.variants.map((variant) => (
+                  <button
+                    key={`${variant.language}-${variant.link}`}
+                    type="button"
+                    onClick={() =>
+                      saveDownloadLinkAndNavigate(
+                        variant.link,
+                        selectedDownloadPaper.courseCode || selectedDownloadPaper.subject || `paper-${variant.language}`
+                      )
+                    }
+                    className="w-full text-left rounded-md border border-gray-600 bg-gray-800 px-4 py-3 text-sm text-gray-200 transition hover:border-gray-500 hover:bg-gray-700"
+                  >
+                    Download {variant.language}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
 
         {/* Empty State */}
         {!scrapedData && !loading && !error && selected && (
           <div className="mt-12 text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-500/10 border border-blue-400/30 mb-4">
-              <Search className="w-8 h-8 text-blue-400" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-md bg-gray-800 border border-gray-600 mb-4">
+              <Search className="w-8 h-8 text-gray-400" />
             </div>
             <p className="text-slate-400 text-sm">
               Click &quot;Get Question Papers&quot; to fetch available exam papers
@@ -332,5 +504,6 @@ export default function IGNOUProgrammeSearch() {
         )}
       </div>
     </div>
+    </>
   );
 }
