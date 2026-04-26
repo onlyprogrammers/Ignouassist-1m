@@ -73,11 +73,30 @@ export default function IGNOUProgrammeSearch() {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
 
+  const createPreviousPapersSlug = (programName: string, courseCode: string) => {
+    const cleanProgram = programName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const cleanCourse = courseCode
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    return `${cleanProgram}-${cleanCourse}-previous-question-paper`;
+  };
+
   const saveDownloadLinkAndNavigate = (link: string, title: string) => {
     const slug = createDownloadSlug(title);
     if (typeof window !== 'undefined') {
       localStorage.setItem(`previouspapers-link-${slug}`, link);
       router.push(`/previouspapers/${slug}`);
+    }
+  };
+
+  const navigateToPreviousPapersWithLink = (programName: string, courseCode: string, courseLink: string) => {
+    const slug = createPreviousPapersSlug(programName, courseCode);
+    if (typeof window !== 'undefined') {
+      router.push(`/previouspapers/${slug}?courseLink=${encodeURIComponent(courseLink)}`);
     }
   };
 
@@ -415,9 +434,10 @@ export default function IGNOUProgrammeSearch() {
                               <button
                                 type="button"
                                 onClick={() =>
-                                  saveDownloadLinkAndNavigate(
-                                    paper.variants[0].link,
-                                    paper.courseCode || paper.subject || `paper-${idx}`
+                                  navigateToPreviousPapersWithLink(
+                                    scrapedData?.title || selected?.title || 'Programme',
+                                    paper.courseCode || paper.subject || `paper-${idx}`,
+                                    paper.variants[0].link
                                   )
                                 }
                                 className=" w-[max-content] absolute right-4 inline-flex items-center gap-1 rounded-md bg-gray-700 px-2 py-2 text-xs sm:text-[11px] uppercase tracking-[0.19em] text-gray-200 hover:bg-gray-600"
