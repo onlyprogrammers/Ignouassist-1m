@@ -1,3 +1,6 @@
+'use client'
+
+
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -38,31 +41,12 @@ import BrowseMaterials from "@/components/browsemat"
 import QuickLinks from "@/components/quicklinks"
 import ResourceSuggestion from "@/components/ui/resourcesuggesion"
 
-export const metadata = {
-  title: 'Home - IGNOU Assist',
-  description:
-    'Your one-stop solution for IGNOU assignments, study materials, previous question papers, grade cards, and career guidance.',
-  openGraph: {
-    title: 'Home - IGNOU Assist',
-    description:
-      'Your one-stop solution for IGNOU assignments, study materials, previous question papers, grade cards, and career guidance.',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Home - IGNOU Assist',
-    description:
-      'Your one-stop solution for IGNOU assignments, study materials, previous question papers, grade cards, and career guidance.',
-  },
-}
-
 export default function HomePage() {
 
 
 
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50" style={{userSelect:'none'}}>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50" style={{ userSelect: 'none' }}>
       <SlidingNavbar />
 
       {/* Hero Slider */}
@@ -77,13 +61,13 @@ export default function HomePage() {
               Everything You Need for
               <span className="text-blue-600"> IGNOU Success</span>
             </h2>
-            
+
           </div>
 
           {/* Mobile: 2-column grid, Desktop: 4-column grid */}
           <div className="grid grid-cols-4 md:grid-cols-4 lg:grid-cols-5 gap-3 lg:gap-8">
             {[
-               {
+              {
                 icon: Trophy,
                 title: "Grade Cards",
                 description: "Easy access to results and academic progress tracking",
@@ -128,7 +112,7 @@ export default function HomePage() {
                 image: box4,
                 href: "/study-materials"
               },
-             
+
               {
                 icon: Calendar,
                 title: "Exam Updates",
@@ -161,41 +145,41 @@ export default function HomePage() {
                 key={index}
                 className="group hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border-0 shadow-lg overflow-hidden bg-gradient-to-br from-white to-gray-50 gap-1"
               >
-                 <Link
+                <Link
                   href={service.href}
                   className=""
-                  >
-                <div className="relative overflow-hidden">
-                  <Image
-                    src={service.image}
-                    alt={service.title}
-                    className="w-full h-34 lg:h-32 object-cover group-hover:scale-110 transition-transform duration-500"
-                    sizes="150px"
-                    placeholder="blur"
-                  />
-                  <div className="absolute right-auto top-0 md:top-1 md:right-1 lg:top-2 lg:right-2">
-                    <Badge
-                      className={`text-[9px] invisible md:visible lg:visible lg:text-sm bg-${service.color}-100 text-${service.color}-700 border-${service.color}-200`}
-                      
+                >
+                  <div className="relative overflow-hidden">
+                    <Image
+                      src={service.image}
+                      alt={service.title}
+                      className="w-full h-34 lg:h-32 object-cover group-hover:scale-110 transition-transform duration-500"
+                      sizes="150px"
+                      placeholder="blur"
+                    />
+                    <div className="absolute right-auto top-0 md:top-1 md:right-1 lg:top-2 lg:right-2">
+                      <Badge
+                        className={`text-[9px] invisible md:visible lg:visible lg:text-sm bg-${service.color}-100 text-${service.color}-700 border-${service.color}-200`}
+
+                      >
+                        {service.badge}
+                      </Badge>
+                    </div>
+                  </div>
+                  <CardHeader className="text-center p-2 lg:p-2">
+                    <div
+                      className={` flex flex w-[max-content] translate-x-[-10px] gap-1 h-auto lg:w-[max-content] lg:h-8 mx-auto mb-0 lg:mb-2 rounded-full bg-gradient-to-r from-${service.color}-100 to-${service.color}-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
                     >
-                      {service.badge}
-                    </Badge>
-                  </div>
-                </div>
-                <CardHeader className="text-center p-2 lg:p-2">
-                  <div
-                    className={` flex flex w-[max-content] translate-x-[-10px] gap-1 h-auto lg:w-[max-content] lg:h-8 mx-auto mb-0 lg:mb-2 rounded-full bg-gradient-to-r from-${service.color}-100 to-${service.color}-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
-                  >
-                    <service.icon className={`h-3 w-3 lg:h-4 lg:w-4 text-${service.color}-600`} />
-                    <CardTitle className="text-[7px] lg:text-lg mb-0 lg:mb-2 group-hover:text-blue-600 transition-colors" style={{height:'max-content'}}>
-                      {service.title}
-                    </CardTitle>
-                  </div>
-                  
-                 
-                 
-                </CardHeader>
-                    </Link>
+                      <service.icon className={`h-3 w-3 lg:h-4 lg:w-4 text-${service.color}-600`} />
+                      <CardTitle className="text-[7px] lg:text-lg mb-0 lg:mb-2 group-hover:text-blue-600 transition-colors" style={{ height: 'max-content' }}>
+                        {service.title}
+                      </CardTitle>
+                    </div>
+
+
+
+                  </CardHeader>
+                </Link>
 
               </Card>
             ))}
@@ -212,7 +196,7 @@ export default function HomePage() {
             </div>
             <div>
               <h2 className="text-lg md:text-xl font-bold text-gray-900">
-                 Latest <span className="text-blue-600">Assignments</span>
+                Latest <span className="text-blue-600">Assignments</span>
               </h2>
               <p className="text-sm text-gray-600">Get the most recent assignments for various IGNOU programs</p>
             </div>
@@ -221,11 +205,11 @@ export default function HomePage() {
         </div>
       </section>
 
-   <BrowseMaterials />
+      <BrowseMaterials />
 
-   <ResourceSuggestion/>
+      <ResourceSuggestion />
 
-   <QuickLinks/>
+      <QuickLinks />
 
       {/* Features Section */}
       <section className="py-6 px-4 bg-gradient-to-r from-blue-600 to-purple-400 text-white relative overflow-hidden">
