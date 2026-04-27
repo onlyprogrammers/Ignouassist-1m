@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, use } from 'react';
 import { ChevronRight, Search, BookOpen, FileText, Briefcase } from 'lucide-react';
 
 
@@ -88,13 +88,18 @@ const SAMPLE_RESOURCES: Resource[] = [
     },
 ];
 
+interface Programme {
+    title: string;
+    link: string;
+}
 export default function ResourceSuggestion() {
     const [programme, setProgramme] = useState<string | null>(null);
     const [showModal, setShowModal] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [displayedResources, setDisplayedResources] = useState<Resource[]>([]);
     const [itemsToShow, setItemsToShow] = useState(3);
-    const [filteredProgrammes, setFilteredProgrammes] = useState(PROGRAMMES);
+    const [filteredProgrammes, setFilteredProgrammes] = useState<Programme[]>([]);
+    const [ProgrammesList, setProgrammesList] = useState<Programme[]>([]);
 
     useEffect(() => {
         const savedProgramme = localStorage.getItem('userProgramme');
@@ -107,6 +112,20 @@ export default function ResourceSuggestion() {
     }, []);
 
     useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const res = await fetch('/programmes.json');
+                const json = await res.json();
+                setProgrammesList(json.papers);
+            } catch {
+                console.error('Failed to load programmes data');
+            }
+        };
+
+        fetchData();
+    }, []);
+
+    useEffect(() => {
         setDisplayedResources(SAMPLE_RESOURCES.slice(0, itemsToShow));
     }, [itemsToShow]);
 
@@ -116,14 +135,17 @@ export default function ResourceSuggestion() {
         setShowModal(false);
     };
 
-    const handleSearch = (value: string) => {
-        setSearchTerm(value);
-        setFilteredProgrammes(
-            PROGRAMMES.filter((p) =>
-                p.toLowerCase().includes(value.toLowerCase())
-            )
-        );
-    };
+   const handleSearch = (value: string) => {
+    setSearchTerm(value);
+
+    const filtered: any = ProgrammesList
+        .filter(p =>
+            p.title.toLowerCase().includes(value.toLowerCase())
+        )
+        .slice(0, 5);
+
+    setFilteredProgrammes(filtered);
+};
 
     return (
         <div className="min-h-aut bg-gradient-to-br from-slate-50 to-slate-100 p-6">
@@ -145,40 +167,36 @@ export default function ResourceSuggestion() {
                 {displayedResources.map((resource) => (
                     <div
                         key={resource.id}
-                        className={`bg-white rounded-lg shadow-sm hover:shadow-lg transition-all duration-300 p-3 cursor-pointer border ${
-                            resource.type === 'books' ? 'border-green-200 bg-gradient-to-r from-green-50 to-white' :
-                            resource.type === 'notes' ? 'border-blue-200 bg-gradient-to-r from-blue-50 to-white' :
-                            'border-slate-200'
-                        }`}
+                        className={`bg-white rounded-lg shadow-sm hover:shadow-lg transition-all duration-300 p-3 cursor-pointer border ${resource.type === 'books' ? 'border-green-200 bg-gradient-to-r from-green-50 to-white' :
+                                resource.type === 'notes' ? 'border-blue-200 bg-gradient-to-r from-blue-50 to-white' :
+                                    'border-slate-200'
+                            }`}
                     >
                         <div className="flex items-center space-x-3">
                             <img
                                 src={resource.image}
                                 alt={resource.title}
-                                className={`rounded-lg object-cover flex-shrink-0 ${
-                                    resource.type === 'video' ? 'w-12 h-12 rounded-full' : 'w-14 h-14'
-                                }`}
+                                className={`rounded-lg object-cover flex-shrink-0 ${resource.type === 'video' ? 'w-12 h-12 rounded-full' : 'w-14 h-14'
+                                    }`}
                             />
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-start justify-between mb-1">
                                     <h3 className="font-semibold text-slate-900 text-xs truncate">{resource.title}</h3>
-                                    <span className={`text-xs font-medium px-1.5 py-0.5 rounded-full flex-shrink-0 ${
-                                        resource.type === 'books' ? 'bg-green-100 text-green-700' :
-                                        resource.type === 'notes' ? 'bg-blue-100 text-blue-700' :
-                                        resource.type === 'assignment' ? 'bg-purple-100 text-purple-700' :
-                                        'bg-orange-100 text-orange-700'
-                                    }`}>
+                                    <span className={`text-xs font-medium px-1.5 py-0.5 rounded-full flex-shrink-0 ${resource.type === 'books' ? 'bg-green-100 text-green-700' :
+                                            resource.type === 'notes' ? 'bg-blue-100 text-blue-700' :
+                                                resource.type === 'assignment' ? 'bg-purple-100 text-purple-700' :
+                                                    'bg-orange-100 text-orange-700'
+                                        }`}>
                                         {resource.type}
                                     </span>
                                 </div>
                                 <p className="text-xs text-slate-600 mb-1 line-clamp-2">{resource.description}</p>
                                 <div className="flex items-center space-x-1">
-                                    <div className={`${
-                                        resource.type === 'books' ? 'text-green-600' :
-                                        resource.type === 'notes' ? 'text-blue-600' :
-                                        resource.type === 'assignment' ? 'text-purple-600' :
-                                        'text-orange-600'
-                                    }`}>{resource.icon}</div>
+                                    <div className={`${resource.type === 'books' ? 'text-green-600' :
+                                            resource.type === 'notes' ? 'text-blue-600' :
+                                                resource.type === 'assignment' ? 'text-purple-600' :
+                                                    'text-orange-600'
+                                        }`}>{resource.icon}</div>
                                 </div>
                             </div>
                         </div>
@@ -265,11 +283,11 @@ export default function ResourceSuggestion() {
                             {filteredProgrammes.length > 0 ? (
                                 filteredProgrammes.map((prog) => (
                                     <button
-                                        key={prog}
-                                        onClick={() => handleSelectProgramme(prog)}
+                                        key={prog.title}
+                                        onClick={() => handleSelectProgramme(prog.title)}
                                         className="w-full text-left p-3 rounded-lg hover:bg-blue-50 border border-slate-200 hover:border-blue-400 transition text-slate-900 font-medium"
                                     >
-                                        {prog}
+                                        {prog.title}
                                     </button>
                                 ))
                             ) : (
