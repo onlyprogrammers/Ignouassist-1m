@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server"
 import axios from "axios"
 import https from "https"
 
+export const runtime = "nodejs"
+
 export async function GET(request: NextRequest) {
   try {
     const searchurl = request.nextUrl.searchParams.get("url")
