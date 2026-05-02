@@ -53,6 +53,7 @@ export default function PreviousPapersPage() {
   const [courseData, setCourseData] = useState<CourseData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [processingPaper, setProcessingPaper] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchPapers = async () => {
@@ -95,6 +96,13 @@ export default function PreviousPapersPage() {
     : []
   const totalPapers = years.reduce((sum, year) => sum + courseData!.papersByYear[year].length, 0)
   const hasPapers = totalPapers > 0
+
+  const downloadPaper = async (paper: PaperLink) => {
+    setProcessingPaper(`${paper.date}-${paper.url}`)
+    await new Promise((resolve) => setTimeout(resolve, 350))
+    window.open(paper.url, '_blank', 'noopener,noreferrer')
+    setProcessingPaper(null)
+  }
 
   return (
     <>
@@ -208,11 +216,22 @@ export default function PreviousPapersPage() {
                               </CardDescription>
                             </CardHeader>
                             <CardContent>
-                              <Button asChild className="w-full bg-gray-700 text-white hover:bg-gray-600">
-                                <a href={paper.url} target="_blank" rel="noopener noreferrer">
+                              <Button
+                                onClick={() => downloadPaper(paper)}
+                                disabled={processingPaper === `${paper.date}-${paper.url}`}
+                                className="w-full bg-gray-700 text-white hover:bg-gray-600"
+                              >
+                                {processingPaper === `${paper.date}-${paper.url}` ? (
+                                  <>
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    Preparing...
+                                  </>
+                                ) : (
+                                  <>
                                   <Download className="h-4 w-4" />
                                   Download paper
-                                </a>
+                                  </>
+                                )}
                               </Button>
                             </CardContent>
                           </Card>

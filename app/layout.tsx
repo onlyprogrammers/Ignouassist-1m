@@ -5,6 +5,7 @@ import './globals.css'
 import { Analytics } from "@vercel/analytics/next"
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://ignoustudyguide.com'),
   title: {
     default: 'IGNOU Study Guide',
     template: '%s | IGNOU Study Guide',
@@ -16,11 +17,19 @@ export const metadata: Metadata = {
   keywords: [
     'IGNOU',
     'IGNOU assignments',
+    'IGNOU solved assignments',
     'IGNOU study materials',
+    'IGNOU notes',
+    'IGNOU books',
     'IGNOU question papers',
+    'IGNOU previous year question papers',
+    'IGNOU term end exam papers',
     'IGNOU grade card',
     'IGNOU career guidance',
   ],
+  alternates: {
+    canonical: '/',
+  },
   authors: [{ name: 'IGNOU Study Guide' }],
   openGraph: {
     title: 'IGNOU Study Guide',

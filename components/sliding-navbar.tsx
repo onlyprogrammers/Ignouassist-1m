@@ -33,6 +33,7 @@ export function SlidingNavbar() {
     { href: "/assignments", label: "Assignments", icon: FileText, badge: "Popular" },
     { href: "/notes", label: "Study Notes", icon: BookOpen },
     { href: "/previouspapers", label: "Question Papers", icon: Calendar, badge: "New" },
+    { href: "/materials", label: "Marketplace", icon: Gift },
     { href: "/gradecard", label: "Grade Card", icon: Trophy },
     { href: "/about", label: "About Us", icon: Users },
     { href: "/contact", label: "Contact", icon: Phone },

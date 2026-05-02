@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import * as cheerio from 'cheerio'
 import axios from 'axios'
 import https from 'https'
+import { getScrapeCache, saveScrapeCache } from '@/lib/scrape-cache'
 
 export const runtime = 'nodejs'
 
@@ -198,7 +199,14 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const cacheKey = buildSourceSlug(courseSlug)
+    const cached = await getScrapeCache<CourseData>('previous_paper_course', cacheKey)
+    if (cached) {
+      return NextResponse.json(cached)
+    }
+
     const data = await scrapeCourseFromIgnou(courseSlug)
+    await saveScrapeCache('previous_paper_course', cacheKey, data)
     return NextResponse.json(data)
   } catch (error) {
     console.error('Scraping error:', error)

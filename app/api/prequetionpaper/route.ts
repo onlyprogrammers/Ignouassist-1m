@@ -1,5 +1,6 @@
 import { NextResponse, NextRequest } from "next/server";
 import * as cheerio from "cheerio";
+import { getScrapeCache, saveScrapeCache } from "@/lib/scrape-cache";
 
 interface CourseLinkVariant {
   language: string;
@@ -163,6 +164,15 @@ export async function POST(request: NextRequest) {
     }
 
     const targetUrl = programmeLink;
+    const cached = await getScrapeCache<ScrapedData>("programme_papers", targetUrl.toLowerCase());
+    if (cached) {
+      return NextResponse.json({
+        success: true,
+        data: cached,
+        cached: true,
+      });
+    }
+
     const fetchUrl = new URL("/api/scrapurl", request.url);
     fetchUrl.searchParams.set("url", targetUrl);
 
@@ -196,13 +206,18 @@ export async function POST(request: NextRequest) {
 
     const semesterGroups = await groupSemesterPapers($, targetUrl);
 
+    const payload = {
+      title,
+      summary,
+      semesterGroups,
+    } as ScrapedData;
+
+    await saveScrapeCache("programme_papers", targetUrl.toLowerCase(), payload);
+
     return NextResponse.json({
       success: true,
-      data: {
-        title,
-        summary,
-        semesterGroups,
-      } as ScrapedData,
+      data: payload,
+      cached: false,
     });
   } catch (error) {
     console.error("Previous Question Paper API error:", error);

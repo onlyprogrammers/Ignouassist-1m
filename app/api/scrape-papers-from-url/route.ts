@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import * as cheerio from 'cheerio'
 import axios from 'axios'
 import https from 'https'
+import { getScrapeCache, saveScrapeCache } from '@/lib/scrape-cache'
 
 export const runtime = 'nodejs'
 
@@ -182,7 +183,14 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    const cacheKey = pageUrl.toLowerCase()
+    const cached = await getScrapeCache<CourseData>('previous_paper_url', cacheKey)
+    if (cached) {
+      return NextResponse.json(cached, { status: 200 })
+    }
+
     const result = await scrapePapersFromUrl(pageUrl, courseCode, courseName)
+    await saveScrapeCache('previous_paper_url', cacheKey, result)
     return NextResponse.json(result, { status: 200 })
   } catch (error) {
     console.error('API error:', error)

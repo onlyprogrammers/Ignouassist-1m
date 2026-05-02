@@ -1,10 +1,14 @@
 import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 import { SlidingNavbar } from "@/components/sliding-navbar"
-import { GraduationCap, Search, TrendingUp, Users, Star } from "lucide-react"
+import { Download, GraduationCap, IndianRupee, Search, Star, TrendingUp, Upload, Users } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import Link from "next/link"
+import { getMaterialListings } from "@/lib/materials"
 
-export default function AssignmentsPage() {
+export default async function AssignmentsPage() {
+  const dbAssignments = await getMaterialListings("assignment")
+
   const popularPrograms = [
     {
       code: "BCA",
@@ -129,6 +133,51 @@ export default function AssignmentsPage() {
       </div>
 
       <div className="container mx-auto px-4 py-4 lg:py-12">
+        {dbAssignments.length > 0 && (
+          <div className="mb-8">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900">Assignments from database</h2>
+                <p className="text-gray-600">Approved uploads load from RDS first for faster browsing.</p>
+              </div>
+              <Link href="/materials">
+                <Button>
+                  <Upload className="h-4 w-4" />
+                  Upload assignment
+                </Button>
+              </Link>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {dbAssignments.slice(0, 6).map((assignment) => (
+                <Card key={assignment.id} className="border-0 shadow-lg">
+                  <CardContent className="p-5">
+                    <div className="mb-3 flex flex-wrap gap-2 text-xs text-gray-500">
+                      {assignment.programme && <span>{assignment.programme}</span>}
+                      {assignment.course_code && <span>{assignment.course_code}</span>}
+                    </div>
+                    <h3 className="font-bold text-gray-900">{assignment.title}</h3>
+                    {assignment.description && (
+                      <p className="mt-2 line-clamp-2 text-sm text-gray-600">{assignment.description}</p>
+                    )}
+                    <div className="mt-4 flex items-center justify-between gap-3">
+                      <span className="text-sm font-semibold text-gray-700">
+                        {assignment.price_paise > 0 ? `Rs ${assignment.price_paise / 100}` : "Free"}
+                      </span>
+                      <a href={assignment.file_url} target="_blank" rel="noopener noreferrer">
+                        <Button size="sm">
+                          {assignment.price_paise > 0 ? <IndianRupee className="h-4 w-4" /> : <Download className="h-4 w-4" />}
+                          Open
+                        </Button>
+                      </a>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Popular Programs */}
         <div className="mb-8">
           <div className="text-center mb-4">
