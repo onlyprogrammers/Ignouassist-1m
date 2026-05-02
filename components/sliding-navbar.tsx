@@ -1,13 +1,15 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { Badge } from "@/components/ui/badge"
 import Image from "next/image"
 import fulllogo from '@/components/images/logos/fulllogo.png'
 import shortlogo from '@/components/images/logos/shortlogo.png'
+
 import {
   GraduationCap,
   Menu,
@@ -22,13 +24,37 @@ import {
   Zap,
   Gift,
   Calendar,
+  UserCircle,
+  LogOut,
 } from "lucide-react"
+
+type SessionUser = {
+  userId: string
+  email: string
+  role: string
+  exp: number
+}
 
 export function SlidingNavbar() {
   const [isOpen, setIsOpen] = useState(false)
+  const [user, setUser] = useState<SessionUser | null>(null)
+  const router = useRouter()
+
+  useEffect(() => {
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((data) => setUser(data.user ?? null))
+      .catch(() => setUser(null))
+  }, [])
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" })
+    setUser(null)
+    router.push("/")
+    router.refresh()
+  }
 
   const navItems = [
-    { href: "/", label: "Home", icon: Home },
     { href: "/services", label: "Services", icon: BookOpen },
     { href: "/assignments", label: "Assignments", icon: FileText, badge: "Popular" },
     { href: "/notes", label: "Study Notes", icon: BookOpen },
@@ -44,7 +70,7 @@ export function SlidingNavbar() {
     <>
       {/* Desktop Navigation */}
       <nav className="hidden lg:block border-b bg-white/95 backdrop-blur-sm sticky top-0 z-50 shadow-sm">
-        <div className="container mx-auto px-4 py-4">
+        <div className="container mx-auto px-2 py-4">
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center space-x-3 group">
               
@@ -81,21 +107,42 @@ export function SlidingNavbar() {
               ))}
             </div>
 
-            <div className="flex items-center space-x-2">
-              <Link href="/signin">
-                <Button
-                  variant="outline"
-                  className="hover:bg-blue-50 hover:border-blue-300 transition-all duration-300 bg-transparent"
-                >
-                  Sign In
-                </Button>
-              </Link>
-              <Link href="/signup">
-                <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl">
-                  <Zap className="mr-2 h-4 w-4" />
-                  Get Started
-                </Button>
-              </Link>
+            <div className="flex items-center space-x-1">
+              {user ? (
+                <>
+                  <Link href="/myaccount">
+                    <Button variant="outline" className="hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent">
+                      <UserCircle className="mr-0 h-4 w-4" />
+                      My Account
+                    </Button>
+                  </Link>
+                  <Button
+                    variant="ghost"
+                    onClick={handleLogout}
+                    className="hover:bg-red-50 hover:text-red-600 transition-all duration-300"
+                  >
+                    <LogOut className="mr-0 h-2 w-2" />
+                    Logout
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Link href="/signin">
+                    <Button
+                      variant="outline"
+                      className="hover:bg-blue-50 hover:border-blue-300 transition-all duration-300 bg-transparent"
+                    >
+                      Sign In
+                    </Button>
+                  </Link>
+                  <Link href="/signup">
+                    <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl">
+                      <Zap className="mr-2 h-4 w-4" />
+                      Get Started
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -180,17 +227,37 @@ export function SlidingNavbar() {
                   {/* Footer - Reduced padding */}
                   <div className="p-4 border-t bg-gray-50">
                     <div className="space-y-2">
-                      <Link href="/signin" onClick={() => setIsOpen(false)}>
-                        <Button variant="outline" className="w-full bg-transparent text-sm py-2">
-                          Sign In
-                        </Button>
-                      </Link>
-                      <Link href="/signup" onClick={() => setIsOpen(false)}>
-                        <Button className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-sm py-2">
-                          <Star className="mr-1 h-3 w-3" />
-                          Get Started Free
-                        </Button>
-                      </Link>
+                      {user ? (
+                        <>
+                          <Link href="/myaccount" onClick={() => setIsOpen(false)}>
+                            <Button variant="outline" className="w-full bg-transparent text-sm py-2">
+                              <UserCircle className="mr-1 h-3 w-3" />
+                              My Account
+                            </Button>
+                          </Link>
+                          <Button
+                            className="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-sm py-2"
+                            onClick={() => { setIsOpen(false); handleLogout() }}
+                          >
+                            <LogOut className="mr-1 h-3 w-3" />
+                            Logout
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <Link href="/signin" onClick={() => setIsOpen(false)}>
+                            <Button variant="outline" className="w-full bg-transparent text-sm py-2">
+                              Sign In
+                            </Button>
+                          </Link>
+                          <Link href="/signup" onClick={() => setIsOpen(false)}>
+                            <Button className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-sm py-2">
+                              <Star className="mr-1 h-3 w-3" />
+                              Get Started Free
+                            </Button>
+                          </Link>
+                        </>
+                      )}
                     </div>
 
                     <div className="mt-3 text-center">

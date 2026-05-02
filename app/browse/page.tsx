@@ -1,8 +1,16 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import type { Metadata } from 'next'
 import { Badge } from "@/components/ui/badge"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import { GraduationCap, BookOpen, FileText, PenTool, Calendar, Users, TrendingUp } from "lucide-react"
 import Link from "next/link"
+import Footer from "@/components/ui/footer"
+
+export const metadata: Metadata = {
+  title: 'Browse IGNOU Study Materials – Assignments, Notes & Question Papers',
+  description: 'Browse IGNOU study materials by program, semester, and category. Find assignments, study notes, and previous year question papers for BA, BCA, MCA, MA, and all other IGNOU programs.',
+  keywords: ['browse IGNOU materials', 'IGNOU assignments by program', 'IGNOU notes by semester', 'IGNOU BA assignments', 'IGNOU BCA notes', 'IGNOU MCA papers'],
+}
 
 export default function BrowsePage() {
   const programs = [
@@ -181,6 +189,7 @@ export default function BrowsePage() {
           </div>
         </div>
       </div>
+      <Footer />
     </div>
   )
 }

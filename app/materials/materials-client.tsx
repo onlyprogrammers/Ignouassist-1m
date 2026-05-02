@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import { Download, IndianRupee, Loader2, Upload } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Download, IndianRupee, Loader2, Upload, Lock } from 'lucide-react'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -28,6 +29,14 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((r) => r.json())
+      .then((data) => setIsLoggedIn(!!data.user))
+      .catch(() => setIsLoggedIn(false))
+  }, [])
 
   async function uploadFile(file: File) {
     setUploading(true)
@@ -111,7 +120,23 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
           <h2 className="text-xl font-semibold text-gray-900">Upload material</h2>
         </div>
 
-        <form action={submitMaterial} className="space-y-4">
+        {isLoggedIn === false && (
+          <div className="rounded-lg border border-blue-200 bg-blue-50 p-6 text-center mb-4">
+            <Lock className="h-8 w-8 text-blue-500 mx-auto mb-3" />
+            <p className="font-semibold text-gray-800 mb-1">Login required to upload</p>
+            <p className="text-sm text-gray-600 mb-4">You must be signed in to upload study materials.</p>
+            <div className="flex gap-3 justify-center">
+              <Link href="/signin">
+                <Button size="sm">Sign In</Button>
+              </Link>
+              <Link href="/signup">
+                <Button size="sm" variant="outline">Create Account</Button>
+              </Link>
+            </div>
+          </div>
+        )}
+
+        <form action={submitMaterial} className="space-y-4" style={{ display: isLoggedIn ? undefined : 'none' }}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="sellerName">Your name</Label>

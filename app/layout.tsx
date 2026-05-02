@@ -7,11 +7,11 @@ import { Analytics } from "@vercel/analytics/next"
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://ignoustudyguide.com'),
   title: {
-    default: 'IGNOU Study Guide',
+    default: 'IGNOU Study Guide – Assignments, Notes & Grade Cards',
     template: '%s | IGNOU Study Guide',
   },
   description:
-    'IGNOU Study Guide helps students access IGNOU assignments, study materials, previous question papers, grade cards, and career guidance in one place.',
+    'IGNOU Study Guide is the #1 platform for IGNOU students. Access solved assignments, study notes, previous year question papers, grade cards, and career guidance — all in one place. Trusted by 50,000+ students.',
   generator: 'IGNOU Study Guide',
   applicationName: 'IGNOU Study Guide',
   keywords: [
@@ -26,24 +26,35 @@ export const metadata: Metadata = {
     'IGNOU term end exam papers',
     'IGNOU grade card',
     'IGNOU career guidance',
+    'IGNOU BCA assignments',
+    'IGNOU BA solved assignments',
+    'IGNOU MCA notes',
+    'IGNOU study guide',
+    'IGNOU help',
+    'IGNOU online',
+    'indira gandhi national open university',
+    'IGNOU exam preparation',
+    'IGNOU synopsis help',
   ],
   alternates: {
     canonical: '/',
   },
-  authors: [{ name: 'IGNOU Study Guide' }],
+  authors: [{ name: 'IGNOU Study Guide', url: 'https://ignoustudyguide.com' }],
   openGraph: {
-    title: 'IGNOU Study Guide',
+    title: 'IGNOU Study Guide – Assignments, Notes & Grade Cards',
     description:
-      'Access IGNOU assignments, previous question papers, study notes, grade cards and career guidance in one portal.',
+      'Access IGNOU solved assignments, previous year question papers, study notes, grade cards, and career guidance — all in one portal. Trusted by 50,000+ students.',
     type: 'website',
     siteName: 'IGNOU Study Guide',
-    locale: 'en_US',
+    locale: 'en_IN',
+    url: 'https://ignoustudyguide.com',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'IGNOU Study Guide',
+    title: 'IGNOU Study Guide – Assignments, Notes & Grade Cards',
     description:
-      'Access IGNOU assignments, previous question papers, study notes, grade cards and career guidance in one portal.',
+      'Access IGNOU solved assignments, study notes, grade cards, and career guidance in one portal. Trusted by 50,000+ students.',
+    site: '@ignoustudyguide',
   },
   robots: {
     index: true,
@@ -51,12 +62,18 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
     },
   },
   icons: {
     icon: '/favicon.ico',
     shortcut: '/favicon.ico',
     apple: '/favicon.ico',
+  },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || '',
   },
 }
 
