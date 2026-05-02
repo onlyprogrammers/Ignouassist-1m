@@ -14,13 +14,18 @@ export type MaterialInput = {
   sellerEmail?: string
 }
 
-export async function getMaterialListings(materialType?: string, status = 'approved') {
+export async function getMaterialListings(materialType?: string, status = 'approved', programme?: string) {
   const params: QueryValue[] = [status]
   let where = 'where status = $1'
 
   if (materialType) {
     params.push(materialType)
     where += ` and material_type = $${params.length}`
+  }
+
+  if (programme) {
+    params.push(programme.toUpperCase())
+    where += ` and upper(coalesce(programme,'')) = $${params.length}`
   }
 
   const result = await queryOptional<DbMaterial>(

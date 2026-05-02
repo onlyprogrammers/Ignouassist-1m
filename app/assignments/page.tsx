@@ -5,6 +5,8 @@ import { Download, GraduationCap, IndianRupee, Search, Star, TrendingUp, Upload,
 import { Input } from "@/components/ui/input"
 import Link from "next/link"
 import { getMaterialListings } from "@/lib/materials"
+import { ProgrammeBanner } from "@/components/programme-banner"
+import { ProgrammeContent } from "@/components/programme-content"
 
 export default async function AssignmentsPage() {
   const dbAssignments = await getMaterialListings("assignment")
@@ -133,6 +135,9 @@ export default async function AssignmentsPage() {
       </div>
 
       <div className="container mx-auto px-4 py-4 lg:py-12">
+        <ProgrammeBanner />
+        <ProgrammeContent materialType="assignment" />
+
         {dbAssignments.length > 0 && (
           <div className="mb-8">
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

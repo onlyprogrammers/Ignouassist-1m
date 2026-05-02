@@ -2,6 +2,7 @@
 
 
 import Link from "next/link"
+import { ProgrammeBanner } from "@/components/programme-banner"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -51,6 +52,11 @@ export default function HomePage() {
 
       {/* Hero Slider */}
       <HeroSlider />
+
+      {/* Programme Banner */}
+      <div className="container mx-auto px-4 pt-4">
+        <ProgrammeBanner />
+      </div>
 
       {/* Services Grid */}
       <section className="py-4 px-4 bg-white relative">

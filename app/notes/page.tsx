@@ -3,6 +3,8 @@ import { SlidingNavbar } from "@/components/sliding-navbar"
 import { GraduationCap, Search, TrendingUp, Users, Star } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import Link from "next/link"
+import { ProgrammeBanner } from "@/components/programme-banner"
+import { ProgrammeContent } from "@/components/programme-content"
 
 export default function notesPage() {
   const popularPrograms = [
@@ -114,6 +116,9 @@ export default function notesPage() {
       </div>
 
       <div className="container mx-auto px-4 py-4 lg:py-12">
+        <ProgrammeBanner />
+        <ProgrammeContent materialType="note" />
+
         {/* Popular Programs */}
         <div className="mb-8">
           <div className="text-center mb-4">

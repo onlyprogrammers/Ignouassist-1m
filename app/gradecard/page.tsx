@@ -15,44 +15,48 @@ import jspdf from "jspdf"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 
 const PROGRAM_TYPES: { [key: string]: string[] } = {
-  "1": ["BCA", "BCAOL", "MCA", "MCAOL", "MP", "MPB", "PGDCA", "PGDCA_NEW"],
-  "2": ["ASSO", "BA", "BCOM", "BDP", "BSC"],
-  "3": [
-    "ACFS",
-    "ACISE",
-    "ACPDM",
-    "ACSEPD",
-    "ACSM",
-    "ADACM",
-    "ADAOM",
-    "ADTS",
-    "BAADM",
-    "BAAHD",
-    "BAASK",
-    "BAAVFX",
-    "BACT",
-    "BAFC",
-    "BAFD",
-    "BAFMP",
-    "BAFSM",
-    "BAGS",
-    "BAIHA",
-    "BAPFHMH",
-    "BARCH",
-    "BASKH",
-    "BAUDH",
-    "BAVMSME",
-    "BBA",
-    "BBARIL",
-    "BBARL",
-    "BBARS",
-    "BBARSDL",
-    "BBASM",
-    "BCOMAF",
-    "BCOMCAA",
+  "1": [
+    "BCA", "BCAOL", "MCA", "MCAOL", "MP", "MPB", "PGDCA", "PGDCA_NEW",
+    "PGDHRM", "PGDFM", "PGDOM", "PGDMM", "PGDFMP", "MBF", "MCA_NEW"
   ],
-  "4": ["BAECH", "BAEGH", "BAG", "BAHDH", "BAHIH", "BAPAH", "BAPCH", "BAPSH"],
-}
+
+  "2": [
+    "ASSO", "BA", "BCOM", "BDP", "BSC"
+  ],
+
+  "3": [
+    "ACFS", "ACISE", "ACPDM", "ACSEPD", "ACSM", "ADACM", "ADAOM", "ADTS", "BAADM", "BAAHD", "BAASK", "BAAVFX", "BACT", "BAFC", "BAFD", "BAFMP", "BAFSM", "BAGS", "BAIHA", "BAPFHMH", "BARCH", "BASKH", "BAUDH", "BAVMSME", "BBA", "BBARIL", "BBARL", "BBARS", "BBARSDL", "BBASM", "BCOMAF", "BCOMCAA", "BCOMFCA", "BED", "BEDSE", "BHM", "BIHM", "BLIS", "BLISOL", "BLS", "BMIT", "BMLT", "BMRHIT", "BNS", "BPCCHN", "BPP", "BRTT", "BSCFLAD", "BSCFMRM", "BSCFWP", "BSCFWT", "BSCHIHA", "BSCHOT", "BSCLGAD", "BSCN", "BSCRFM", "BSW", "BTAE", "BTCLEVI", "BTCM", "BTCSVI", "BTE", "BTECVI", "BTELVI", "BTME", "BTMEVI", "BTS", "BTSOL", "BTWRE", "CAFE", "CAHC", "CAHT", "CAL", "CALOL", "CAPMER", "CARH", "CBKG", "CBS", "CCDP", "CCH", "CCITSK", "CCLBL", "CCLC", "CCOMO", "CCP", "CCPD", "CCR", "CCSS", "CDCW", "CDM", "CDO", "CELL", "CEMBA", "CEMPA", "CES", "CESECP", "CESEHI", "CESEMR", "CESEVI", "CETE", "CETM", "CFAID", "CFBO", "CFDE", "CFE", "CFL", "CFLOL", "CFN", "CFNOL", "CFO", "CFS", "CFSTY", "CGAS", "CGCA", "CGDA", "CGL", "CGSL", "CHAA", "CHBCP", "CHBHC", "CHCWM", "CHET", "CHHA", "CHO", "CHR", "CIAP", "CIAT", "CIB", "CIC", "CICTAL", "CIE", "CIF", "CIG", "CIHL", "CIS", "CIT", "CITOL", "CJD", "CJL", "CKLC", "CLD", "CLGM", "CLIS", "CLISOL", "CLTA", "CMAD", "CMCHC", "CMCHN", "CNCC", "CNGOM", "CNIC", "CNIN", "CNM", "COF", "CPABN", "CPAHM", "CPAKM", "CPAKT", "CPAMP", "CPATHA", "CPDT", "CPE", "CPEL", "CPF", "CPFM", "CPHA", "CPHN", "CPISAS", "CPLT", "CPPDPT", "CPSCM", "CPSCMOL", "CPSK", "CPSL", "CPT", "CPVE", "CPY", "CRCS", "CRD", "CRDOL", "CRFF", "CRUL", "CRULOL", "CSCDM", "CSEPD", "CSI", "CSLC", "CSLCOL", "CSLF", "CSM", "CSUC", "CSUS", "CSWATT", "CSWCJS", "CSWM", "CTAO", "CTE", "CTGS", "CTPM", "CTRBS", "CTRBSOL", "CTS", "CTSOL", "CTVM", "CUL", "CULOL", "CVAA", "CVAP", "CVAS", "CVG", "CWDL", "CWED", "CWHM", "CYP", "DAFE", "DAQ", "DBPOFA", "DCBRE", "DCCN", "DCE", "DCEOL", "DCH", "DCLC", "DCLE", "DCLE(G)", "DCLEVI", "DCSVI", "DCUL", "DCYP", "DDHM", "DDT", "DECE", "DECSEMR", "DECVI", "DELED", "DELVI", "DEME", "DESD", "DEVMT", "DFPT", "DFS", "DFSTYM", "DHELS", "DHHM", "DHORT", "DIPP", "DIR", "DIRIL", "DM(ISHE)", "DME", "DMEVI", "DMLT", "DMOP", "DMT", "DNA", "DNHE", "DNHEOL", "DPE", "DPLAD", "DPVCPO", "DPVE", "DRIT", "DSCDM", "DSM", "DTG", "DTH", "DTS", "DTSOL", "DUL", "DVAPFV", "DVRMR", "DWED", "DWM", "EMBAHM", "EMBAIT", "EXMBA", "FCED", "IPHDPA", "JHM",
+    "MAAE", "MAAN", "MAAPM", "MAARB", "MACSR", "MADE", "MADEOL", "MADP", "MADVS", "MAEDS", "MAEDU", "MAEMPM", "MAEOH", "MAER", "MAEVS", "MAFCS", "MAFL", "MAFRM", "MAGD", "MAGPS", "MAH", "MAHV", "MAJDM", "MAJEM", "MAJMC", "MAJMCOL", "MAJMCT", "MAJY", "MAPC", "MAPD", "MAPY", "MARD", "MARDOL", "MASA", "MASS", "MASSOL", "MATS", "MATSOL", "MAUD", "MAUS", "MAVS", "MAWGS", "MAWGSCL",
+    "MBA", "MBAAVBM", "MBABFEV", "MBABM", "MBACG", "MBACN", "MBACT", "MBAEV", "MBAFM", "MBAFT", "MBAHM", "MBAIHM", "MBAITM", "MBAMAFCI", "MBAMM", "MBANIM", "MBAOL", "MBAOM", "MBARS", "MBASCMFL", "MBATEXM",
+    "MCOM", "MCOMBPCG", "MCOMFT", "MCOMIDT", "MCOMMAFS", "MCOMOL",
+    "MEC", "MED", "MEDSEHI", "MEDSELD", "MEDSEMR", "MEDSEVI", "MEG", "MEGOL", "MFAP", "MGPSOL", "MHA", "MHD", "MHDOL", "MIPL", "MLD", "MLIS", "MLS",
+    "MPA", "MPAHVM", "MPATHA",
+    "MSBOBI", "MSBOCC", "MSBOMM", "MSBOT", "MSCAEC", "MSCAS", "MSCBIBO", "MSCCAD", "MSCCFT", "MSCCHEM", "MSCCRD", "MSCDFSM", "MSCENV", "MSCFDP", "MSCFMRM", "MSCFSQM", "MSCFWT", "MSCIS", "MSCLGAD", "MSCLSC", "MSCMACS", "MSCRFM", "MSCRWEE", "MSCVMCD",
+    "MSK", "MSNN", "MSO", "MSST", "MSW", "MSWC", "MSWG", "MSWP",
+    "MTECHAE", "MTECHCS", "MTECHESD", "MTECHISS", "MTECHNB", "MTECHNE", "MTECHSD", "MTECHSR", "MTECHST", "MTECHTC", "MTECHTS", "MTECHVD",
+    "MTM", "MTTM",
+    "PDCDM",
+    "PGCACP", "PGCAE", "PGCAP", "PGCAPOL", "PGCAR", "PGCBGSA", "PGCBHT", "PGCCC", "PGCCL", "PGCCL-OL", "PGCE", "PGCEDS", "PGCENC", "PGCGI", "PGCGPS", "PGCGPSOL", "PGCHI", "PGCIATIVI", "PGCINDS", "PGCIPWS", "PGCMDM", "PGCMHT", "PGCMI", "PGCML", "PGCMRR", "PGCOI", "PGCPDN", "PGCPDT", "PGCPM", "PGCPP", "PGCPPK", "PGCQM", "PGCRW", "PGCSO", "PGCSRVS", "PGCULSA",
+    "PGDAB", "PGDAC", "PGDACP", "PGDAE", "PGDAML", "PGDAPP", "PGDAST", "PGDAW", "PGDBE", "PGDBLT", "PGDBP", "PGDCC", "PGDCFT", "PGDCJ", "PGDCOUN", "PGDCSR", "PGDDC", "PGDDCOL", "PGDDE", "PGDDEOL", "PGDDM", "PGDDVS", "PGDECFE", "PGDEDS", "PGDEL", "PGDEMA", "PGDEME", "PGDEML", "PGDENLW", "PGDENLW-OL", "PGDEOH", "PGDEOHOL", "PGDESD", "PGDET", "PGDFCS", "PGDFIMKT", "PGDFSQM", "PGDFSTYDM", "PGDFT", "PGDGBL(FF)", "PGDGBL(PT)", "PGDGI", "PGDGM", "PGDGPS", "PGDGPSOL", "PGDHE", "PGDHEM", "PGDHHM", "PGDHIVM", "PGDHO", "PGDIBO", "PGDICG", "PGDIDM", "PGDIDMOL", "PGDIE", "PGDIFM", "PGDIHRM", "PGDIMM", "PGDINDS", "PGDIOM", "PGDIPR", "PGDIS", "PGDISM", "PGDLAN", "PGDLPO", "PGDMCH", "PGDMD", "PGDMH", "PGDMIDI", "PGDMISHE", "PGDMRR", "PGDNLEG", "PGDNOV", "PGDPDN", "PGDPM", "PGDPPED", "PGDPSM", "PGDRBI", "PGDRD", "PGDRDOL", "PGDREPY", "PGDREPYDL", "PGDRP", "PGDSHST", "PGDSIC", "PGDSLM", "PGDSO", "PGDSS", "PGDSSOL", "PGDSW", "PGDSWT", "PGDT", "PGDTRM", "PGDUG", "PGDUPDL", "PGDVS", "PGDWGS", "PGDWI", "PGDWM",
+    "PGJMC", "PGJMCOL", "PGPCSEHI", "PGPCSEMR", "PGPCSEVI", "PGPDSEHI", "PGPDSEMR", "PGPDSEVI",
+    "PHDAGE", "PHDAL", "PHDAN", "PHDBC", "PHDCD", "PHDCHEM", "PHDCOM", "PHDCS", "PHDDE", "PHDDR", "PHDDV", "PHDEC", "PHDEDS", "PHDENG", "PHDES", "PHDEV", "PHDFL", "PHDFN", "PHDGDS", "PHDGEOG", "PHDGG", "PHDGPS", "PHDGY", "PHDHC", "PHDHIN", "PHDHIS", "PHDITS", "PHDJMC", "PHDLE", "PHDLIS", "PHDLS", "PHDMD", "PHDMGMT", "PHDMT", "PHDMTED", "PHDNS", "PHDPA", "PHDPC", "PHDPH", "PHDPS", "PHDPVA", "PHDRD", "PHDRPA", "PHDSK", "PHDSOC", "PHDSTAT", "PHDSW", "PHDTS", "PHDTT", "PHDUL", "PHDVE", "PHDWS",
+    "SAVINI", "SSB"
+  ],
+
+  "4": [
+    "BAECH", "BAEGH", "BAG", "BAHDH", "BAHIH", "BAPAH", "BAPCH", "BAPSH", "BASOH", "BAVTM", "BCOMG", "BCOMOL", "BSCANH", "BSCBCH", "BSCG", "BSWG", "BSWGOL"
+  ]
+};
+
+
+const PROGRAM_MAP: Record<string, number> = {}
+
+Object.entries(PROGRAM_TYPES).forEach(([key, programs]) => {
+  programs.forEach((p) => {
+    PROGRAM_MAP[p] = Number(key)
+  })
+})
+
 
 const ALL_PROGRAMS = Object.values(PROGRAM_TYPES).flat()
 
@@ -86,7 +90,7 @@ interface GradeCardData {
 // Header Component
 function Header() {
   return (
-    <SlidingNavbar/>
+    <SlidingNavbar />
   )
 }
 
@@ -101,15 +105,16 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
   const [program, setProgram] = useState("")
   const [enrollmentNo, setEnrollmentNo] = useState("")
   const [programType, setProgramType] = useState<number | null>(null)
+  const [search, setSearch] = useState("")
+
+  // Filter + limit (performance)
+  const filteredPrograms = ALL_PROGRAMS
+    .filter((p) => p.toLowerCase().includes(search.toLowerCase()))
+    .slice(0, 80)
 
   const handleProgramChange = (value: string) => {
     setProgram(value)
-    for (const [key, programs] of Object.entries(PROGRAM_TYPES)) {
-      if (programs.includes(value)) {
-        setProgramType(Number.parseInt(key))
-        break
-      }
-    }
+    setProgramType(PROGRAM_MAP[value]) // O(1)
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -124,28 +129,56 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid gap-6 md:grid-cols-2">
+
+        {/* PROGRAM SELECT WITH INLINE SEARCH */}
         <div className="space-y-2">
           <Label htmlFor="program" className="text-base font-medium">
             Select Programme
           </Label>
+
           <Select value={program} onValueChange={handleProgramChange}>
             <SelectTrigger id="program" className="h-11">
               <SelectValue placeholder="Choose your program" />
             </SelectTrigger>
-            <SelectContent className="max-h-60">
-              {ALL_PROGRAMS.map((prog) => (
-                <SelectItem key={prog} value={prog}>
-                  {prog}
-                </SelectItem>
-              ))}
+
+            <SelectContent className="max-h-60" onCloseAutoFocus={(e) => e.preventDefault()}>
+              <div
+                className="p-2 sticky top-0 bg-background z-10"
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                <Input
+                  placeholder="Search program..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="h-9"
+                  onKeyDown={(e) => e.stopPropagation()}
+                />
+              </div>
+
+              
+
+              {/* Program list */}
+              {filteredPrograms.length > 0 ? (
+                filteredPrograms.map((prog) => (
+                  <SelectItem key={prog} value={prog}>
+                    {prog}
+                  </SelectItem>
+                ))
+              ) : (
+                <div className="p-2 text-sm text-muted-foreground">
+                  No program found
+                </div>
+              )}
             </SelectContent>
           </Select>
         </div>
 
+        {/* ENROLLMENT INPUT */}
         <div className="space-y-2">
           <Label htmlFor="enrollment" className="text-base font-medium">
             Enrollment Number
           </Label>
+
           <Input
             id="enrollment"
             type="text"
@@ -155,16 +188,21 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
             maxLength={10}
             className="h-11"
           />
+
           {enrollmentNo.length > 0 && enrollmentNo.length < 10 && (
-            <p className="text-xs text-destructive">Enrollment number must be 10 digits</p>
+            <p className="text-xs text-destructive">
+              Enrollment number must be 10 digits
+            </p>
           )}
         </div>
       </div>
 
+      {/* BUTTONS */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button type="submit" disabled={!isValid || loading} size="lg" className="sm:flex-1">
           {loading ? "Checking..." : "Check Grade Card"}
         </Button>
+
         <Button
           type="button"
           variant="outline"

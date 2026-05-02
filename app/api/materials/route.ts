@@ -6,7 +6,8 @@ export const runtime = 'nodejs'
 export async function GET(request: NextRequest) {
   const materialType = request.nextUrl.searchParams.get('type') || undefined
   const status = request.nextUrl.searchParams.get('status') || 'approved'
-  const materials = await getMaterialListings(materialType, status)
+  const programme = request.nextUrl.searchParams.get('programme') || undefined
+  const materials = await getMaterialListings(materialType, status, programme)
 
   return NextResponse.json({ materials })
 }

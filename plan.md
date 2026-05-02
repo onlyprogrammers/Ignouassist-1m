@@ -57,3 +57,13 @@ Update `{@artifacts_path}/plan.md` if it makes sense to have a plan and task has
 - `app/materials/materials-client.tsx` — login-first gate on upload form (shows Sign In prompt when logged out)
 - `app/layout.tsx` — enhanced global SEO (expanded keywords, en_IN locale, googleBot directives, Google verification)
 - `app/contact/page.tsx` + `app/services/page.tsx` — page-level metadata added
+
+### [x] Step: Programme-based data fetching from database
+- `lib/materials.ts` — `getMaterialListings` now accepts optional `programme` param, adds WHERE clause filter
+- `app/api/materials/route.ts` — GET now reads `?programme=` query param and passes it to the DB query
+- `hooks/use-programme.ts` — custom hook reads/writes `ignou_programme` from localStorage; returns `{ programme, setProgramme, ready }`
+- `components/programme-banner.tsx` — shows a programme selector when no programme is set; shows current programme with a "Change" button when set
+- `components/programme-content.tsx` — client component that fetches DB materials filtered by programme + material type from `/api/materials`
+- `app/assignments/page.tsx` — injects `<ProgrammeBanner />` + `<ProgrammeContent materialType="assignment" />` at top of content area
+- `app/notes/page.tsx` — injects `<ProgrammeBanner />` + `<ProgrammeContent materialType="note" />` at top of content area
+- `app/page.tsx` (homepage) — injects `<ProgrammeBanner />` after hero slider so users can set their programme from the home page
