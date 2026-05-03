@@ -76,44 +76,6 @@ export default function ResourceSuggestion() {
         if (savedProgramme) {
             setProgramme(savedProgramme);
             setProgrammeCode(savedProgrammeCode || extractProgrammeCode(savedProgramme));
-function extractProgrammeCode(title: string): string {
-    const match = title.match(/\(([^)]+)\)/);
-    return match ? match[1] : title;
-}
-
-function getTypeIcon(type: string) {
-    if (type === 'notes') return <FileText className="w-4 h-4" />;
-    if (type === 'assignment') return <Briefcase className="w-4 h-4" />;
-    return <BookOpen className="w-4 h-4" />;
-}
-
-function getTypeBadgeClass(type: string) {
-    switch (type) {
-        case 'notes': return 'bg-blue-100 text-blue-700';
-        case 'assignment': return 'bg-purple-100 text-purple-700';
-        case 'book': return 'bg-green-100 text-green-700';
-        default: return 'bg-orange-100 text-orange-700';
-    }
-}
-
-function getCardClass(type: string) {
-    switch (type) {
-        case 'notes': return 'border-blue-200 bg-gradient-to-r from-blue-50 to-white';
-        case 'book': return 'border-green-200 bg-gradient-to-r from-green-50 to-white';
-        default: return 'border-slate-200';
-    }
-}
-
-function getIconColorClass(type: string) {
-    switch (type) {
-        case 'notes': return 'text-blue-600';
-        case 'book': return 'text-green-600';
-        case 'assignment': return 'text-purple-600';
-        default: return 'text-orange-600';
-    }
-}
-
-export default function ResourceSuggestion() {
     const [programme, setProgramme] = useState<string | null>(null);
     const [programmeCode, setProgrammeCode] = useState<string | null>(null);
     const [showModal, setShowModal] = useState(false);
