@@ -350,7 +350,6 @@ export default function ResourceSuggestion() {
                                     Type to search for your programme
                                 </p>
                             )}
-                            )}
                         </div>
                     </div>
                 </div>
