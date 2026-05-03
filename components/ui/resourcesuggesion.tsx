@@ -298,7 +298,6 @@ export default function ResourceSuggestion() {
             {showModal && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
                     <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-4">
->>>>>>> 495cbcf ('pdate')
                         <div className="text-center mb-6">
                             <div className="inline-block p-3 bg-blue-100 rounded-full mb-4">
                                 <BookOpen className="w-8 h-8 text-blue-600" />
