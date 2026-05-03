@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+<<<<<<< HEAD
 import { FileCheck, Loader2, CheckCircle, XCircle, Clock, ExternalLink } from 'lucide-react'
+=======
+import { FileCheck, Loader2, CheckCircle, XCircle, ExternalLink, Trash2 } from 'lucide-react'
+>>>>>>> 495cbcf ('pdate')
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
@@ -12,6 +16,10 @@ type Material = {
   material_type: string
   programme: string | null
   course_code: string | null
+<<<<<<< HEAD
+=======
+  semester: string | null
+>>>>>>> 495cbcf ('pdate')
   price_paise: number
   seller_name: string | null
   seller_email: string | null
@@ -25,6 +33,10 @@ export default function AdminMaterialsPage() {
   const [materials, setMaterials] = useState<Material[]>([])
   const [loading, setLoading] = useState(true)
   const [updating, setUpdating] = useState<string | null>(null)
+<<<<<<< HEAD
+=======
+  const [deleting, setDeleting] = useState<string | null>(null)
+>>>>>>> 495cbcf ('pdate')
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all')
 
   async function load() {
@@ -46,6 +58,17 @@ export default function AdminMaterialsPage() {
     setUpdating(null)
   }
 
+<<<<<<< HEAD
+=======
+  async function deleteMaterial(id: string) {
+    if (!confirm('Are you sure you want to permanently delete this material?')) return
+    setDeleting(id)
+    await fetch(`/api/admin/materials?id=${id}`, { method: 'DELETE' })
+    setMaterials((prev) => prev.filter((m) => m.id !== id))
+    setDeleting(null)
+  }
+
+>>>>>>> 495cbcf ('pdate')
   useEffect(() => { load() }, [])
 
   const filtered = filter === 'all' ? materials : materials.filter((m) => m.status === filter)
@@ -118,6 +141,10 @@ export default function AdminMaterialsPage() {
                       <span className="capitalize">{m.material_type}</span>
                       {m.programme && <span>· {m.programme.toUpperCase()}</span>}
                       {m.course_code && <span>· {m.course_code}</span>}
+<<<<<<< HEAD
+=======
+                      {m.semester && <span className="text-purple-400">· {m.semester}</span>}
+>>>>>>> 495cbcf ('pdate')
                       {m.price_paise > 0 && <span className="text-green-400">· ₹{(m.price_paise / 100).toFixed(0)}</span>}
                       {m.price_paise === 0 && <span className="text-blue-400">· Free</span>}
                     </div>
@@ -141,7 +168,11 @@ export default function AdminMaterialsPage() {
                         size="sm"
                         className="bg-green-700 hover:bg-green-600 text-white h-7 px-2 text-xs"
                         onClick={() => updateStatus(m.id, 'approved')}
+<<<<<<< HEAD
                         disabled={updating === m.id}
+=======
+                        disabled={updating === m.id || deleting === m.id}
+>>>>>>> 495cbcf ('pdate')
                       >
                         {updating === m.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle className="h-3 w-3 mr-1" />}
                         Approve
@@ -153,12 +184,29 @@ export default function AdminMaterialsPage() {
                         variant="outline"
                         className="border-red-700 text-red-400 hover:bg-red-900/20 h-7 px-2 text-xs"
                         onClick={() => updateStatus(m.id, 'rejected')}
+<<<<<<< HEAD
                         disabled={updating === m.id}
+=======
+                        disabled={updating === m.id || deleting === m.id}
+>>>>>>> 495cbcf ('pdate')
                       >
                         <XCircle className="h-3 w-3 mr-1" />
                         Reject
                       </Button>
                     )}
+<<<<<<< HEAD
+=======
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-red-500 hover:text-red-400 hover:bg-red-900/20 h-7 w-7 p-0"
+                      onClick={() => deleteMaterial(m.id)}
+                      disabled={deleting === m.id || updating === m.id}
+                      title="Delete permanently"
+                    >
+                      {deleting === m.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
+                    </Button>
+>>>>>>> 495cbcf ('pdate')
                   </div>
                 </div>
               </div>

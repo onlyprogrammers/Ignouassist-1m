@@ -11,6 +11,10 @@ export type DbMaterial = {
   material_type: string
   programme: string | null
   course_code: string | null
+<<<<<<< HEAD
+=======
+  semester: string | null
+>>>>>>> 495cbcf ('pdate')
   price_paise: number
   currency: string
   file_url: string
@@ -102,11 +106,32 @@ export async function query<T = Record<string, unknown>>(sql: string, params: Qu
   }
 }
 
+<<<<<<< HEAD
+=======
+let migrationDone = false
+
+async function runMigrations() {
+  if (migrationDone) return
+  migrationDone = true
+  try {
+    await query(
+      `alter table marketplace_materials add column if not exists semester text`
+    )
+  } catch {
+  }
+}
+
+>>>>>>> 495cbcf ('pdate')
 export async function queryOptional<T = Record<string, unknown>>(sql: string, params: QueryValue[] = []) {
   if (!isDbEnabled()) {
     return null
   }
 
+<<<<<<< HEAD
+=======
+  await runMigrations()
+
+>>>>>>> 495cbcf ('pdate')
   try {
     return await query<T>(sql, params)
   } catch (error) {

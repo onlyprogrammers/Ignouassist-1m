@@ -1,9 +1,14 @@
 "use client"
 
 import type React from "react"
+<<<<<<< HEAD
 
 import { useState, useRef, useEffect } from "react"
 import { ChevronRight, Star } from "lucide-react"
+=======
+import { useState, useRef, useEffect } from "react"
+import { ChevronRight } from "lucide-react"
+>>>>>>> 495cbcf ('pdate')
 import ProductCard from "./product-card"
 
 interface Assignment {
@@ -23,7 +28,11 @@ interface Assignment {
   category: "assignment"
 }
 
+<<<<<<< HEAD
 const assignments: Assignment[] = [
+=======
+const fallbackAssignments: Assignment[] = [
+>>>>>>> 495cbcf ('pdate')
   {
     id: "1",
     code: "MCS-011",
@@ -119,6 +128,39 @@ const assignments: Assignment[] = [
   },
 ]
 
+<<<<<<< HEAD
+=======
+interface DbAssignment {
+  id: string
+  title: string
+  material_type: string
+  description: string | null
+  programme: string | null
+  course_code: string | null
+  price_paise: number
+  file_url: string
+  seller_name: string | null
+}
+
+function dbToAssignment(item: DbAssignment): Assignment {
+  return {
+    id: item.id,
+    code: item.course_code || item.programme || "–",
+    title: item.title,
+    program: item.programme || "IGNOU",
+    semester: "–",
+    price: item.price_paise / 100,
+    type: item.price_paise === 0 ? "free" : "premium",
+    rating: 4.5,
+    reviews: 0,
+    downloads: 0,
+    description: item.description || "",
+    image: "/api/placeholder/300/200",
+    category: "assignment",
+  }
+}
+
+>>>>>>> 495cbcf ('pdate')
 export default function ProductSlider() {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
@@ -126,6 +168,25 @@ export default function ProductSlider() {
   const [isDragging, setIsDragging] = useState(false)
   const dragStartX = useRef(0)
   const scrollLeftStart = useRef(0)
+<<<<<<< HEAD
+=======
+  const [assignments, setAssignments] = useState<Assignment[]>(fallbackAssignments)
+
+  useEffect(() => {
+    const programmeCode = localStorage.getItem('userProgrammeCode')
+    if (!programmeCode) return
+
+    fetch(`/api/materials?type=assignment&programme=${encodeURIComponent(programmeCode)}&status=approved`)
+      .then((r) => r.json())
+      .then((data) => {
+        const items: DbAssignment[] = data.materials || []
+        if (items.length > 0) {
+          setAssignments(items.map(dbToAssignment))
+        }
+      })
+      .catch(() => {})
+  }, [])
+>>>>>>> 495cbcf ('pdate')
 
   const checkScroll = () => {
     if (scrollContainerRef.current) {
@@ -140,7 +201,11 @@ export default function ProductSlider() {
     const container = scrollContainerRef.current
     container?.addEventListener("scroll", checkScroll)
     return () => container?.removeEventListener("scroll", checkScroll)
+<<<<<<< HEAD
   }, [])
+=======
+  }, [assignments])
+>>>>>>> 495cbcf ('pdate')
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (scrollContainerRef.current) {
@@ -173,7 +238,10 @@ export default function ProductSlider() {
   return (
     <div className="space-y-4">
       <div className="relative group">
+<<<<<<< HEAD
         {/* Scroll Container */}
+=======
+>>>>>>> 495cbcf ('pdate')
         <div
           ref={scrollContainerRef}
           onMouseDown={handleMouseDown}
@@ -206,7 +274,10 @@ export default function ProductSlider() {
           ))}
         </div>
 
+<<<<<<< HEAD
         {/* Scroll Buttons */}
+=======
+>>>>>>> 495cbcf ('pdate')
         {canScrollLeft && (
           <button
             onClick={() => scroll("left")}

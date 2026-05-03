@@ -22,6 +22,10 @@ interface ProductCardProps {
   image: string
   category: "assignment" | "note" | "paper"
   linkPrefix?: string
+<<<<<<< HEAD
+=======
+  fileUrl?: string
+>>>>>>> 495cbcf ('pdate')
 }
 
 export default function ProductCard({
@@ -40,6 +44,10 @@ export default function ProductCard({
   image,
   category,
   linkPrefix,
+<<<<<<< HEAD
+=======
+  fileUrl,
+>>>>>>> 495cbcf ('pdate')
 }: ProductCardProps) {
   const discount = originalPrice ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0
 
@@ -135,6 +143,7 @@ export default function ProductCard({
           {/* Action Buttons */}
           <div className="flex gap-0.5 pt-0.5">
             {type === "free" ? (
+<<<<<<< HEAD
               <Button size="sm" className="flex-1 text-[10px] h-5">
                 <Download className="mr-0.5 h-2 w-2" />
                 Download
@@ -145,6 +154,36 @@ export default function ProductCard({
                   <ShoppingCart className="mr-0.5 h-2 w-2" />
                   Buy Now
                 </Button>
+=======
+              fileUrl ? (
+                <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
+                  <Button size="sm" className="w-full text-[10px] h-5">
+                    <Download className="mr-0.5 h-2 w-2" />
+                    Download
+                  </Button>
+                </a>
+              ) : (
+                <Button size="sm" className="flex-1 text-[10px] h-5">
+                  <Download className="mr-0.5 h-2 w-2" />
+                  Download
+                </Button>
+              )
+            ) : (
+              <>
+                {fileUrl ? (
+                  <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
+                    <Button size="sm" className="w-full text-[10px] h-5">
+                      <ShoppingCart className="mr-0.5 h-2 w-2" />
+                      Buy Now
+                    </Button>
+                  </a>
+                ) : (
+                  <Button size="sm" className="flex-1 text-[10px] h-5">
+                    <ShoppingCart className="mr-0.5 h-2 w-2" />
+                    Buy Now
+                  </Button>
+                )}
+>>>>>>> 495cbcf ('pdate')
                 <Button
                   size="sm"
                   variant="outline"

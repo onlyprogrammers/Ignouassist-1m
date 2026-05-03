@@ -58,6 +58,7 @@ Update `{@artifacts_path}/plan.md` if it makes sense to have a plan and task has
 - `app/layout.tsx` — enhanced global SEO (expanded keywords, en_IN locale, googleBot directives, Google verification)
 - `app/contact/page.tsx` + `app/services/page.tsx` — page-level metadata added
 
+<<<<<<< HEAD
 ### [x] Step: Programme-based data fetching from database
 - `lib/materials.ts` — `getMaterialListings` now accepts optional `programme` param, adds WHERE clause filter
 - `app/api/materials/route.ts` — GET now reads `?programme=` query param and passes it to the DB query
@@ -67,3 +68,29 @@ Update `{@artifacts_path}/plan.md` if it makes sense to have a plan and task has
 - `app/assignments/page.tsx` — injects `<ProgrammeBanner />` + `<ProgrammeContent materialType="assignment" />` at top of content area
 - `app/notes/page.tsx` — injects `<ProgrammeBanner />` + `<ProgrammeContent materialType="note" />` at top of content area
 - `app/page.tsx` (homepage) — injects `<ProgrammeBanner />` after hero slider so users can set their programme from the home page
+=======
+### [x] Step: JSON-driven programme pages + DB-driven popular programmes + semester auto-detect
+- `lib/programmes.ts` — new utility: reads `programmes_with_courses.json`, finds programme by code (handles BCA→BCA_NEW suffix variants), groups courses by semester, looks up course → semester
+- `lib/materials.ts` — added `getDistinctProgrammes(materialType?)`: returns distinct programmes with counts from DB; added `semester` to `MaterialInput` and DB insert
+- `db/schema.sql` — added `semester text` column to `marketplace_materials`; added `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration at bottom
+- `app/api/programmes/route.ts` — new: `?code=BCA` returns programme semesters from JSON; `?courseCode=BCS011` returns semester + programme for auto-fill
+- `app/api/materials/programmes/route.ts` — new: returns distinct programmes with assignment/notes counts from DB
+- `app/assignments/page.tsx` — replaced hardcoded `popularPrograms` with top programmes from DB (by assignment count); full names looked up from JSON; fallback to hardcoded if DB is empty
+- `app/notes/page.tsx` — same as above but for notes
+- `app/assignments/[program]/page.tsx` — removed hardcoded `programData`; fetches programme/semester/subject data from `/api/programmes?code=BCA`; loading spinner while fetching; works for all 339 programmes in JSON
+- `app/notes/[program]/page.tsx` — same dynamic JSON-driven data for notes
+- `app/materials/materials-client.tsx` — added semester auto-detect: when user types course code, calls `/api/programmes?courseCode=CODE` and shows detected semester below the input; semester saved to DB on submit
+- `app/api/materials/route.ts` — POST now passes `semester` from request body to `createMaterialListing`
+
+### [x] Step: Programme-aware content + DB-driven assignments & notes
+- `components/ui/resourcesuggesion.tsx` — saves `userProgramme` + `userProgrammeCode` to localStorage; fetches real materials from `/api/materials?programme=CODE` for "For you" section; shows change-programme button
+- `lib/materials.ts` — added `programme`, `userId` filters to `getMaterialListings`; new `getMaterialCountsByProgramme`; `createMaterialListing` now saves `user_id`
+- `app/api/materials/route.ts` — supports `programme` and `mine=true` query params; saves `user_id` from session on POST
+- `app/api/materials/counts/route.ts` — new endpoint: returns per-course-code counts for a given programme + type
+- `app/assignments/[program]/page.tsx` — fetches DB counts per course code; shows "N in DB" badge on semester headers, "N available" / "No DB entries" on each subject
+- `app/assignments/category/[program]/page.tsx` — server component, fetches real DB assignments, displays with download/buy links
+- `app/notes/[program]/page.tsx` — same DB-count badges as assignments page
+- `app/notes/category/[program]/page.tsx` — server component, fetches real DB notes, displays with download/buy links
+- `app/materials/materials-client.tsx` — added "Your approved uploads" section below the upload form; fetches via `?mine=true`
+- `components/product.tsx` — reads `userProgrammeCode` from localStorage on mount; fetches programme-filtered assignments from DB; falls back to static data if none found
+>>>>>>> 495cbcf ('pdate')

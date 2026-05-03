@@ -15,6 +15,7 @@ import jspdf from "jspdf"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 
 const PROGRAM_TYPES: { [key: string]: string[] } = {
+<<<<<<< HEAD
   "1": [
     "BCA", "BCAOL", "MCA", "MCAOL", "MP", "MPB", "PGDCA", "PGDCA_NEW",
     "PGDHRM", "PGDFM", "PGDOM", "PGDMM", "PGDFMP", "MBF", "MCA_NEW"
@@ -57,6 +58,46 @@ Object.entries(PROGRAM_TYPES).forEach(([key, programs]) => {
   })
 })
 
+=======
+  "1": ["BCA", "BCAOL", "MCA", "MCAOL", "MP", "MPB", "PGDCA", "PGDCA_NEW"],
+  "2": ["ASSO", "BA", "BCOM", "BDP", "BSC"],
+  "3": [
+    "ACFS",
+    "ACISE",
+    "ACPDM",
+    "ACSEPD",
+    "ACSM",
+    "ADACM",
+    "ADAOM",
+    "ADTS",
+    "BAADM",
+    "BAAHD",
+    "BAASK",
+    "BAAVFX",
+    "BACT",
+    "BAFC",
+    "BAFD",
+    "BAFMP",
+    "BAFSM",
+    "BAGS",
+    "BAIHA",
+    "BAPFHMH",
+    "BARCH",
+    "BASKH",
+    "BAUDH",
+    "BAVMSME",
+    "BBA",
+    "BBARIL",
+    "BBARL",
+    "BBARS",
+    "BBARSDL",
+    "BBASM",
+    "BCOMAF",
+    "BCOMCAA",
+  ],
+  "4": ["BAECH", "BAEGH", "BAG", "BAHDH", "BAHIH", "BAPAH", "BAPCH", "BAPSH"],
+}
+>>>>>>> 495cbcf ('pdate')
 
 const ALL_PROGRAMS = Object.values(PROGRAM_TYPES).flat()
 
@@ -90,7 +131,11 @@ interface GradeCardData {
 // Header Component
 function Header() {
   return (
+<<<<<<< HEAD
     <SlidingNavbar />
+=======
+    <SlidingNavbar/>
+>>>>>>> 495cbcf ('pdate')
   )
 }
 
@@ -105,6 +150,7 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
   const [program, setProgram] = useState("")
   const [enrollmentNo, setEnrollmentNo] = useState("")
   const [programType, setProgramType] = useState<number | null>(null)
+<<<<<<< HEAD
   const [search, setSearch] = useState("")
 
   // Filter + limit (performance)
@@ -115,6 +161,17 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
   const handleProgramChange = (value: string) => {
     setProgram(value)
     setProgramType(PROGRAM_MAP[value]) // O(1)
+=======
+
+  const handleProgramChange = (value: string) => {
+    setProgram(value)
+    for (const [key, programs] of Object.entries(PROGRAM_TYPES)) {
+      if (programs.includes(value)) {
+        setProgramType(Number.parseInt(key))
+        break
+      }
+    }
+>>>>>>> 495cbcf ('pdate')
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -129,17 +186,24 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid gap-6 md:grid-cols-2">
+<<<<<<< HEAD
 
         {/* PROGRAM SELECT WITH INLINE SEARCH */}
+=======
+>>>>>>> 495cbcf ('pdate')
         <div className="space-y-2">
           <Label htmlFor="program" className="text-base font-medium">
             Select Programme
           </Label>
+<<<<<<< HEAD
 
+=======
+>>>>>>> 495cbcf ('pdate')
           <Select value={program} onValueChange={handleProgramChange}>
             <SelectTrigger id="program" className="h-11">
               <SelectValue placeholder="Choose your program" />
             </SelectTrigger>
+<<<<<<< HEAD
 
             <SelectContent className="max-h-60" onCloseAutoFocus={(e) => e.preventDefault()}>
               <div
@@ -169,16 +233,30 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
                   No program found
                 </div>
               )}
+=======
+            <SelectContent className="max-h-60">
+              {ALL_PROGRAMS.map((prog) => (
+                <SelectItem key={prog} value={prog}>
+                  {prog}
+                </SelectItem>
+              ))}
+>>>>>>> 495cbcf ('pdate')
             </SelectContent>
           </Select>
         </div>
 
+<<<<<<< HEAD
         {/* ENROLLMENT INPUT */}
+=======
+>>>>>>> 495cbcf ('pdate')
         <div className="space-y-2">
           <Label htmlFor="enrollment" className="text-base font-medium">
             Enrollment Number
           </Label>
+<<<<<<< HEAD
 
+=======
+>>>>>>> 495cbcf ('pdate')
           <Input
             id="enrollment"
             type="text"
@@ -188,21 +266,32 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
             maxLength={10}
             className="h-11"
           />
+<<<<<<< HEAD
 
           {enrollmentNo.length > 0 && enrollmentNo.length < 10 && (
             <p className="text-xs text-destructive">
               Enrollment number must be 10 digits
             </p>
+=======
+          {enrollmentNo.length > 0 && enrollmentNo.length < 10 && (
+            <p className="text-xs text-destructive">Enrollment number must be 10 digits</p>
+>>>>>>> 495cbcf ('pdate')
           )}
         </div>
       </div>
 
+<<<<<<< HEAD
       {/* BUTTONS */}
+=======
+>>>>>>> 495cbcf ('pdate')
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button type="submit" disabled={!isValid || loading} size="lg" className="sm:flex-1">
           {loading ? "Checking..." : "Check Grade Card"}
         </Button>
+<<<<<<< HEAD
 
+=======
+>>>>>>> 495cbcf ('pdate')
         <Button
           type="button"
           variant="outline"
@@ -281,7 +370,11 @@ function GradeCardDisplay({ data }: GradeCardDisplayProps) {
           format: [widthMM, heightMM],
         })
 
+<<<<<<< HEAD
         pdf.addImage(imgData, "PNG", 0, 0)
+=======
+        pdf.addImage(imgData, "PNG", 0, 0, widthMM, heightMM)
+>>>>>>> 495cbcf ('pdate')
         pdf.save(`gradecard_${data.enrollmentno}.pdf`)
       } else {
         const link = document.createElement("a")

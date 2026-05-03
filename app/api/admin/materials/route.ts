@@ -21,6 +21,10 @@ export async function GET(request: NextRequest) {
     material_type: string
     programme: string | null
     course_code: string | null
+<<<<<<< HEAD
+=======
+    semester: string | null
+>>>>>>> 495cbcf ('pdate')
     price_paise: number
     seller_name: string | null
     seller_email: string | null
@@ -28,7 +32,11 @@ export async function GET(request: NextRequest) {
     created_at: string
     file_url: string
   }>(
+<<<<<<< HEAD
     `select id, title, material_type, programme, course_code, price_paise,
+=======
+    `select id, title, material_type, programme, course_code, semester, price_paise,
+>>>>>>> 495cbcf ('pdate')
             seller_name, seller_email, status, created_at, file_url
      from marketplace_materials order by created_at desc limit 200`
   )
@@ -55,3 +63,23 @@ export async function PATCH(request: NextRequest) {
 
   return NextResponse.json({ success: true })
 }
+<<<<<<< HEAD
+=======
+
+export async function DELETE(request: NextRequest) {
+  if (!isAdmin(request)) {
+    return NextResponse.json({ error: 'Admin access required' }, { status: 401 })
+  }
+
+  const { searchParams } = new URL(request.url)
+  const id = searchParams.get('id')
+
+  if (!id) {
+    return NextResponse.json({ error: 'Missing id' }, { status: 400 })
+  }
+
+  await queryOptional(`delete from marketplace_materials where id = $1`, [id])
+
+  return NextResponse.json({ success: true })
+}
+>>>>>>> 495cbcf ('pdate')
