@@ -1,14 +1,8 @@
 "use client"
 
 import type React from "react"
-<<<<<<< HEAD
-
-import { useState, useRef, useEffect } from "react"
-import { ChevronRight, Star } from "lucide-react"
-=======
 import { useState, useRef, useEffect } from "react"
 import { ChevronRight } from "lucide-react"
->>>>>>> 495cbcf ('pdate')
 import ProductCard from "./product-card"
 
 interface Assignment {
@@ -28,11 +22,7 @@ interface Assignment {
   category: "assignment"
 }
 
-<<<<<<< HEAD
-const assignments: Assignment[] = [
-=======
 const fallbackAssignments: Assignment[] = [
->>>>>>> 495cbcf ('pdate')
   {
     id: "1",
     code: "MCS-011",
@@ -128,8 +118,6 @@ const fallbackAssignments: Assignment[] = [
   },
 ]
 
-<<<<<<< HEAD
-=======
 interface DbAssignment {
   id: string
   title: string
@@ -160,7 +148,6 @@ function dbToAssignment(item: DbAssignment): Assignment {
   }
 }
 
->>>>>>> 495cbcf ('pdate')
 export default function ProductSlider() {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
@@ -168,8 +155,6 @@ export default function ProductSlider() {
   const [isDragging, setIsDragging] = useState(false)
   const dragStartX = useRef(0)
   const scrollLeftStart = useRef(0)
-<<<<<<< HEAD
-=======
   const [assignments, setAssignments] = useState<Assignment[]>(fallbackAssignments)
 
   useEffect(() => {
@@ -186,7 +171,6 @@ export default function ProductSlider() {
       })
       .catch(() => {})
   }, [])
->>>>>>> 495cbcf ('pdate')
 
   const checkScroll = () => {
     if (scrollContainerRef.current) {
@@ -201,11 +185,7 @@ export default function ProductSlider() {
     const container = scrollContainerRef.current
     container?.addEventListener("scroll", checkScroll)
     return () => container?.removeEventListener("scroll", checkScroll)
-<<<<<<< HEAD
-  }, [])
-=======
   }, [assignments])
->>>>>>> 495cbcf ('pdate')
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (scrollContainerRef.current) {
@@ -238,10 +218,6 @@ export default function ProductSlider() {
   return (
     <div className="space-y-4">
       <div className="relative group">
-<<<<<<< HEAD
-        {/* Scroll Container */}
-=======
->>>>>>> 495cbcf ('pdate')
         <div
           ref={scrollContainerRef}
           onMouseDown={handleMouseDown}
@@ -274,10 +250,6 @@ export default function ProductSlider() {
           ))}
         </div>
 
-<<<<<<< HEAD
-        {/* Scroll Buttons */}
-=======
->>>>>>> 495cbcf ('pdate')
         {canScrollLeft && (
           <button
             onClick={() => scroll("left")}

@@ -36,10 +36,7 @@ create table if not exists marketplace_materials (
   material_type text not null check (material_type in ('assignment', 'notes', 'book', 'paper', 'other')),
   programme text,
   course_code text,
-<<<<<<< HEAD
-=======
   semester text,
->>>>>>> 495cbcf ('pdate')
   price_paise integer not null default 0,
   currency text not null default 'INR',
   file_url text not null,
@@ -77,8 +74,5 @@ create table if not exists admin_visits (
   ip_address text,
   created_at timestamptz not null default now()
 );
-<<<<<<< HEAD
-=======
 
 alter table marketplace_materials add column if not exists semester text;
->>>>>>> 495cbcf ('pdate')

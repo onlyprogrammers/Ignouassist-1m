@@ -425,11 +425,7 @@
             },
             {
                 "course_title": "Computer Basics and PC Software",
-<<<<<<< HEAD
-                "course_code": "BCS-111",
-=======
                 "course_code": "BCS-011",
->>>>>>> 495cbcf ('pdate')
                 "credit": 4,
                 "semester": "Semester 1"
             },

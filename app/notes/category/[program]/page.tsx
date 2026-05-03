@@ -1,50 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-<<<<<<< HEAD
-import { Search, Filter, GraduationCap } from "lucide-react"
-import { SlidingNavbar } from "@/components/sliding-navbar"
-import ProductCard from "@/components/product-card"
-import Link from "next/link"
-
-export default function noteCategoryPage({ params }: { params: { program: string } }) {
-  const programName = params.program.toUpperCase()
-
-  const notes = [
-    {
-      id: "1",
-      code: "BEGC-101",
-      title: "An Introduction to Literature",
-      program: "BA",
-      semester: "1st",
-      price: 0,
-      originalPrice: 199,
-      type: "free" as const,
-      rating: 4.8,
-      reviews: 1250,
-      downloads: 5200,
-      description: "Comprehensive note covering poetry, prose, and drama analysis with detailed explanations",
-      image: "/placeholder.svg?height=200&width=300",
-      category: "note" as const,
-    },
-    {
-      id: "2",
-      code: "BPSC-101",
-      title: "Introduction to Political Theory",
-      program: "BA",
-      semester: "1st",
-      price: 99,
-      originalPrice: 199,
-      type: "premium" as const,
-      rating: 4.6,
-      reviews: 743,
-      downloads: 1900,
-      description: "Political theory concepts with contemporary examples and detailed analysis",
-      image: "/placeholder.svg?height=200&width=300",
-      category: "note" as const,
-    },
-  ].filter((note) => note.program === programName)
-=======
 import { Search, Filter, GraduationCap, Download, IndianRupee } from "lucide-react"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import Link from "next/link"
@@ -53,37 +9,22 @@ import { getMaterialListings } from "@/lib/materials"
 export default async function noteCategoryPage({ params }: { params: { program: string } }) {
   const programName = params.program.toUpperCase()
   const dbNotes = await getMaterialListings("notes", "approved", programName)
->>>>>>> 495cbcf ('pdate')
 
   return (
     <div className="min-h-screen bg-gray-50">
       <SlidingNavbar />
 
-<<<<<<< HEAD
-      {/* Header */}
-=======
->>>>>>> 495cbcf ('pdate')
       <div className="bg-white border-b">
         <div className="container mx-auto px-2 lg:px-4 py-3 lg:py-6">
           <div className="flex items-center gap-2 mb-2">
             <Link href="/notes" className="text-blue-600 hover:text-blue-800 text-sm">
-<<<<<<< HEAD
-              notes
-=======
               Notes
->>>>>>> 495cbcf ('pdate')
             </Link>
             <span className="text-gray-400">/</span>
             <span className="text-sm text-gray-600">{programName}</span>
           </div>
           <div className="flex items-center gap-3 mb-2 lg:mb-4">
             <GraduationCap className="h-6 w-6 lg:h-8 lg:w-8 text-blue-600" />
-<<<<<<< HEAD
-            <h1 className="text-xl lg:text-3xl font-bold text-gray-900">{programName} notes</h1>
-          </div>
-          <p className="text-sm lg:text-lg text-gray-600">
-            Premium notes for {programName} program with guaranteed high scores
-=======
             <div>
               <h1 className="text-xl lg:text-3xl font-bold text-gray-900">{programName} Notes</h1>
               <p className="text-sm text-gray-500 mt-0.5">{dbNotes.length} note{dbNotes.length !== 1 ? 's' : ''} available</p>
@@ -91,15 +32,10 @@ export default async function noteCategoryPage({ params }: { params: { program: 
           </div>
           <p className="text-sm lg:text-lg text-gray-600">
             Notes for {programName} program from our database
->>>>>>> 495cbcf ('pdate')
           </p>
         </div>
       </div>
 
-<<<<<<< HEAD
-      {/* Filters */}
-=======
->>>>>>> 495cbcf ('pdate')
       <div className="bg-white border-b">
         <div className="container mx-auto px-2 lg:px-4 py-2 lg:py-4">
           <div className="flex flex-col lg:flex-row gap-2 lg:gap-4">
@@ -115,23 +51,12 @@ export default async function noteCategoryPage({ params }: { params: { program: 
             <div className="flex gap-2">
               <Select>
                 <SelectTrigger className="w-24 lg:w-32 h-8 lg:h-10 text-xs lg:text-sm">
-<<<<<<< HEAD
-                  <SelectValue placeholder="Semester" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  <SelectItem value="1st">1st Sem</SelectItem>
-                  <SelectItem value="2nd">2nd Sem</SelectItem>
-                  <SelectItem value="3rd">3rd Sem</SelectItem>
-                  <SelectItem value="4th">4th Sem</SelectItem>
-=======
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All</SelectItem>
                   <SelectItem value="free">Free</SelectItem>
                   <SelectItem value="paid">Paid</SelectItem>
->>>>>>> 495cbcf ('pdate')
                 </SelectContent>
               </Select>
               <Button variant="outline" size="sm" className="h-8 lg:h-10 px-2 lg:px-4 bg-transparent">
@@ -142,23 +67,6 @@ export default async function noteCategoryPage({ params }: { params: { program: 
         </div>
       </div>
 
-<<<<<<< HEAD
-      {/* Products Grid */}
-      <div className="container mx-auto px-2 lg:px-4 py-3 lg:py-6">
-        {notes.length > 0 ? (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-6">
-            {notes.map((note) => (
-              <ProductCard key={note.id} {...note} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-12">
-            <GraduationCap className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No notes found</h3>
-            <p className="text-gray-600">No notes available for {programName} program yet.</p>
-          </div>
-        )}
-=======
       <div className="container mx-auto px-2 lg:px-4 py-3 lg:py-6">
         {dbNotes.length === 0 ? (
           <div className="text-center py-12">
@@ -244,7 +152,6 @@ export default async function noteCategoryPage({ params }: { params: { program: 
             </div>
           )
         })()}
->>>>>>> 495cbcf ('pdate')
       </div>
     </div>
   )
