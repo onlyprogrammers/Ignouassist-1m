@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import Image from "next/image"
 import fulllogo from '@/components/images/logos/fulllogo.png'
 import shortlogo from '@/components/images/logos/shortlogo.png'
+import { useCart } from "@/lib/use-cart"
 
 import {
   GraduationCap,
@@ -26,6 +27,7 @@ import {
   Calendar,
   UserCircle,
   LogOut,
+  ShoppingCart,
 } from "lucide-react"
 
 type SessionUser = {
@@ -38,6 +40,7 @@ type SessionUser = {
 export function SlidingNavbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [user, setUser] = useState<SessionUser | null>(null)
+  const { itemCount } = useCart()
   const router = useRouter()
 
   useEffect(() => {
@@ -108,6 +111,16 @@ export function SlidingNavbar() {
             </div>
 
             <div className="flex items-center space-x-1">
+              <Link href="/cart">
+                <Button variant="outline" className="hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent relative">
+                  <ShoppingCart className="h-4 w-4" />
+                  {itemCount > 0 && (
+                    <Badge className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 bg-red-500 text-white text-xs">
+                      {itemCount}
+                    </Badge>
+                  )}
+                </Button>
+              </Link>
               {user ? (
                 <>
                   <Link href="/myaccount">
@@ -227,6 +240,17 @@ export function SlidingNavbar() {
                   {/* Footer - Reduced padding */}
                   <div className="p-4 border-t bg-gray-50">
                     <div className="space-y-2">
+                      <Link href="/cart" onClick={() => setIsOpen(false)}>
+                        <Button variant="outline" className="w-full bg-transparent text-sm py-2 relative">
+                          <ShoppingCart className="mr-1 h-3 w-3" />
+                          Cart
+                          {itemCount > 0 && (
+                            <Badge className="ml-auto h-5 w-5 flex items-center justify-center p-0 bg-red-500 text-white text-xs">
+                              {itemCount}
+                            </Badge>
+                          )}
+                        </Button>
+                      </Link>
                       {user ? (
                         <>
                           <Link href="/myaccount" onClick={() => setIsOpen(false)}>

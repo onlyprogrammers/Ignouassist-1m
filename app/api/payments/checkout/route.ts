@@ -46,8 +46,8 @@ export async function POST(request: NextRequest) {
     stripeBody.set('line_items[0][price_data][product_data][name]', material.title)
     stripeBody.set('line_items[0][price_data][unit_amount]', String(material.price_paise))
     stripeBody.set('line_items[0][quantity]', '1')
-    stripeBody.set('success_url', `${siteUrl}/materials?payment=success&session_id={CHECKOUT_SESSION_ID}`)
-    stripeBody.set('cancel_url', `${siteUrl}/materials?payment=cancelled`)
+    stripeBody.set('success_url', `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`)
+    stripeBody.set('cancel_url', `${siteUrl}/cart`)
     stripeBody.set('metadata[materialId]', material.id)
 
     const stripeResponse = await fetch('https://api.stripe.com/v1/checkout/sessions', {

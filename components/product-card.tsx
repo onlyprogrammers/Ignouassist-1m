@@ -1,10 +1,14 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Star, Download, Eye, ShoppingCart, Heart } from "lucide-react"
+import { Star, Download, Eye, ShoppingCart, Heart, Loader } from "lucide-react"
+import { useCart } from "@/lib/use-cart"
+import { CartItem } from "@/lib/cart-context"
 
 interface ProductCardProps {
   id: string
@@ -44,9 +48,31 @@ export default function ProductCard({
   fileUrl,
 }: ProductCardProps) {
   const discount = originalPrice ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0
+  const [isAddingToCart, setIsAddingToCart] = useState(false)
+  const { addToCart } = useCart()
+  const router = useRouter()
 
   // Determine the correct link based on whether linkPrefix is provided
   const itemLink = linkPrefix ? `${linkPrefix}/${id}` : `/${category}s/${id}`
+
+  const handleAddToCart = async () => {
+    setIsAddingToCart(true)
+    try {
+      const cartItem: CartItem = {
+        id,
+        title,
+        price,
+        code,
+        program,
+        type,
+      }
+      addToCart(cartItem)
+      // Navigate to cart page
+      router.push("/cart")
+    } finally {
+      setIsAddingToCart(false)
+    }
+  }
 
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 border border-gray-200 hover:border-gray-300 bg-white">
@@ -152,19 +178,24 @@ export default function ProductCard({
               )
             ) : (
               <>
-                {fileUrl ? (
-                  <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
-                    <Button size="sm" className="w-full text-[10px] h-5">
+                <Button
+                  size="sm"
+                  className="flex-1 text-[10px] h-5"
+                  onClick={handleAddToCart}
+                  disabled={isAddingToCart}
+                >
+                  {isAddingToCart ? (
+                    <>
+                      <Loader className="mr-0.5 h-2 w-2 animate-spin" />
+                      Adding...
+                    </>
+                  ) : (
+                    <>
                       <ShoppingCart className="mr-0.5 h-2 w-2" />
                       Buy Now
-                    </Button>
-                  </a>
-                ) : (
-                  <Button size="sm" className="flex-1 text-[10px] h-5">
-                    <ShoppingCart className="mr-0.5 h-2 w-2" />
-                    Buy Now
-                  </Button>
-                )}
+                    </>
+                  )}
+                </Button>
                 <Button
                   size="sm"
                   variant="outline"
