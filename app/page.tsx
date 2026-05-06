@@ -53,9 +53,7 @@ export default function HomePage() {
       {/* Hero Slider */}
       <HeroSlider />
 
-      <div className="container mx-auto px-4 pt-4">
-        <ProgrammeBanner />
-      </div>
+     
 
       {/* Services Grid */}
       <section className="py-4 px-4 bg-white relative">

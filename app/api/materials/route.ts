@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createMaterialListing, getMaterialListings } from '@/lib/materials'
+import { createMaterialListing, getMaterialListings, getMaterialsByIds } from '@/lib/materials'
 import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
 
 export const runtime = 'nodejs'
@@ -9,6 +9,12 @@ export async function GET(request: NextRequest) {
   const status = request.nextUrl.searchParams.get('status') || 'approved'
   const programme = request.nextUrl.searchParams.get('programme') || undefined
   const mine = request.nextUrl.searchParams.get('mine') === 'true'
+  const ids = request.nextUrl.searchParams.get('ids')
+
+  if (ids) {
+    const materials = await getMaterialsByIds(ids.split(','), status)
+    return NextResponse.json({ materials })
+  }
 
   if (mine) {
     const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)

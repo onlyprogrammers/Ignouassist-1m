@@ -59,6 +59,41 @@ export async function getMaterialListings(
   return result?.rows ?? []
 }
 
+export async function getMaterialById(id: string, status = 'approved') {
+  const params: QueryValue[] = [id]
+  const statusFilter = status === 'all' ? '' : ` and status = $${params.push(status)}`
+
+  const result = await queryOptional<DbMaterial>(
+    `select id, title, description, material_type, programme, course_code, semester, price_paise,
+            currency, file_url, preview_url, seller_name, status, created_at
+     from marketplace_materials
+     where id = $1${statusFilter}
+     limit 1`,
+    params
+  )
+
+  return result?.rows[0] ?? null
+}
+
+export async function getMaterialsByIds(ids: string[], status = 'approved') {
+  const cleanIds = Array.from(new Set(ids.map(id => id.trim()).filter(Boolean)))
+  if (cleanIds.length === 0) return []
+
+  const params: QueryValue[] = [cleanIds]
+  const statusFilter = status === 'all' ? '' : ` and status = $${params.push(status)}`
+
+  const result = await queryOptional<DbMaterial>(
+    `select id, title, description, material_type, programme, course_code, semester, price_paise,
+            currency, file_url, preview_url, seller_name, status, created_at
+     from marketplace_materials
+     where id = any($1::uuid[])${statusFilter}
+     order by created_at desc`,
+    params
+  )
+
+  return result?.rows ?? []
+}
+
 export async function getMaterialCountsByProgramme(programme: string, materialType?: string) {
   const params: QueryValue[] = ['approved', programme.toUpperCase()]
   let typeFilter = ''

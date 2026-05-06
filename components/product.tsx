@@ -20,6 +20,7 @@ interface Assignment {
   description: string
   image: string
   category: "assignment"
+  fileUrl?: string
 }
 
 const fallbackAssignments: Assignment[] = [
@@ -126,7 +127,7 @@ interface DbAssignment {
   programme: string | null
   course_code: string | null
   price_paise: number
-  file_url: string
+    file_url: string
   seller_name: string | null
 }
 
@@ -145,6 +146,7 @@ function dbToAssignment(item: DbAssignment): Assignment {
     description: item.description || "",
     image: "/api/placeholder/300/200",
     category: "assignment",
+    fileUrl: item.file_url,
   }
 }
 
@@ -156,11 +158,13 @@ export default function ProductSlider() {
   const dragStartX = useRef(0)
   const scrollLeftStart = useRef(0)
   const [assignments, setAssignments] = useState<Assignment[]>(fallbackAssignments)
+  const [loading, setLoading] = useState(false)
 
   useEffect(() => {
     const programmeCode = localStorage.getItem('userProgrammeCode')
     if (!programmeCode) return
 
+    setLoading(true)
     fetch(`/api/materials?type=assignment&programme=${encodeURIComponent(programmeCode)}&status=approved`)
       .then((r) => r.json())
       .then((data) => {
@@ -170,6 +174,7 @@ export default function ProductSlider() {
         }
       })
       .catch(() => {})
+      .finally(() => setLoading(false))
   }, [])
 
   const checkScroll = () => {
@@ -227,7 +232,16 @@ export default function ProductSlider() {
           className="flex gap-3 overflow-x-auto pb-4 cursor-grab pl-5"
           style={{userSelect:'none'}}
         >
-          {assignments.map((assignment) => (
+          {loading ? (
+            Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="flex-shrink-0 w-40 rounded-lg border border-gray-200 bg-white p-2">
+                <div className="h-20 animate-pulse rounded-md bg-gray-200" />
+                <div className="mt-2 h-3 animate-pulse rounded bg-gray-200" />
+                <div className="mt-2 h-3 w-2/3 animate-pulse rounded bg-gray-200" />
+                <div className="mt-3 h-5 animate-pulse rounded bg-gray-200" />
+              </div>
+            ))
+          ) : assignments.map((assignment) => (
             <div key={assignment.id} className="flex-shrink-0 w-40">
               <ProductCard
                 id={assignment.id}
@@ -245,6 +259,7 @@ export default function ProductSlider() {
                 image={assignment.image}
                 category={assignment.category}
                 linkPrefix="/assignments"
+                fileUrl={assignment.fileUrl}
               />
             </div>
           ))}

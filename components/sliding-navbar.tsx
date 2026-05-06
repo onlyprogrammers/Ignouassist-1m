@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import Image from "next/image"
 import fulllogo from '@/components/images/logos/fulllogo.png'
 import shortlogo from '@/components/images/logos/shortlogo.png'
+import { readCart } from "@/components/material-actions"
 
 import {
   GraduationCap,
@@ -26,6 +27,7 @@ import {
   Calendar,
   UserCircle,
   LogOut,
+  ShoppingCart,
 } from "lucide-react"
 
 type SessionUser = {
@@ -38,6 +40,7 @@ type SessionUser = {
 export function SlidingNavbar() {
   const [isOpen, setIsOpen] = useState(false)
   const [user, setUser] = useState<SessionUser | null>(null)
+  const [cartCount, setCartCount] = useState(0)
   const router = useRouter()
 
   useEffect(() => {
@@ -45,6 +48,17 @@ export function SlidingNavbar() {
       .then((r) => r.json())
       .then((data) => setUser(data.user ?? null))
       .catch(() => setUser(null))
+  }, [])
+
+  useEffect(() => {
+    const updateCartCount = () => setCartCount(readCart().length)
+    updateCartCount()
+    window.addEventListener("ignou-cart-updated", updateCartCount)
+    window.addEventListener("storage", updateCartCount)
+    return () => {
+      window.removeEventListener("ignou-cart-updated", updateCartCount)
+      window.removeEventListener("storage", updateCartCount)
+    }
   }, [])
 
   async function handleLogout() {
@@ -108,6 +122,17 @@ export function SlidingNavbar() {
             </div>
 
             <div className="flex items-center space-x-1">
+              <Link href="/cart">
+                <Button variant="outline" className="relative hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent">
+                  <ShoppingCart className="mr-0 h-4 w-4" />
+                  Cart
+                  {cartCount > 0 && (
+                    <span className="absolute -right-2 -top-2 rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                      {cartCount}
+                    </span>
+                  )}
+                </Button>
+              </Link>
               {user ? (
                 <>
                   <Link href="/myaccount">
@@ -209,6 +234,25 @@ export function SlidingNavbar() {
                           </div>
                         </Link>
                       ))}
+                      <Link
+                        href="/cart"
+                        onClick={() => setIsOpen(false)}
+                        className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-blue-100 transition-all duration-300 group"
+                      >
+                        <div className="p-1.5 rounded-lg bg-white shadow-sm group-hover:shadow-md transition-all duration-300">
+                          <ShoppingCart className="h-4 w-4 text-blue-600" />
+                        </div>
+                        <div className="flex-1">
+                          <span className="text-sm font-medium text-gray-700 group-hover:text-blue-700">
+                            Cart
+                          </span>
+                          {cartCount > 0 && (
+                            <Badge variant="secondary" className="ml-1 text-xs bg-blue-100 text-blue-700">
+                              {cartCount}
+                            </Badge>
+                          )}
+                        </div>
+                      </Link>
                     </div>
 
                     {/* Special Offers - Reduced padding */}

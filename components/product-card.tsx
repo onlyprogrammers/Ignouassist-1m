@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Star, Download, Eye, ShoppingCart, Heart } from "lucide-react"
+import { AddToCartButton } from "@/components/material-actions"
 
 interface ProductCardProps {
   id: string
@@ -45,8 +46,17 @@ export default function ProductCard({
 }: ProductCardProps) {
   const discount = originalPrice ? Math.round(((originalPrice - price) / originalPrice) * 100) : 0
 
-  // Determine the correct link based on whether linkPrefix is provided
-  const itemLink = linkPrefix ? `${linkPrefix}/${id}` : `/${category}s/${id}`
+  const itemLink = `/materials/${id}`
+  const cartItem = {
+    id,
+    title: `${code} - ${title}`,
+    programme: program,
+    courseCode: code,
+    semester,
+    materialType: category,
+    pricePaise: Math.round(price * 100),
+    image,
+  }
 
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 border border-gray-200 hover:border-gray-300 bg-white">
@@ -152,25 +162,22 @@ export default function ProductCard({
               )
             ) : (
               <>
-                {fileUrl ? (
-                  <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
-                    <Button size="sm" className="w-full text-[10px] h-5">
-                      <ShoppingCart className="mr-0.5 h-2 w-2" />
-                      Buy Now
-                    </Button>
-                  </a>
-                ) : (
-                  <Button size="sm" className="flex-1 text-[10px] h-5">
+                <Button asChild size="sm" className="flex-1 text-[10px] h-5">
+                  <Link href={itemLink}>
                     <ShoppingCart className="mr-0.5 h-2 w-2" />
                     Buy Now
-                  </Button>
-                )}
+                  </Link>
+                </Button>
+                <AddToCartButton item={cartItem} size="sm" label="" className="h-5 w-7 px-0 bg-transparent" />
                 <Button
+                  asChild
                   size="sm"
                   variant="outline"
                   className="text-[10px] h-5 px-1 bg-transparent"
                 >
-                  <Eye className="h-2 w-2" />
+                  <Link href={itemLink}>
+                    <Eye className="h-2 w-2" />
+                  </Link>
                 </Button>
               </>
             )}

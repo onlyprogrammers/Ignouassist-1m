@@ -64,16 +64,25 @@ export default async function ProgramPage({ params }: { params: Promise<{ progra
                       <span className="text-sm font-bold text-blue-600">
                         {a.price_paise === 0 ? 'Free' : `₹${a.price_paise / 100}`}
                       </span>
-                      <a
-                        href={a.file_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition"
-                      >
-                        {a.price_paise > 0
-                          ? <><IndianRupee className="h-3 w-3" /> Buy</>
-                          : <><Download className="h-3 w-3" /> Download</>}
-                      </a>
+                      {a.price_paise > 0 ? (
+                        <Link
+                          href={`/materials/${a.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
+                        >
+                          <IndianRupee className="h-3 w-3" />
+                          Buy
+                        </Link>
+                      ) : (
+                        <a
+                          href={a.file_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
+                        >
+                          <Download className="h-3 w-3" />
+                          Download
+                        </a>
+                      )}
                     </div>
                   </div>
                 </article>

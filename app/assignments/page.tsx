@@ -88,22 +88,8 @@ export default async function AssignmentsPage() {
             </p>
           </div>
 
-          <div className="flex justify-center mt-4">
-            <div className="flex items-center gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4" />
-                <span>50K+ Downloads</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4" />
-                <span>25K+ Students</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Star className="h-4 w-4 fill-current" />
-                <span>4.8 Rating</span>
-              </div>
-            </div>
-          </div>
+          
+          
         </div>
       </div>
 

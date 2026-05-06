@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { AddToCartButton } from '@/components/material-actions'
 
 type Material = {
   id: string
@@ -184,6 +185,13 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
             <Upload className="h-5 w-5 text-blue-600" />
             <h2 className="text-xl font-semibold text-gray-900">Upload material</h2>
           </div>
+
+          {isLoggedIn === null && (
+            <div className="mb-4 flex items-center justify-center rounded-lg border border-blue-100 bg-blue-50 p-6 text-blue-600">
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              Checking your account...
+            </div>
+          )}
 
           {isLoggedIn === false && (
             <div className="rounded-lg border border-blue-200 bg-blue-50 p-6 text-center mb-4">
@@ -455,10 +463,39 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
                             {material.seller_name && <p className="mt-2 text-xs text-gray-500">By {material.seller_name}</p>}
                           </div>
 
-                          <Button onClick={() => checkout(material)} className="shrink-0">
-                            {material.price_paise > 0 ? <IndianRupee className="h-4 w-4" /> : <Download className="h-4 w-4" />}
-                            {material.price_paise > 0 ? `${material.price_paise / 100}` : 'Free'}
-                          </Button>
+                          <div className="flex shrink-0 flex-wrap gap-2">
+                            {material.price_paise > 0 ? (
+                              <>
+                                <Button asChild>
+                                  <Link href={`/materials/${material.id}`}>
+                                    <IndianRupee className="h-4 w-4" />
+                                    Buy Rs {material.price_paise / 100}
+                                  </Link>
+                                </Button>
+                                <AddToCartButton
+                                  item={{
+                                    id: material.id,
+                                    title: material.title,
+                                    programme: material.programme,
+                                    courseCode: material.course_code,
+                                    semester: material.semester,
+                                    materialType: material.material_type,
+                                    pricePaise: material.price_paise,
+                                  }}
+                                  size="default"
+                                  label="Add Cart"
+                                  className="bg-transparent"
+                                />
+                              </>
+                            ) : (
+                              <Button asChild className="bg-green-600 hover:bg-green-700">
+                                <a href={material.file_url} target="_blank" rel="noopener noreferrer">
+                                  <Download className="h-4 w-4" />
+                                  Free
+                                </a>
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       </article>
                     ))}
