@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, BookOpen, CheckCircle, Download, Eye, Shield } from "lucide-react"
+import { ArrowLeft, BookOpen, CheckCircle, Download, Eye, Shield, ShoppingCart, Star } from "lucide-react"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -57,8 +57,9 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
         </div>
       </section>
 
-      <section className="container mx-auto grid gap-6 px-4 py-8 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-5">
+      <section className="container mx-auto px-4 py-8">
+        <div className="grid gap-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-xl lg:grid-cols-[1fr_1.1fr]">
+          <div className="space-y-4">
           {payment === "success" && (
             <PaymentDownloads sessionId={sessionId} />
           )}
@@ -68,7 +69,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
             </div>
           )}
 
-          <div className="aspect-video overflow-hidden rounded-lg border bg-white shadow-sm">
+          <div className="aspect-square overflow-hidden rounded-xl border bg-gray-50">
             <img
               src={material.preview_url || "/placeholder.svg"}
               alt={material.title}
@@ -76,72 +77,95 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
             />
           </div>
 
-          <Card>
-            <CardContent className="p-5">
-              <div className="mb-4 flex flex-wrap gap-2">
-                <Badge className="bg-blue-100 text-blue-700">{material.material_type}</Badge>
-                {material.programme && <Badge variant="outline">{material.programme.toUpperCase()}</Badge>}
-                {material.course_code && <Badge variant="outline">{material.course_code}</Badge>}
-                {material.semester && <Badge variant="outline">{material.semester}</Badge>}
+          <div className="grid grid-cols-3 gap-3">
+            {[0, 1, 2].map((index) => (
+              <div key={index} className="aspect-square rounded-lg border bg-gray-100">
+                <img
+                  src={material.preview_url || "/placeholder.svg"}
+                  alt={material.title}
+                  className="h-full w-full rounded-lg object-cover opacity-90"
+                />
               </div>
-              <h1 className="text-2xl font-bold text-gray-900">{material.title}</h1>
-              {material.description && (
-                <p className="mt-3 leading-relaxed text-gray-600">{material.description}</p>
-              )}
+            ))}
+          </div>
+          </div>
 
-              <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                <div className="rounded-lg bg-blue-50 p-4">
-                  <BookOpen className="mb-2 h-5 w-5 text-blue-600" />
-                  <p className="text-sm font-medium text-gray-900">Approved material</p>
-                </div>
-                <div className="rounded-lg bg-green-50 p-4">
-                  <Shield className="mb-2 h-5 w-5 text-green-600" />
-                  <p className="text-sm font-medium text-gray-900">Secure checkout</p>
-                </div>
-                <div className="rounded-lg bg-purple-50 p-4">
-                  <CheckCircle className="mb-2 h-5 w-5 text-purple-600" />
-                  <p className="text-sm font-medium text-gray-900">Instant access</p>
-                </div>
+          <div className="space-y-5">
+            <div className="flex flex-wrap gap-2">
+              <Badge className="bg-blue-100 text-blue-700">{material.material_type}</Badge>
+              {material.programme && <Badge variant="outline">{material.programme.toUpperCase()}</Badge>}
+              {material.course_code && <Badge variant="outline">{material.course_code}</Badge>}
+              {material.semester && <Badge variant="outline">{material.semester}</Badge>}
+            </div>
+            <h1 className="text-3xl font-bold text-gray-900">{material.title}</h1>
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              <div className="flex text-amber-500">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="h-4 w-4 fill-current" />
+                ))}
               </div>
-            </CardContent>
-          </Card>
+              Trusted by IGNOU students
+            </div>
+            {material.description && (
+              <p className="leading-relaxed text-gray-600">{material.description}</p>
+            )}
+
+            <Card className="border-blue-100 bg-blue-50/60">
+              <CardContent className="p-5">
+                <p className="text-sm text-gray-500">Price</p>
+                <div className="mt-1 text-4xl font-bold text-gray-900">
+                  {isFree ? "Free" : `Rs ${price}`}
+                </div>
+
+                <div className="mt-5 space-y-3">
+                  {isFree ? (
+                    <Button asChild className="w-full bg-green-600 hover:bg-green-700">
+                      <a href={material.file_url} target="_blank" rel="noopener noreferrer">
+                        <Download className="h-4 w-4" />
+                        Download Free
+                      </a>
+                    </Button>
+                  ) : (
+                    <>
+                      <CheckoutButton materialIds={[material.id]} returnPath={`/materials/${material.id}`}>
+                        Buy Now
+                      </CheckoutButton>
+                      <AddToCartButton item={cartItem} size="default" label="Add to Cart" className="w-full justify-center" />
+                    </>
+                  )}
+
+                  {material.preview_url && (
+                    <Button asChild variant="outline" className="w-full bg-transparent">
+                      <a href={material.preview_url} target="_blank" rel="noopener noreferrer">
+                        <Eye className="h-4 w-4" />
+                        Preview
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-lg bg-blue-50 p-4">
+                <BookOpen className="mb-2 h-5 w-5 text-blue-600" />
+                <p className="text-sm font-medium text-gray-900">Approved material</p>
+              </div>
+              <div className="rounded-lg bg-green-50 p-4">
+                <Shield className="mb-2 h-5 w-5 text-green-600" />
+                <p className="text-sm font-medium text-gray-900">Secure checkout</p>
+              </div>
+              <div className="rounded-lg bg-purple-50 p-4">
+                <CheckCircle className="mb-2 h-5 w-5 text-purple-600" />
+                <p className="text-sm font-medium text-gray-900">Instant access</p>
+              </div>
+            </div>
+            <p className="flex items-center gap-2 text-xs text-gray-500">
+              <ShoppingCart className="h-3.5 w-3.5" />
+              Buy instantly or add this material to your cart for later.
+            </p>
+          </div>
         </div>
-
-        <Card className="h-fit">
-          <CardContent className="p-5">
-            <p className="text-sm text-gray-500">Total</p>
-            <div className="mt-1 text-3xl font-bold text-gray-900">
-              {isFree ? "Free" : `Rs ${price}`}
-            </div>
-
-            <div className="mt-5 space-y-3">
-              {isFree ? (
-                <Button asChild className="w-full bg-green-600 hover:bg-green-700">
-                  <a href={material.file_url} target="_blank" rel="noopener noreferrer">
-                    <Download className="h-4 w-4" />
-                    Download Free
-                  </a>
-                </Button>
-              ) : (
-                <>
-                  <CheckoutButton materialIds={[material.id]} returnPath={`/materials/${material.id}`}>
-                    Buy Now
-                  </CheckoutButton>
-                  <AddToCartButton item={cartItem} size="default" label="Add to Cart" className="w-full justify-center" />
-                </>
-              )}
-
-              {material.preview_url && (
-                <Button asChild variant="outline" className="w-full bg-transparent">
-                  <a href={material.preview_url} target="_blank" rel="noopener noreferrer">
-                    <Eye className="h-4 w-4" />
-                    Preview
-                  </a>
-                </Button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
       </section>
     </main>
   )

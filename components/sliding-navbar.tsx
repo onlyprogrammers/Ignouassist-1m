@@ -12,9 +12,14 @@ import shortlogo from '@/components/images/logos/shortlogo.png'
 import { readCart } from "@/components/material-actions"
 
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import {
   GraduationCap,
   Menu,
-  Home,
   BookOpen,
   FileText,
   Trophy,
@@ -28,6 +33,8 @@ import {
   UserCircle,
   LogOut,
   ShoppingCart,
+  ChevronDown,
+  Settings,
 } from "lucide-react"
 
 type SessionUser = {
@@ -35,6 +42,13 @@ type SessionUser = {
   email: string
   role: string
   exp: number
+}
+
+type NavItem = {
+  href: string
+  label: string
+  icon: any
+  badge?: string
 }
 
 export function SlidingNavbar() {
@@ -68,16 +82,20 @@ export function SlidingNavbar() {
     router.refresh()
   }
 
-  const navItems = [
-    { href: "/services", label: "Services", icon: BookOpen },
+  const navItems: NavItem[] = [
     { href: "/assignments", label: "Assignments", icon: FileText, badge: "Popular" },
-    { href: "/notes", label: "Study Notes", icon: BookOpen },
     { href: "/previouspapers", label: "Question Papers", icon: Calendar, badge: "New" },
     { href: "/materials", label: "Marketplace", icon: Gift },
-    { href: "/gradecard", label: "Grade Card", icon: Trophy },
     { href: "/about", label: "About Us", icon: Users },
     { href: "/contact", label: "Contact", icon: Phone },
     { href: "/faq", label: "FAQ", icon: HelpCircle },
+  ]
+
+  const serviceItems: NavItem[] = [
+    { href: "/services", label: "All Services", icon: BookOpen },
+    { href: "/notes", label: "Study Notes", icon: BookOpen },
+    { href: "/gradecard", label: "Grade Card", icon: Trophy },
+    { href: "/career-guidance", label: "Career Guidance", icon: GraduationCap },
   ]
 
   return (
@@ -103,7 +121,25 @@ export function SlidingNavbar() {
             </Link>
 
             <div className="flex items-center space-x-4">
-              {navItems.slice(0, 7).map((item) => (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="text-sm text-gray-600 hover:text-blue-600">
+                    Services
+                    <ChevronDown className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-52">
+                  {serviceItems.map((item) => (
+                    <DropdownMenuItem key={item.href} asChild>
+                      <Link href={item.href} className="flex w-full items-center gap-2">
+                        <item.icon className="h-4 w-4 text-blue-600" />
+                        <span>{item.label}</span>
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+              {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -135,10 +171,10 @@ export function SlidingNavbar() {
               </Link>
               {user ? (
                 <>
-                  <Link href="/myaccount">
+                  <Link href="/profile">
                     <Button variant="outline" className="hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent">
                       <UserCircle className="mr-0 h-4 w-4" />
-                      My Account
+                      Profile
                     </Button>
                   </Link>
                   <Button
@@ -189,12 +225,28 @@ export function SlidingNavbar() {
                 
             </Link>
 
-            <Sheet open={isOpen} onOpenChange={setIsOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="hover:bg-blue-50 h-8 w-8">
-                  <Menu className="h-5 w-5" />
+            <div className="flex items-center gap-1">
+              <Link href="/cart">
+                <Button variant="ghost" size="icon" className="hover:bg-blue-50 h-8 w-8 relative">
+                  <ShoppingCart className="h-4 w-4" />
+                  {cartCount > 0 && (
+                    <span className="absolute -right-1 -top-1 rounded-full bg-blue-600 px-1 py-0.5 text-[9px] font-bold text-white">
+                      {cartCount}
+                    </span>
+                  )}
                 </Button>
-              </SheetTrigger>
+              </Link>
+              <Link href={user ? "/profile" : "/signin"}>
+                <Button variant="ghost" size="icon" className="hover:bg-blue-50 h-8 w-8">
+                  <UserCircle className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Sheet open={isOpen} onOpenChange={setIsOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="icon" className="hover:bg-blue-50 h-8 w-8">
+                    <Menu className="h-5 w-5" />
+                  </Button>
+                </SheetTrigger>
               <SheetContent side="left" className="w-72 p-0">
                 <div className="flex flex-col h-full bg-gradient-to-b from-blue-50 to-white">
                   {/* Header - Reduced padding */}
@@ -211,7 +263,7 @@ export function SlidingNavbar() {
                   {/* Navigation Items - Reduced spacing */}
                   <div className="flex-1 py-3 overflow-y-auto">
                     <div className="space-y-1 px-3">
-                      {navItems.map((item, index) => (
+                      {[...serviceItems, ...navItems].map((item, index) => (
                         <Link
                           key={item.href}
                           href={item.href}
@@ -273,10 +325,16 @@ export function SlidingNavbar() {
                     <div className="space-y-2">
                       {user ? (
                         <>
-                          <Link href="/myaccount" onClick={() => setIsOpen(false)}>
+                          <Link href="/profile" onClick={() => setIsOpen(false)}>
                             <Button variant="outline" className="w-full bg-transparent text-sm py-2">
                               <UserCircle className="mr-1 h-3 w-3" />
-                              My Account
+                              Profile
+                            </Button>
+                          </Link>
+                          <Link href="/profile/settings" onClick={() => setIsOpen(false)}>
+                            <Button variant="outline" className="w-full bg-transparent text-sm py-2">
+                              <Settings className="mr-1 h-3 w-3" />
+                              Settings
                             </Button>
                           </Link>
                           <Button
@@ -316,7 +374,8 @@ export function SlidingNavbar() {
                   </div>
                 </div>
               </SheetContent>
-            </Sheet>
+              </Sheet>
+            </div>
           </div>
         </div>
       </nav>

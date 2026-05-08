@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Download, IndianRupee, Loader2, Upload, Lock, CheckCircle, Clock, XCircle } from 'lucide-react'
+import { Download, IndianRupee, Loader2, Upload, Lock, CheckCircle, Clock, XCircle, Link2 } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -57,6 +57,8 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
   const [courseCodeInput, setCourseCodeInput] = useState('')
   const [manualSemester, setManualSemester] = useState('')
   const [fileMode, setFileMode] = useState<'link' | 'upload'>('upload')
+  const [titleInput, setTitleInput] = useState('')
+  const [resolvingLink, setResolvingLink] = useState(false)
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -103,36 +105,65 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
   }
 
   async function uploadFile(file: File) {
-    setUploading(true)
-    setMessage('')
+    try {
+      setUploading(true)
+      setMessage('')
 
-    const presignResponse = await fetch('/api/uploads/presign', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/octet-stream' }),
-    })
-    const presign = await presignResponse.json()
+      const presignResponse = await fetch('/api/uploads/presign', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/pdf' }),
+      })
+      const presign = await presignResponse.json()
 
-    if (!presignResponse.ok) {
+      if (!presignResponse.ok) {
+        setMessage(presign.error || 'File upload is not configured')
+        return
+      }
+
+      const uploadResponse = await fetch(presign.uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type || 'application/pdf' },
+        body: file,
+      })
+
+      if (!uploadResponse.ok) {
+        setMessage('File upload failed')
+        return
+      }
+
+      setFileUrl(presign.fileUrl)
+      setMessage('File uploaded. Submit it for admin review.')
+    } catch {
+      setMessage('Upload failed. Please try again.')
+    } finally {
       setUploading(false)
-      setMessage(presign.error || 'File upload is not configured')
-      return
     }
+  }
 
-    const uploadResponse = await fetch(presign.uploadUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': file.type || 'application/octet-stream' },
-      body: file,
-    })
-
-    setUploading(false)
-    if (!uploadResponse.ok) {
-      setMessage('File upload failed')
-      return
+  async function resolveLink() {
+    if (!fileUrl.trim()) return
+    setResolvingLink(true)
+    setMessage('')
+    try {
+      const res = await fetch('/api/materials/resolve-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: fileUrl.trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setMessage(data.error || 'Could not fetch data from link')
+        return
+      }
+      if (data.resolvedFileUrl) setFileUrl(data.resolvedFileUrl)
+      if (!titleInput && data.detectedTitle) setTitleInput(data.detectedTitle)
+      setMessage('Link data fetched successfully.')
+    } catch {
+      setMessage('Could not fetch data from link')
+    } finally {
+      setResolvingLink(false)
     }
-
-    setFileUrl(presign.fileUrl)
-    setMessage('File uploaded. Submit it for admin review.')
   }
 
   async function submitMaterial(formData: FormData) {
@@ -223,7 +254,14 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
 
             <div className="space-y-2">
               <Label htmlFor="title">Title</Label>
-              <Input id="title" name="title" placeholder="MCS-011 solved assignment" required />
+              <Input
+                id="title"
+                name="title"
+                placeholder="MCS-011 solved assignment"
+                value={titleInput}
+                onChange={(e) => setTitleInput(e.target.value)}
+                required
+              />
             </div>
 
             <div className="space-y-2">
@@ -322,7 +360,7 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
                 <Input
                   id="materialFile"
                   type="file"
-                  accept=".pdf,.doc,.docx,.ppt,.pptx,.zip"
+                  accept=".pdf"
                   onChange={(event) => {
                     const file = event.target.files?.[0]
                     if (file) uploadFile(file)
@@ -346,6 +384,10 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
                     placeholder="https://drive.google.com/..."
                     required
                   />
+                  <Button type="button" variant="outline" size="sm" onClick={resolveLink} disabled={resolvingLink || !fileUrl.trim()}>
+                    {resolvingLink ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
+                    Fetch data from link
+                  </Button>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="previewUrl">Preview URL (optional)</Label>

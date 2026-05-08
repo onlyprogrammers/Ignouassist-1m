@@ -24,9 +24,9 @@ export default async function MaterialsPage() {
       <SlidingNavbar />
       <section className="bg-white border-b">
         <div className="container mx-auto px-4 py-8">
-          <h1 className="text-3xl font-bold text-gray-900">IGNOU Study Material Marketplace</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Simple Material Upload & Marketplace</h1>
           <p className="mt-2 max-w-3xl text-gray-600">
-            Share free resources or sell approved assignments, notes, books, and exam preparation material.
+            Upload your PDF, or paste a link to auto-fetch data and submit material for admin approval.
           </p>
         </div>
       </section>
