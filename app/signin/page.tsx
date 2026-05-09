@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { GraduationCap, Loader2 } from 'lucide-react'
@@ -14,6 +14,28 @@ export default function SignInPage() {
   const router = useRouter()
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const [checkingSession, setCheckingSession] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/auth/me')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return
+        if (data.user) {
+          router.replace('/')
+          return
+        }
+        setCheckingSession(false)
+      })
+      .catch(() => {
+        if (active) setCheckingSession(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [router])
 
   async function submit(formData: FormData) {
     setLoading(true)
@@ -36,6 +58,15 @@ export default function SignInPage() {
     }
 
     router.push(data.user?.role === 'admin' ? '/admin' : '/')
+  }
+
+  if (checkingSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-50 to-white p-4 text-gray-600">
+        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+        Checking your account...
+      </div>
+    )
   }
 
   return (

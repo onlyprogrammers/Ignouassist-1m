@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { SlidingNavbar } from '@/components/sliding-navbar'
-import { getMaterialListings } from '@/lib/materials'
 import { MaterialsClient } from './materials-client'
 
 export const metadata: Metadata = {
@@ -17,8 +16,6 @@ export const metadata: Metadata = {
 }
 
 export default async function MaterialsPage() {
-  const materials = await getMaterialListings()
-
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
       <SlidingNavbar />
@@ -31,7 +28,7 @@ export default async function MaterialsPage() {
         </div>
       </section>
       <div className="container mx-auto px-4 py-8">
-        <MaterialsClient initialMaterials={materials} />
+        <MaterialsClient />
       </div>
     </main>
   )

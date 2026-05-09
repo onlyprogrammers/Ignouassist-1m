@@ -85,7 +85,7 @@ export function SlidingNavbar() {
   const navItems: NavItem[] = [
     { href: "/assignments", label: "Assignments", icon: FileText, badge: "Popular" },
     { href: "/previouspapers", label: "Question Papers", icon: Calendar, badge: "New" },
-    { href: "/materials", label: "Marketplace", icon: Gift },
+    { href: "/materials", label: "Sell Materials", icon: Gift },
     { href: "/about", label: "About Us", icon: Users },
     { href: "/contact", label: "Contact", icon: Phone },
     { href: "/faq", label: "FAQ", icon: HelpCircle },
@@ -177,14 +177,7 @@ export function SlidingNavbar() {
                       Profile
                     </Button>
                   </Link>
-                  <Button
-                    variant="ghost"
-                    onClick={handleLogout}
-                    className="hover:bg-red-50 hover:text-red-600 transition-all duration-300"
-                  >
-                    <LogOut className="mr-0 h-2 w-2" />
-                    Logout
-                  </Button>
+                  
                 </>
               ) : (
                 <>
@@ -198,7 +191,7 @@ export function SlidingNavbar() {
                   </Link>
                   <Link href="/signup">
                     <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl">
-                      <Zap className="mr-2 h-4 w-4" />
+                      <Zap className="mr-1 h-1 w-1" />
                       Get Started
                     </Button>
                   </Link>

@@ -1,14 +1,13 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Download, IndianRupee, Loader2, Upload, Lock, CheckCircle, Clock, XCircle, Link2 } from 'lucide-react'
+import { Loader2, Upload, Lock, CheckCircle, Clock, XCircle, Link2, ImageIcon } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { AddToCartButton } from '@/components/material-actions'
 
 type Material = {
   id: string
@@ -21,6 +20,7 @@ type Material = {
   price_paise: number
   currency: string
   file_url: string
+  preview_url?: string | null
   seller_name: string | null
   status?: string
 }
@@ -43,13 +43,14 @@ function statusBadge(status: string | undefined) {
   )
 }
 
-export function MaterialsClient({ initialMaterials }: { initialMaterials: Material[] }) {
-  const [materials, setMaterials] = useState(initialMaterials)
+export function MaterialsClient() {
   const [materialType, setMaterialType] = useState('assignment')
   const [fileUrl, setFileUrl] = useState('')
+  const [thumbnailUrl, setThumbnailUrl] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [thumbnailUploading, setThumbnailUploading] = useState(false)
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null)
   const [myMaterials, setMyMaterials] = useState<Material[]>([])
   const [myMaterialsLoading, setMyMaterialsLoading] = useState(false)
@@ -59,6 +60,7 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
   const [fileMode, setFileMode] = useState<'link' | 'upload'>('upload')
   const [titleInput, setTitleInput] = useState('')
   const [resolvingLink, setResolvingLink] = useState(false)
+  const [programmeInput, setProgrammeInput] = useState('')
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -99,45 +101,72 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
       } else {
         setDetectedSemester('')
       }
+      if (data.programmeCode) {
+        setProgrammeInput(String(data.programmeCode).toUpperCase())
+      }
     } catch {
       setDetectedSemester('')
     }
+  }
+
+  async function uploadToStorage(file: File) {
+    const presignResponse = await fetch('/api/uploads/presign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/octet-stream' }),
+    })
+    const presign = await presignResponse.json()
+
+    if (!presignResponse.ok) {
+      throw new Error(presign.error || 'File upload is not configured')
+    }
+
+    const uploadResponse = await fetch(presign.uploadUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': file.type || 'application/octet-stream' },
+      body: file,
+    })
+
+    if (!uploadResponse.ok) {
+      throw new Error('File upload failed')
+    }
+
+    return String(presign.fileUrl)
   }
 
   async function uploadFile(file: File) {
     try {
       setUploading(true)
       setMessage('')
+      const uploadedFileUrl = await uploadToStorage(file)
+      setFileUrl(uploadedFileUrl)
 
-      const presignResponse = await fetch('/api/uploads/presign', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/pdf' }),
-      })
-      const presign = await presignResponse.json()
-
-      if (!presignResponse.ok) {
-        setMessage(presign.error || 'File upload is not configured')
-        return
+      if (!thumbnailUrl) {
+        const autoThumbnailUrl =
+          `https://api.microlink.io/?url=${encodeURIComponent(uploadedFileUrl)}&screenshot=true&meta=false&embed=screenshot.url`
+        setThumbnailUrl(autoThumbnailUrl)
+        setMessage('File uploaded. Thumbnail auto-set from file first preview page.')
+      } else {
+        setMessage('File uploaded. Submit it for admin review.')
       }
-
-      const uploadResponse = await fetch(presign.uploadUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': file.type || 'application/pdf' },
-        body: file,
-      })
-
-      if (!uploadResponse.ok) {
-        setMessage('File upload failed')
-        return
-      }
-
-      setFileUrl(presign.fileUrl)
-      setMessage('File uploaded. Submit it for admin review.')
     } catch {
       setMessage('Upload failed. Please try again.')
     } finally {
       setUploading(false)
+    }
+  }
+
+  async function uploadThumbnail(file: File) {
+    try {
+      setThumbnailUploading(true)
+      setMessage('')
+      const uploadedThumbnailUrl = await uploadToStorage(file)
+      setThumbnailUrl(uploadedThumbnailUrl)
+      setMessage('Thumbnail uploaded.')
+    } catch {
+      setMessage('Thumbnail upload failed.')
+    } finally {
+      setThumbnailUploading(false)
     }
   }
 
@@ -171,10 +200,19 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
     setMessage('')
 
     const payload = Object.fromEntries(formData.entries())
+    const now = new Date()
+    const autoMonthYear = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' })
+    const selectedSemester = detectedSemester || manualSemester || autoMonthYear
     const response = await fetch('/api/materials', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, materialType, semester: detectedSemester || manualSemester || undefined }),
+      body: JSON.stringify({
+        ...payload,
+        materialType,
+        programme: programmeInput.trim().toUpperCase(),
+        semester: selectedSemester,
+        previewUrl: thumbnailUrl || String(payload.previewUrl || ''),
+      }),
     })
     const data = await response.json()
     setLoading(false)
@@ -185,27 +223,13 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
     }
 
     setMessage('Material submitted for admin review.')
+    setFileUrl('')
+    setThumbnailUrl('')
+    setTitleInput('')
+    setCourseCodeInput('')
+    setDetectedSemester('')
+    setManualSemester('')
     if (isLoggedIn) loadMyMaterials()
-  }
-
-  async function checkout(material: Material) {
-    if (material.price_paise <= 0) {
-      window.open(material.file_url, '_blank', 'noopener,noreferrer')
-      return
-    }
-
-    const response = await fetch('/api/payments/checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ materialId: material.id }),
-    })
-    const data = await response.json()
-
-    if (data.url) {
-      window.location.href = data.url
-    } else {
-      setMessage(data.error || 'Payment could not start')
-    }
   }
 
   return (
@@ -241,6 +265,22 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
           )}
 
           <form action={submitMaterial} className="space-y-4" style={{ display: isLoggedIn ? undefined : 'none' }}>
+            <div className="space-y-2">
+              <Label>Material type</Label>
+              <Select value={materialType} onValueChange={setMaterialType}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="assignment">Assignment</SelectItem>
+                  <SelectItem value="notes">Notes</SelectItem>
+                  <SelectItem value="book">Book</SelectItem>
+                  <SelectItem value="paper">Paper</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="sellerName">Your name</Label>
@@ -271,21 +311,6 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label>Type</Label>
-                <Select value={materialType} onValueChange={setMaterialType}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="assignment">Assignment</SelectItem>
-                    <SelectItem value="notes">Notes</SelectItem>
-                    <SelectItem value="book">Book</SelectItem>
-                    <SelectItem value="paper">Paper</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
                 <Label>Semester / Year</Label>
                 <Select value={manualSemester} onValueChange={(v) => { setManualSemester(v); setDetectedSemester('') }}>
                   <SelectTrigger>
@@ -312,13 +337,22 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
                 {detectedSemester && (
                   <p className="text-xs text-green-600">Auto-detected: {detectedSemester}</p>
                 )}
+                {!detectedSemester && !manualSemester && (
+                  <p className="text-xs text-gray-500">If not selected, current month and year will be added automatically.</p>
+                )}
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="programme">Programme</Label>
-                <Input id="programme" name="programme" placeholder="BCA" />
+                <Input
+                  id="programme"
+                  name="programme"
+                  placeholder="BCA"
+                  value={programmeInput}
+                  onChange={(e) => setProgrammeInput(e.target.value)}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="courseCode">Course code</Label>
@@ -356,21 +390,47 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
             </div>
 
             {fileMode === 'upload' ? (
-              <div className="space-y-2">
-                <Input
-                  id="materialFile"
-                  type="file"
-                  accept=".pdf"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0]
-                    if (file) uploadFile(file)
-                  }}
-                />
-                {uploading && <p className="text-sm text-blue-600">Uploading…</p>}
-                {fileUrl && !uploading && (
-                  <p className="text-xs text-green-600 break-all">Uploaded: {fileUrl}</p>
-                )}
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="materialFile">Choose material file</Label>
+                  <Input
+                    id="materialFile"
+                    type="file"
+                    accept=".pdf"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0]
+                      if (file) uploadFile(file)
+                    }}
+                  />
+                  {uploading && <p className="text-sm text-blue-600">Uploading file...</p>}
+                  {fileUrl && !uploading && (
+                    <p className="text-xs text-green-600 break-all">Uploaded: {fileUrl}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="thumbnailFile" className="inline-flex items-center gap-1">
+                    <ImageIcon className="h-4 w-4" />
+                    Choose thumbnail image (optional)
+                  </Label>
+                  <Input
+                    id="thumbnailFile"
+                    type="file"
+                    accept="image/*"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0]
+                      if (file) uploadThumbnail(file)
+                    }}
+                  />
+                  {thumbnailUploading && <p className="text-sm text-blue-600">Uploading/generating thumbnail...</p>}
+                  {thumbnailUrl && !thumbnailUploading && (
+                    <p className="text-xs text-green-600 break-all">Thumbnail: {thumbnailUrl}</p>
+                  )}
+                  {!thumbnailUrl && !thumbnailUploading && (
+                    <p className="text-xs text-gray-500">If not provided, we auto-generate from the first/random PDF page.</p>
+                  )}
+                </div>
                 <input type="hidden" name="fileUrl" value={fileUrl} />
+                <input type="hidden" name="previewUrl" value={thumbnailUrl} />
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
@@ -390,7 +450,7 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
                   </Button>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="previewUrl">Preview URL (optional)</Label>
+                  <Label htmlFor="previewUrl">Thumbnail URL (optional)</Label>
                   <Input id="previewUrl" name="previewUrl" placeholder="https://..." />
                 </div>
               </div>
@@ -450,104 +510,6 @@ export function MaterialsClient({ initialMaterials }: { initialMaterials: Materi
           </section>
         )}
       </div>
-
-      <section>
-        <div className="mb-4">
-          <h2 className="text-xl font-semibold text-gray-900">Available materials</h2>
-          <p className="text-sm text-gray-600">Approved student uploads and study resources.</p>
-        </div>
-
-        {materials.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500">
-            No approved materials yet.
-          </div>
-        ) : (() => {
-          const grouped = new Map<string, Material[]>()
-          for (const m of materials) {
-            const key = m.semester || 'Other'
-            if (!grouped.has(key)) grouped.set(key, [])
-            grouped.get(key)!.push(m)
-          }
-          const SEMESTER_ORDER = [
-            'Semester 1','Semester 2','Semester 3','Semester 4',
-            'Semester 5','Semester 6','Semester 7','Semester 8',
-            'Yearly 1','Yearly 2','Yearly 3','Yearly 4',
-            'Half Yearly 1','Half Yearly 2','Other',
-          ]
-          const entries = Array.from(grouped.entries()).sort(([a], [b]) => {
-            const ai = SEMESTER_ORDER.indexOf(a)
-            const bi = SEMESTER_ORDER.indexOf(b)
-            if (ai !== -1 && bi !== -1) return ai - bi
-            if (ai !== -1) return -1
-            if (bi !== -1) return 1
-            return a.localeCompare(b)
-          })
-          return (
-            <div className="space-y-6">
-              {entries.map(([sem, items]) => (
-                <div key={sem}>
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-sm font-semibold text-gray-700 bg-gray-100 px-3 py-1 rounded-full">{sem}</span>
-                    <span className="text-xs text-gray-400">{items.length} material{items.length !== 1 ? 's' : ''}</span>
-                  </div>
-                  <div className="grid gap-3">
-                    {items.map((material) => (
-                      <article key={material.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                          <div>
-                            <div className="mb-2 flex flex-wrap gap-2 text-xs text-gray-500">
-                              <span className="rounded-md bg-blue-50 px-2 py-1 text-blue-700">{material.material_type}</span>
-                              {material.programme && <span>{material.programme}</span>}
-                              {material.course_code && <span>{material.course_code}</span>}
-                            </div>
-                            <h3 className="font-semibold text-gray-900">{material.title}</h3>
-                            {material.description && <p className="mt-1 text-sm text-gray-600">{material.description}</p>}
-                            {material.seller_name && <p className="mt-2 text-xs text-gray-500">By {material.seller_name}</p>}
-                          </div>
-
-                          <div className="flex shrink-0 flex-wrap gap-2">
-                            {material.price_paise > 0 ? (
-                              <>
-                                <Button asChild>
-                                  <Link href={`/materials/${material.id}`}>
-                                    <IndianRupee className="h-4 w-4" />
-                                    Buy Rs {material.price_paise / 100}
-                                  </Link>
-                                </Button>
-                                <AddToCartButton
-                                  item={{
-                                    id: material.id,
-                                    title: material.title,
-                                    programme: material.programme,
-                                    courseCode: material.course_code,
-                                    semester: material.semester,
-                                    materialType: material.material_type,
-                                    pricePaise: material.price_paise,
-                                  }}
-                                  size="default"
-                                  label="Add Cart"
-                                  className="bg-transparent"
-                                />
-                              </>
-                            ) : (
-                              <Button asChild className="bg-green-600 hover:bg-green-700">
-                                <a href={material.file_url} target="_blank" rel="noopener noreferrer">
-                                  <Download className="h-4 w-4" />
-                                  Free
-                                </a>
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )
-        })()}
-      </section>
     </div>
   )
 }

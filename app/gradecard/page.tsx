@@ -2,59 +2,70 @@
 
 import type React from "react"
 
-import { useState, useRef } from "react"
+import { useMemo, useRef, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { Download, Book, BookOpen, Loader2 } from "lucide-react"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { cn } from "@/lib/utils"
+import { Download, Book, BookOpen, Check, ChevronsUpDown, Loader2 } from "lucide-react"
 import html2canvas from "html2canvas"
 import jspdf from "jspdf"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 
 const PROGRAM_TYPES: { [key: string]: string[] } = {
-  "1": ["BCA", "BCAOL", "MCA", "MCAOL", "MP", "MPB", "PGDCA", "PGDCA_NEW"],
-  "2": ["ASSO", "BA", "BCOM", "BDP", "BSC"],
-  "3": [
-    "ACFS",
-    "ACISE",
-    "ACPDM",
-    "ACSEPD",
-    "ACSM",
-    "ADACM",
-    "ADAOM",
-    "ADTS",
-    "BAADM",
-    "BAAHD",
-    "BAASK",
-    "BAAVFX",
-    "BACT",
-    "BAFC",
-    "BAFD",
-    "BAFMP",
-    "BAFSM",
-    "BAGS",
-    "BAIHA",
-    "BAPFHMH",
-    "BARCH",
-    "BASKH",
-    "BAUDH",
-    "BAVMSME",
-    "BBA",
-    "BBARIL",
-    "BBARL",
-    "BBARS",
-    "BBARSDL",
-    "BBASM",
-    "BCOMAF",
-    "BCOMCAA",
+  "1": [
+    "BCA", "BCAOL", "MCA", "MCAOL", "MP", "MPB", "PGDCA", "PGDCA_NEW",
+    "PGDHRM", "PGDFM", "PGDOM", "PGDMM", "PGDFMP", "MBF", "MCA_NEW"
   ],
-  "4": ["BAECH", "BAEGH", "BAG", "BAHDH", "BAHIH", "BAPAH", "BAPCH", "BAPSH"],
-}
+
+  "2": [
+    "ASSO", "BA", "BCOM", "BDP", "BSC"
+  ],
+
+  "3": [
+    "ACFS", "ACISE", "ACPDM", "ACSEPD", "ACSM", "ADACM", "ADAOM", "ADTS", "BAADM", "BAAHD", "BAASK", "BAAVFX", "BACT", "BAFC", "BAFD", "BAFMP", "BAFSM", "BAGS", "BAIHA", "BAPFHMH", "BARCH", "BASKH", "BAUDH", "BAVMSME", "BBA", "BBARIL", "BBARL", "BBARS", "BBARSDL", "BBASM", "BCOMAF", "BCOMCAA", "BCOMFCA", "BED", "BEDSE", "BHM", "BIHM", "BLIS", "BLISOL", "BLS", "BMIT", "BMLT", "BMRHIT", "BNS", "BPCCHN", "BPP", "BRTT", "BSCFLAD", "BSCFMRM", "BSCFWP", "BSCFWT", "BSCHIHA", "BSCHOT", "BSCLGAD", "BSCN", "BSCRFM", "BSW", "BTAE", "BTCLEVI", "BTCM", "BTCSVI", "BTE", "BTECVI", "BTELVI", "BTME", "BTMEVI", "BTS", "BTSOL", "BTWRE", "CAFE", "CAHC", "CAHT", "CAL", "CALOL", "CAPMER", "CARH", "CBKG", "CBS", "CCDP", "CCH", "CCITSK", "CCLBL", "CCLC", "CCOMO", "CCP", "CCPD", "CCR", "CCSS", "CDCW", "CDM", "CDO", "CELL", "CEMBA", "CEMPA", "CES", "CESECP", "CESEHI", "CESEMR", "CESEVI", "CETE", "CETM", "CFAID", "CFBO", "CFDE", "CFE", "CFL", "CFLOL", "CFN", "CFNOL", "CFO", "CFS", "CFSTY", "CGAS", "CGCA", "CGDA", "CGL", "CGSL", "CHAA", "CHBCP", "CHBHC", "CHCWM", "CHET", "CHHA", "CHO", "CHR", "CIAP", "CIAT", "CIB", "CIC", "CICTAL", "CIE", "CIF", "CIG", "CIHL", "CIS", "CIT", "CITOL", "CJD", "CJL", "CKLC", "CLD", "CLGM", "CLIS", "CLISOL", "CLTA", "CMAD", "CMCHC", "CMCHN", "CNCC", "CNGOM", "CNIC", "CNIN", "CNM", "COF", "CPABN", "CPAHM", "CPAKM", "CPAKT", "CPAMP", "CPATHA", "CPDT", "CPE", "CPEL", "CPF", "CPFM", "CPHA", "CPHN", "CPISAS", "CPLT", "CPPDPT", "CPSCM", "CPSCMOL", "CPSK", "CPSL", "CPT", "CPVE", "CPY", "CRCS", "CRD", "CRDOL", "CRFF", "CRUL", "CRULOL", "CSCDM", "CSEPD", "CSI", "CSLC", "CSLCOL", "CSLF", "CSM", "CSUC", "CSUS", "CSWATT", "CSWCJS", "CSWM", "CTAO", "CTE", "CTGS", "CTPM", "CTRBS", "CTRBSOL", "CTS", "CTSOL", "CTVM", "CUL", "CULOL", "CVAA", "CVAP", "CVAS", "CVG", "CWDL", "CWED", "CWHM", "CYP", "DAFE", "DAQ", "DBPOFA", "DCBRE", "DCCN", "DCE", "DCEOL", "DCH", "DCLC", "DCLE", "DCLE(G)", "DCLEVI", "DCSVI", "DCUL", "DCYP", "DDHM", "DDT", "DECE", "DECSEMR", "DECVI", "DELED", "DELVI", "DEME", "DESD", "DEVMT", "DFPT", "DFS", "DFSTYM", "DHELS", "DHHM", "DHORT", "DIPP", "DIR", "DIRIL", "DM(ISHE)", "DME", "DMEVI", "DMLT", "DMOP", "DMT", "DNA", "DNHE", "DNHEOL", "DPE", "DPLAD", "DPVCPO", "DPVE", "DRIT", "DSCDM", "DSM", "DTG", "DTH", "DTS", "DTSOL", "DUL", "DVAPFV", "DVRMR", "DWED", "DWM", "EMBAHM", "EMBAIT", "EXMBA", "FCED", "IPHDPA", "JHM",
+    "MAAE", "MAAN", "MAAPM", "MAARB", "MACSR", "MADE", "MADEOL", "MADP", "MADVS", "MAEDS", "MAEDU", "MAEMPM", "MAEOH", "MAER", "MAEVS", "MAFCS", "MAFL", "MAFRM", "MAGD", "MAGPS", "MAH", "MAHV", "MAJDM", "MAJEM", "MAJMC", "MAJMCOL", "MAJMCT", "MAJY", "MAPC", "MAPD", "MAPY", "MARD", "MARDOL", "MASA", "MASS", "MASSOL", "MATS", "MATSOL", "MAUD", "MAUS", "MAVS", "MAWGS", "MAWGSCL",
+    "MBA", "MBAAVBM", "MBABFEV", "MBABM", "MBACG", "MBACN", "MBACT", "MBAEV", "MBAFM", "MBAFT", "MBAHM", "MBAIHM", "MBAITM", "MBAMAFCI", "MBAMM", "MBANIM", "MBAOL", "MBAOM", "MBARS", "MBASCMFL", "MBATEXM",
+    "MCOM", "MCOMBPCG", "MCOMFT", "MCOMIDT", "MCOMMAFS", "MCOMOL",
+    "MEC", "MED", "MEDSEHI", "MEDSELD", "MEDSEMR", "MEDSEVI", "MEG", "MEGOL", "MFAP", "MGPSOL", "MHA", "MHD", "MHDOL", "MIPL", "MLD", "MLIS", "MLS",
+    "MPA", "MPAHVM", "MPATHA",
+    "MSBOBI", "MSBOCC", "MSBOMM", "MSBOT", "MSCAEC", "MSCAS", "MSCBIBO", "MSCCAD", "MSCCFT", "MSCCHEM", "MSCCRD", "MSCDFSM", "MSCENV", "MSCFDP", "MSCFMRM", "MSCFSQM", "MSCFWT", "MSCIS", "MSCLGAD", "MSCLSC", "MSCMACS", "MSCRFM", "MSCRWEE", "MSCVMCD",
+    "MSK", "MSNN", "MSO", "MSST", "MSW", "MSWC", "MSWG", "MSWP",
+    "MTECHAE", "MTECHCS", "MTECHESD", "MTECHISS", "MTECHNB", "MTECHNE", "MTECHSD", "MTECHSR", "MTECHST", "MTECHTC", "MTECHTS", "MTECHVD",
+    "MTM", "MTTM",
+    "PDCDM",
+    "PGCACP", "PGCAE", "PGCAP", "PGCAPOL", "PGCAR", "PGCBGSA", "PGCBHT", "PGCCC", "PGCCL", "PGCCL-OL", "PGCE", "PGCEDS", "PGCENC", "PGCGI", "PGCGPS", "PGCGPSOL", "PGCHI", "PGCIATIVI", "PGCINDS", "PGCIPWS", "PGCMDM", "PGCMHT", "PGCMI", "PGCML", "PGCMRR", "PGCOI", "PGCPDN", "PGCPDT", "PGCPM", "PGCPP", "PGCPPK", "PGCQM", "PGCRW", "PGCSO", "PGCSRVS", "PGCULSA",
+    "PGDAB", "PGDAC", "PGDACP", "PGDAE", "PGDAML", "PGDAPP", "PGDAST", "PGDAW", "PGDBE", "PGDBLT", "PGDBP", "PGDCC", "PGDCFT", "PGDCJ", "PGDCOUN", "PGDCSR", "PGDDC", "PGDDCOL", "PGDDE", "PGDDEOL", "PGDDM", "PGDDVS", "PGDECFE", "PGDEDS", "PGDEL", "PGDEMA", "PGDEME", "PGDEML", "PGDENLW", "PGDENLW-OL", "PGDEOH", "PGDEOHOL", "PGDESD", "PGDET", "PGDFCS", "PGDFIMKT", "PGDFSQM", "PGDFSTYDM", "PGDFT", "PGDGBL(FF)", "PGDGBL(PT)", "PGDGI", "PGDGM", "PGDGPS", "PGDGPSOL", "PGDHE", "PGDHEM", "PGDHHM", "PGDHIVM", "PGDHO", "PGDIBO", "PGDICG", "PGDIDM", "PGDIDMOL", "PGDIE", "PGDIFM", "PGDIHRM", "PGDIMM", "PGDINDS", "PGDIOM", "PGDIPR", "PGDIS", "PGDISM", "PGDLAN", "PGDLPO", "PGDMCH", "PGDMD", "PGDMH", "PGDMIDI", "PGDMISHE", "PGDMRR", "PGDNLEG", "PGDNOV", "PGDPDN", "PGDPM", "PGDPPED", "PGDPSM", "PGDRBI", "PGDRD", "PGDRDOL", "PGDREPY", "PGDREPYDL", "PGDRP", "PGDSHST", "PGDSIC", "PGDSLM", "PGDSO", "PGDSS", "PGDSSOL", "PGDSW", "PGDSWT", "PGDT", "PGDTRM", "PGDUG", "PGDUPDL", "PGDVS", "PGDWGS", "PGDWI", "PGDWM",
+    "PGJMC", "PGJMCOL", "PGPCSEHI", "PGPCSEMR", "PGPCSEVI", "PGPDSEHI", "PGPDSEMR", "PGPDSEVI",
+    "PHDAGE", "PHDAL", "PHDAN", "PHDBC", "PHDCD", "PHDCHEM", "PHDCOM", "PHDCS", "PHDDE", "PHDDR", "PHDDV", "PHDEC", "PHDEDS", "PHDENG", "PHDES", "PHDEV", "PHDFL", "PHDFN", "PHDGDS", "PHDGEOG", "PHDGG", "PHDGPS", "PHDGY", "PHDHC", "PHDHIN", "PHDHIS", "PHDITS", "PHDJMC", "PHDLE", "PHDLIS", "PHDLS", "PHDMD", "PHDMGMT", "PHDMT", "PHDMTED", "PHDNS", "PHDPA", "PHDPC", "PHDPH", "PHDPS", "PHDPVA", "PHDRD", "PHDRPA", "PHDSK", "PHDSOC", "PHDSTAT", "PHDSW", "PHDTS", "PHDTT", "PHDUL", "PHDVE", "PHDWS",
+    "SAVINI", "SSB"
+  ],
+
+  "4": [
+    "BAECH", "BAEGH", "BAG", "BAHDH", "BAHIH", "BAPAH", "BAPCH", "BAPSH", "BASOH", "BAVTM", "BCOMG", "BCOMOL", "BSCANH", "BSCBCH", "BSCG", "BSWG", "BSWGOL"
+  ]
+};
+
+
+const PROGRAM_MAP: Record<string, number> = {}
+
+Object.entries(PROGRAM_TYPES).forEach(([key, programs]) => {
+  programs.forEach((p) => {
+    PROGRAM_MAP[p] = Number(key)
+  })
+})
+
 
 const ALL_PROGRAMS = Object.values(PROGRAM_TYPES).flat()
+const PROGRAM_SEARCH_INDEX = ALL_PROGRAMS.map((programCode) => ({
+  programCode,
+  normalizedCode: programCode.toLowerCase(),
+}))
 
 const DEMO_GRADECARD_DATA = {
   name: "Rajesh Kumar",
@@ -86,7 +97,7 @@ interface GradeCardData {
 // Header Component
 function Header() {
   return (
-    <SlidingNavbar/>
+    <SlidingNavbar />
   )
 }
 
@@ -101,15 +112,26 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
   const [program, setProgram] = useState("")
   const [enrollmentNo, setEnrollmentNo] = useState("")
   const [programType, setProgramType] = useState<number | null>(null)
+  const [search, setSearch] = useState("")
+  const [isProgrammeOpen, setIsProgrammeOpen] = useState(false)
+
+  // Memoized filter + capped output for smoother dropdown rendering.
+  const filteredPrograms = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase()
+    if (!normalizedSearch) {
+      return ALL_PROGRAMS.slice(0, 120)
+    }
+
+    return PROGRAM_SEARCH_INDEX
+      .filter(({ normalizedCode }) => normalizedCode.includes(normalizedSearch))
+      .slice(0, 120)
+      .map(({ programCode }) => programCode)
+  }, [search])
 
   const handleProgramChange = (value: string) => {
     setProgram(value)
-    for (const [key, programs] of Object.entries(PROGRAM_TYPES)) {
-      if (programs.includes(value)) {
-        setProgramType(Number.parseInt(key))
-        break
-      }
-    }
+    setProgramType(PROGRAM_MAP[value]) // O(1)
+    setIsProgrammeOpen(false)
   }
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -119,33 +141,72 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
     }
   }
 
-  const isValid = program && enrollmentNo.length === 10 && programType
+  const isValid = Boolean(program && enrollmentNo.length === 10 && programType)
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid gap-6 md:grid-cols-2">
+
+        {/* PROGRAMME COMBOBOX (MERGED SEARCH + SELECT) */}
         <div className="space-y-2">
           <Label htmlFor="program" className="text-base font-medium">
-            Select Programme
+            Choose your Programme
           </Label>
-          <Select value={program} onValueChange={handleProgramChange}>
-            <SelectTrigger id="program" className="h-11">
-              <SelectValue placeholder="Choose your program" />
-            </SelectTrigger>
-            <SelectContent className="max-h-60">
-              {ALL_PROGRAMS.map((prog) => (
-                <SelectItem key={prog} value={prog}>
-                  {prog}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+
+          <Popover open={isProgrammeOpen} onOpenChange={setIsProgrammeOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                id="program"
+                variant="outline"
+                role="combobox"
+                aria-expanded={isProgrammeOpen}
+                className="h-11 w-full justify-between font-normal"
+              >
+                {program || "Search and choose your programme"}
+                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+              <Command shouldFilter={false}>
+                <CommandInput
+                  placeholder="Type programme code..."
+                  value={search}
+                  onValueChange={setSearch}
+                />
+                <CommandList>
+                  <CommandEmpty>No programme found.</CommandEmpty>
+                  <CommandGroup>
+                    {filteredPrograms.map((prog) => (
+                      <CommandItem
+                        key={prog}
+                        value={prog}
+                        onSelect={() => {
+                          handleProgramChange(prog)
+                          setSearch(prog)
+                        }}
+                      >
+                        <Check
+                          className={cn(
+                            "mr-2 h-4 w-4",
+                            program === prog ? "opacity-100" : "opacity-0"
+                          )}
+                        />
+                        {prog}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
         </div>
 
+        {/* ENROLLMENT INPUT */}
         <div className="space-y-2">
           <Label htmlFor="enrollment" className="text-base font-medium">
             Enrollment Number
           </Label>
+
           <Input
             id="enrollment"
             type="text"
@@ -155,16 +216,21 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
             maxLength={10}
             className="h-11"
           />
+
           {enrollmentNo.length > 0 && enrollmentNo.length < 10 && (
-            <p className="text-xs text-destructive">Enrollment number must be 10 digits</p>
+            <p className="text-xs text-destructive">
+              Enrollment number must be 10 digits
+            </p>
           )}
         </div>
       </div>
 
+      {/* BUTTONS */}
       <div className="flex flex-col gap-3 sm:flex-row">
         <Button type="submit" disabled={!isValid || loading} size="lg" className="sm:flex-1">
           {loading ? "Checking..." : "Check Grade Card"}
         </Button>
+
         <Button
           type="button"
           variant="outline"
@@ -243,7 +309,7 @@ function GradeCardDisplay({ data }: GradeCardDisplayProps) {
           format: [widthMM, heightMM],
         })
 
-        pdf.addImage(imgData, "PNG", 0, 0, widthMM, heightMM)
+        pdf.addImage(imgData, "PNG", 0, 0)
         pdf.save(`gradecard_${data.enrollmentno}.pdf`)
       } else {
         const link = document.createElement("a")

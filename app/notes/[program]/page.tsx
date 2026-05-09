@@ -147,10 +147,21 @@ export default async function NotesProgramPage({ params }: { params: Promise<{ p
     filteredSemesters.push({ id: 'other', name: 'Other', subjects: otherSubjects })
   }
 
+  const dedupedSemesters = filteredSemesters.map((semester) => {
+    const seen = new Set<string>()
+    const subjects = semester.subjects.filter((subject) => {
+      const code = subject.code.toUpperCase()
+      if (seen.has(code)) return false
+      seen.add(code)
+      return true
+    })
+    return { ...semester, subjects }
+  })
+
   const dbCountsForClient: Record<string, number> = {}
   for (const [k, v] of Object.entries(dbCounts)) dbCountsForClient[k] = v
 
-  const programmeData = { code: prog.programme_code, name: prog.title, semesters: filteredSemesters }
+  const programmeData = { code: prog.programme_code, name: prog.title, semesters: dedupedSemesters }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">

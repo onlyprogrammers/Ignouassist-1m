@@ -82,11 +82,11 @@ export default function NotesProgramClient({ programmeData, dbCounts, programSlu
                       <div className="pt-4 border-t border-gray-200">
                         <p className="text-sm text-gray-600 mb-3">Select a subject to view notes:</p>
                         <div className="grid grid-cols-1 gap-2">
-                          {semester.subjects.map((subject) => {
+                          {semester.subjects.map((subject, index) => {
                             const count = dbCounts[subject.code] || 0
                             return (
                               <Button
-                                key={subject.code}
+                                key={`${semester.id}-${subject.code}-${index}`}
                                 variant="outline"
                                 className="h-auto p-3 justify-between text-left hover:bg-white hover:border-blue-300 hover:text-blue-700 bg-white"
                                 onClick={() => handleSubjectClick(semester.id, subject.code)}
