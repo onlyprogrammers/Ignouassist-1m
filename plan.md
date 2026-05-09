@@ -82,3 +82,16 @@ Update `{@artifacts_path}/plan.md` if it makes sense to have a plan and task has
 - `app/notes/category/[program]/page.tsx` — server component, fetches real DB notes, displays with download/buy links
 - `app/materials/materials-client.tsx` — added "Your approved uploads" section below the upload form; fetches via `?mine=true`
 - `components/product.tsx` — reads `userProgrammeCode` from localStorage on mount; fetches programme-filtered assignments from DB; falls back to static data if none found
+
+### [x] Step: Upload form improvements + loading bar + resources page + blog
+- `app/api/uploads/from-url/route.ts` — new: downloads a PDF from an external URL and uploads it to S3 storage; returns S3 fileUrl + auto-generated thumbnailUrl
+- `app/materials/materials-client.tsx` — link mode: auto-detects PDF URLs, shows "Upload PDF to our storage" green button; `handleLinkInput` sets `linkIsPdf` state; `uploadPdfFromUrl` calls `/api/uploads/from-url`; thumbnail field now also shown in link mode
+- `components/top-loading-bar.tsx` — new client component: thin blue bar (3px) at top of viewport that animates on every pathname/searchParams change using `usePathname` + `useSearchParams`
+- `app/layout.tsx` — imports `TopLoadingBar`, wraps in `<Suspense>` and renders before `{children}`
+- `app/resources/page.tsx` + `app/resources/resources-client.tsx` — new unified resources page: programme code input, type filter chips (All/Assignments/Notes/Books/Papers), price filter, semester filter, search, results grouped semester-wise with colour-coded cards
+- `lib/blog-data.ts` — 5 IGNOU blog posts: assignment writing guide, grade card guide, TEE study strategy, BCA programme guide, re-registration guide; each has full markdown content, cover image (Unsplash), tags, author, readTime
+- `app/blog/page.tsx` — blog listing page: featured large card, grid of remaining posts; OG metadata, JSON-LD
+- `app/blog/[slug]/page.tsx` — individual post page: markdown renderer (h2/h3/tables/lists/inline), JSON-LD Schema, related posts, CTA banner; `generateStaticParams` for SSG
+- `app/sitemap.ts` — added `/blog`, `/resources`, and all blog post slugs
+- `components/sliding-navbar.tsx` — added Resources and Blog links to navItems
+- `components/ui/footer.tsx` — added Resources and Blog to quickLinks

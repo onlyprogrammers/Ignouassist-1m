@@ -61,6 +61,8 @@ export function MaterialsClient() {
   const [titleInput, setTitleInput] = useState('')
   const [resolvingLink, setResolvingLink] = useState(false)
   const [programmeInput, setProgrammeInput] = useState('')
+  const [uploadingFromUrl, setUploadingFromUrl] = useState(false)
+  const [linkIsPdf, setLinkIsPdf] = useState(false)
 
   useEffect(() => {
     fetch('/api/auth/me')
@@ -170,6 +172,11 @@ export function MaterialsClient() {
     }
   }
 
+  function handleLinkInput(value: string) {
+    setFileUrl(value)
+    setLinkIsPdf(/\.pdf($|\?)/i.test(value.trim()))
+  }
+
   async function resolveLink() {
     if (!fileUrl.trim()) return
     setResolvingLink(true)
@@ -185,13 +192,41 @@ export function MaterialsClient() {
         setMessage(data.error || 'Could not fetch data from link')
         return
       }
-      if (data.resolvedFileUrl) setFileUrl(data.resolvedFileUrl)
+      if (data.resolvedFileUrl) {
+        setFileUrl(data.resolvedFileUrl)
+        setLinkIsPdf(/\.pdf($|\?)/i.test(data.resolvedFileUrl))
+      }
       if (!titleInput && data.detectedTitle) setTitleInput(data.detectedTitle)
-      setMessage('Link data fetched successfully.')
+      setMessage('Link data fetched. If it is a PDF you can upload it to our storage below.')
     } catch {
       setMessage('Could not fetch data from link')
     } finally {
       setResolvingLink(false)
+    }
+  }
+
+  async function uploadPdfFromUrl() {
+    if (!fileUrl.trim()) return
+    setUploadingFromUrl(true)
+    setMessage('')
+    try {
+      const res = await fetch('/api/uploads/from-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: fileUrl.trim() }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setMessage(data.error || 'Could not upload PDF from URL')
+        return
+      }
+      setFileUrl(data.fileUrl)
+      if (!thumbnailUrl && data.thumbnailUrl) setThumbnailUrl(data.thumbnailUrl)
+      setMessage('PDF uploaded to our storage successfully.')
+    } catch {
+      setMessage('Failed to upload PDF from link')
+    } finally {
+      setUploadingFromUrl(false)
     }
   }
 
@@ -433,26 +468,50 @@ export function MaterialsClient() {
                 <input type="hidden" name="previewUrl" value={thumbnailUrl} />
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="fileUrl">File URL</Label>
                   <Input
                     id="fileUrl"
                     name="fileUrl"
                     value={fileUrl}
-                    onChange={(e) => setFileUrl(e.target.value)}
-                    placeholder="https://drive.google.com/..."
+                    onChange={(e) => handleLinkInput(e.target.value)}
+                    placeholder="https://drive.google.com/... or direct PDF link"
                     required
                   />
-                  <Button type="button" variant="outline" size="sm" onClick={resolveLink} disabled={resolvingLink || !fileUrl.trim()}>
-                    {resolvingLink ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
-                    Fetch data from link
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" size="sm" onClick={resolveLink} disabled={resolvingLink || !fileUrl.trim()}>
+                      {resolvingLink ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
+                      Fetch data from link
+                    </Button>
+                    {linkIsPdf && (
+                      <Button type="button" variant="outline" size="sm" onClick={uploadPdfFromUrl} disabled={uploadingFromUrl || !fileUrl.trim()} className="border-green-500 text-green-700 hover:bg-green-50">
+                        {uploadingFromUrl ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                        Upload PDF to our storage
+                      </Button>
+                    )}
+                  </div>
+                  {linkIsPdf && (
+                    <p className="text-xs text-green-600">PDF detected — you can optionally upload it to our secure storage for better reliability.</p>
+                  )}
+                  {fileUrl && !linkIsPdf && (
+                    <p className="text-xs text-gray-500">Not a direct PDF link? Use "Fetch data from link" to extract the PDF URL.</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="previewUrl">Thumbnail URL (optional)</Label>
-                  <Input id="previewUrl" name="previewUrl" placeholder="https://..." />
+                  <Input
+                    id="previewUrl"
+                    name="previewUrl"
+                    value={thumbnailUrl}
+                    onChange={(e) => setThumbnailUrl(e.target.value)}
+                    placeholder="https://... (auto-generated if empty)"
+                  />
+                  {uploadingFromUrl && <p className="text-xs text-blue-600">Uploading PDF to storage…</p>}
+                  {thumbnailUrl && <p className="text-xs text-green-600 break-all">Thumbnail: {thumbnailUrl}</p>}
                 </div>
+                <input type="hidden" name="fileUrl" value={fileUrl} />
+                <input type="hidden" name="previewUrl" value={thumbnailUrl} />
               </div>
             )}
 

@@ -3,6 +3,8 @@ import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import './globals.css'
 import { Analytics } from "@vercel/analytics/next"
+import { Suspense } from 'react'
+import { TopLoadingBar } from '@/components/top-loading-bar'
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://ignoustudyguide.com'),
@@ -94,6 +96,9 @@ html {
         `}</style>
       </head>
       <body>
+        <Suspense fallback={null}>
+          <TopLoadingBar />
+        </Suspense>
         {children}
         <Analytics />
       </body>

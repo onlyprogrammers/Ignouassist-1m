@@ -4,6 +4,8 @@ import { ArrowRight, GraduationCap, Star } from "lucide-react";
 const quickLinks = [
   { label: "Assignments", href: "/assignments" },
   { label: "Study Notes", href: "/notes" },
+  { label: "Resources", href: "/resources" },
+  { label: "Blog", href: "/blog" },
   { label: "Synopsis Help", href: "/services" },
   { label: "Grade Cards", href: "/gradecard" },
   { label: "Exam Updates", href: "/services" },

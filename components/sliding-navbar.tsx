@@ -85,6 +85,8 @@ export function SlidingNavbar() {
   const navItems: NavItem[] = [
     { href: "/assignments", label: "Assignments", icon: FileText, badge: "Popular" },
     { href: "/previouspapers", label: "Question Papers", icon: Calendar, badge: "New" },
+    { href: "/resources", label: "Resources", icon: BookOpen },
+    { href: "/blog", label: "Blog", icon: Star },
     { href: "/materials", label: "Sell Materials", icon: Gift },
     { href: "/about", label: "About Us", icon: Users },
     { href: "/contact", label: "Contact", icon: Phone },
