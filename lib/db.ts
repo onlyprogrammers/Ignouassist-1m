@@ -23,6 +23,7 @@ export type DbMaterial = {
 
 const DEFAULT_RDS_HOST = 'database-1.c3qckuwyatfg.ap-south-1.rds.amazonaws.com'
 const DEFAULT_RDS_REGION = 'ap-south-1'
+const DEFAULT_QUERY_TIMEOUT_MS = Number(process.env.PG_QUERY_TIMEOUT_MS || 3000)
 
 export function isDbEnabled() {
   return process.env.IGNOU_DB_ENABLED === 'true' || Boolean(process.env.DATABASE_URL)
@@ -46,6 +47,9 @@ async function createClient() {
     return new Client({
       connectionString: process.env.DATABASE_URL,
       ssl,
+      connectionTimeoutMillis: DEFAULT_QUERY_TIMEOUT_MS,
+      query_timeout: DEFAULT_QUERY_TIMEOUT_MS,
+      statement_timeout: DEFAULT_QUERY_TIMEOUT_MS,
     })
   }
 
@@ -67,6 +71,9 @@ async function createClient() {
     user,
     password,
     ssl,
+    connectionTimeoutMillis: DEFAULT_QUERY_TIMEOUT_MS,
+    query_timeout: DEFAULT_QUERY_TIMEOUT_MS,
+    statement_timeout: DEFAULT_QUERY_TIMEOUT_MS,
   })
 }
 

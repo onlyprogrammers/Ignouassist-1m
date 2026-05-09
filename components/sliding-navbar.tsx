@@ -163,7 +163,7 @@ export function SlidingNavbar() {
                   <ShoppingCart className="mr-0 h-4 w-4" />
                   Cart
                   {cartCount > 0 && (
-                    <span className="absolute -right-2 -top-2 rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="absolute px-1 -right-2 -top-2 rounded-full bg-blue-600 px-1.5 text-[10px] font-bold text-white">
                       {cartCount}
                     </span>
                   )}

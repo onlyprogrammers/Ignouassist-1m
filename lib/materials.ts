@@ -135,6 +135,88 @@ export async function getDistinctProgrammes(materialType?: string) {
   return result?.rows ?? []
 }
 
+export type MaterialSearchOptions = {
+  materialType?: string
+  status?: string
+  programme?: string
+  limit?: number
+  timeoutMs?: number
+}
+
+function tokenizeSearchQuery(query: string) {
+  return query
+    .trim()
+    .toLowerCase()
+    .split(/[\s,./_-]+/)
+    .map(token => token.replace(/[^a-z0-9]/g, ''))
+    .filter(token => token.length >= 2)
+    .slice(0, 8)
+}
+
+export async function searchMaterialListings(query: string, options: MaterialSearchOptions = {}) {
+  const params: QueryValue[] = []
+  const status = options.status ?? 'approved'
+  const limit = Math.min(Math.max(options.limit ?? 80, 1), 100)
+  let where = status === 'all' ? 'where 1=1' : `where status = $${params.push(status)}`
+
+  if (options.materialType && options.materialType !== 'all') {
+    params.push(options.materialType)
+    where += ` and material_type = $${params.length}`
+  }
+
+  if (options.programme) {
+    params.push(options.programme.toUpperCase())
+    where += ` and upper(programme) = $${params.length}`
+  }
+
+  const tokens = tokenizeSearchQuery(query)
+  const exact = query.trim().toUpperCase()
+
+  if (tokens.length > 0) {
+    const searchable = `lower(concat_ws(' ', title, description, material_type, programme, course_code, semester, seller_name))`
+    const compactSearchable = `lower(regexp_replace(concat_ws(' ', title, description, material_type, programme, course_code, semester, seller_name), '[^a-zA-Z0-9]+', '', 'g'))`
+    const tokenFilters = tokens.map((token) => {
+      params.push(`%${token}%`)
+      return `(${searchable} like $${params.length} or ${compactSearchable} like $${params.length})`
+    })
+    where += ` and (${tokenFilters.join(' and ')})`
+  }
+
+  params.push(exact)
+  const exactParam = params.length
+  params.push(exact.replace(/[^A-Z0-9]/g, ''))
+  const compactExactParam = params.length
+  params.push(`%${query.trim()}%`)
+  const phraseParam = params.length
+  params.push(limit)
+  const limitParam = params.length
+
+  const searchQuery = queryOptional<DbMaterial>(
+    `select id, title, description, material_type, programme, course_code, semester, price_paise,
+            currency, file_url, preview_url, seller_name, status, created_at,
+            (
+              case when upper(coalesce(course_code, '')) = $${exactParam} then 120 else 0 end +
+              case when upper(regexp_replace(coalesce(course_code, ''), '[^a-zA-Z0-9]+', '', 'g')) = $${compactExactParam} then 110 else 0 end +
+              case when upper(coalesce(programme, '')) = $${exactParam} then 90 else 0 end +
+              case when title ilike $${phraseParam} then 60 else 0 end +
+              case when coalesce(description, '') ilike $${phraseParam} then 25 else 0 end +
+              case when coalesce(semester, '') ilike $${phraseParam} then 15 else 0 end
+            ) as search_score
+     from marketplace_materials
+     ${where}
+     order by search_score desc, created_at desc
+     limit $${limitParam}`,
+    params
+  )
+
+  const result = await Promise.race([
+    searchQuery,
+    new Promise<null>(resolve => setTimeout(() => resolve(null), options.timeoutMs ?? 3500)),
+  ])
+
+  return result?.rows ?? []
+}
+
 export async function getDistinctDbSemesters(programme: string, materialType?: string) {
   const params: QueryValue[] = ['approved', programme.toUpperCase()]
   let typeFilter = ''

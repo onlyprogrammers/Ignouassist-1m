@@ -1,213 +1,344 @@
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Search, Filter, FileText, BookOpen, PenTool } from "lucide-react"
+import Link from "next/link"
+import { BookOpen, FileText, GraduationCap, PenTool, Search } from "lucide-react"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import ProductCard from "@/components/product-card"
+import { SiteSearchBox } from "@/components/site-search-box"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { searchMaterialListings } from "@/lib/materials"
+import { getAllProgrammes } from "@/lib/programmes"
 
-export default function SearchPage() {
-  const searchResults = {
-    assignments: [
-      {
-        id: "1",
-        code: "BEGC-101",
-        title: "An Introduction to Literature",
-        program: "BA",
-        semester: "1st",
-        price: 0,
-        originalPrice: 199,
-        type: "free" as const,
-        rating: 4.8,
-        reviews: 1250,
-        downloads: 5200,
-        description: "Comprehensive assignment covering poetry, prose, and drama analysis with detailed explanations",
-        image: "/placeholder.svg?height=200&width=300",
-        category: "assignment" as const,
-      },
-    ],
-    notes: [
-      {
-        id: "1",
-        code: "BEGC-101",
-        title: "An Introduction to Literature",
-        program: "BA",
-        semester: "1st",
-        price: 0,
-        type: "free" as const,
-        rating: 4.7,
-        reviews: 5200,
-        downloads: 15600,
-        description: "Complete study notes covering all units with examples, analysis, and key points highlighted",
-        image: "/placeholder.svg?height=200&width=300",
-        category: "note" as const,
-      },
-    ],
-    papers: [
-      {
-        id: "1",
-        code: "BEGC-101",
-        title: "An Introduction to Literature - June 2023",
-        program: "BA",
-        semester: "1st",
-        price: 0,
-        type: "free" as const,
-        rating: 4.6,
-        reviews: 2800,
-        downloads: 8900,
-        description: "Previous year question paper with detailed solutions and marking scheme",
-        image: "/placeholder.svg?height=200&width=300",
-        category: "paper" as const,
-      },
-    ],
+type SearchPageProps = {
+  searchParams: Promise<{ q?: string; type?: string }>
+}
+
+type SearchType = "all" | "assignment" | "notes"
+
+type CourseMatch = {
+  programmeCode: string
+  programmeTitle: string
+  courseCode: string
+  courseTitle: string
+  semester: string
+}
+
+function normalise(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
+}
+
+function slugFromProgramme(code: string) {
+  return code.toLowerCase()
+}
+
+function matchesQuery(value: string, query: string) {
+  const tokens = normalise(query).split(" ").filter(Boolean)
+  const haystack = normalise(value)
+  const compactHaystack = haystack.replace(/\s+/g, "")
+  return tokens.length > 0 && tokens.every(token => haystack.includes(token) || compactHaystack.includes(token))
+}
+
+function getProgrammeMatches(query: string) {
+  if (!query.trim()) return []
+
+  return getAllProgrammes()
+    .filter(programme => matchesQuery(`${programme.programme_code} ${programme.title}`, query))
+    .slice(0, 12)
+}
+
+function getCourseMatches(query: string) {
+  if (!query.trim()) return []
+
+  const seen = new Set<string>()
+  const matches: CourseMatch[] = []
+
+  for (const programme of getAllProgrammes()) {
+    for (const course of programme.courses) {
+      const key = `${programme.programme_code}-${course.course_code}`
+      if (seen.has(key)) continue
+
+      if (matchesQuery(`${course.course_code} ${course.course_title} ${programme.programme_code} ${programme.title}`, query)) {
+        seen.add(key)
+        matches.push({
+          programmeCode: programme.programme_code,
+          programmeTitle: programme.title,
+          courseCode: course.course_code,
+          courseTitle: course.course_title,
+          semester: course.semester,
+        })
+      }
+
+      if (matches.length >= 24) return matches
+    }
   }
 
-  const totalResults = searchResults.assignments.length + searchResults.notes.length + searchResults.papers.length
+  return matches
+}
+
+export default async function SearchPage({ searchParams }: SearchPageProps) {
+  const { q = "", type = "all" } = await searchParams
+  const query = q.trim()
+  const safeType: SearchType = type === "assignment" || type === "notes" ? type : "all"
+
+  const [materials, programmes, courses] = await Promise.all([
+    query ? searchMaterialListings(query, { materialType: safeType, limit: 80 }) : Promise.resolve([]),
+    Promise.resolve(getProgrammeMatches(query)),
+    Promise.resolve(getCourseMatches(query)),
+  ])
+
+  const assignments = materials.filter(item => item.material_type === "assignment")
+  const notes = materials.filter(item => item.material_type === "notes")
+  const totalResults = materials.length + programmes.length + courses.length
+
+  const typeLinks = [
+    { label: "All", href: `/search?q=${encodeURIComponent(query)}`, active: safeType === "all" },
+    { label: "Assignments", href: `/search?q=${encodeURIComponent(query)}&type=assignment`, active: safeType === "assignment" },
+    { label: "Notes", href: `/search?q=${encodeURIComponent(query)}&type=notes`, active: safeType === "notes" },
+  ]
 
   return (
     <div className="min-h-screen bg-gray-50">
       <SlidingNavbar />
 
-      {/* Header */}
       <div className="bg-white border-b">
-        <div className="container mx-auto px-2 lg:px-4 py-3 lg:py-6">
-          <div className="flex items-center gap-3 mb-2 lg:mb-4">
+        <div className="container mx-auto px-4 py-5 lg:py-7">
+          <div className="flex items-center gap-3 mb-2">
             <Search className="h-6 w-6 lg:h-8 lg:w-8 text-blue-600" />
             <h1 className="text-xl lg:text-3xl font-bold text-gray-900">Search Results</h1>
           </div>
           <p className="text-sm lg:text-lg text-gray-600">
-            Found {totalResults} results across assignments, notes, and question papers
+            {query
+              ? `Found ${totalResults} result${totalResults !== 1 ? "s" : ""} for "${query}"`
+              : "Search assignments, notes, programmes, and course codes in one place."}
           </p>
         </div>
       </div>
 
-      {/* Search Filters */}
       <div className="bg-white border-b">
-        <div className="container mx-auto px-2 lg:px-4 py-2 lg:py-4">
-          <div className="flex flex-col lg:flex-row gap-2 lg:gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-2 lg:left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <Input
-                  placeholder="Search assignments, notes, papers..."
-                  className="pl-8 lg:pl-10 h-8 lg:h-10 text-sm"
-                />
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <SiteSearchBox
+              initialQuery={query}
+              materialType={safeType}
+              placeholder="Search assignments, notes, papers, programmes..."
+              className="flex-1"
+            />
+            {query && (
+              <div className="flex flex-wrap gap-2">
+                {typeLinks.map(link => (
+                  <Button
+                    key={link.label}
+                    asChild
+                    variant={link.active ? "default" : "outline"}
+                    size="sm"
+                    className="h-9"
+                  >
+                    <Link href={link.href}>{link.label}</Link>
+                  </Button>
+                ))}
               </div>
-            </div>
-            <div className="flex gap-2">
-              <Select>
-                <SelectTrigger className="w-24 lg:w-32 h-8 lg:h-10 text-xs lg:text-sm">
-                  <SelectValue placeholder="Program" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  <SelectItem value="ba">BA</SelectItem>
-                  <SelectItem value="bca">BCA</SelectItem>
-                  <SelectItem value="bcom">B.Com</SelectItem>
-                  <SelectItem value="mca">MCA</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select>
-                <SelectTrigger className="w-20 lg:w-28 h-8 lg:h-10 text-xs lg:text-sm">
-                  <SelectValue placeholder="Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All</SelectItem>
-                  <SelectItem value="free">Free</SelectItem>
-                  <SelectItem value="premium">Premium</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button variant="outline" size="sm" className="h-8 lg:h-10 px-2 lg:px-4 bg-transparent">
-                <Filter className="h-3 w-3 lg:h-4 lg:w-4" />
-              </Button>
-            </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Results */}
-      <div className="container mx-auto px-2 lg:px-4 py-3 lg:py-6">
-        <Tabs defaultValue="all" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-4 lg:mb-6">
-            <TabsTrigger value="all" className="text-xs lg:text-sm">
-              All ({totalResults})
-            </TabsTrigger>
-            <TabsTrigger value="assignments" className="text-xs lg:text-sm">
-              <PenTool className="h-3 w-3 lg:h-4 lg:w-4 mr-1" />
-              Assignments ({searchResults.assignments.length})
-            </TabsTrigger>
-            <TabsTrigger value="notes" className="text-xs lg:text-sm">
-              <BookOpen className="h-3 w-3 lg:h-4 lg:w-4 mr-1" />
-              Notes ({searchResults.notes.length})
-            </TabsTrigger>
-            <TabsTrigger value="papers" className="text-xs lg:text-sm">
-              <FileText className="h-3 w-3 lg:h-4 lg:w-4 mr-1" />
-              Papers ({searchResults.papers.length})
-            </TabsTrigger>
-          </TabsList>
+      <div className="container mx-auto px-4 py-5 lg:py-8">
+        {!query ? (
+          <div className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center">
+            <Search className="mx-auto mb-3 h-10 w-10 text-gray-300" />
+            <h2 className="text-lg font-semibold text-gray-900">Start with a programme or course code</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              Try BCA, MCS-011, Hindi, assignments, or any subject name.
+            </p>
+          </div>
+        ) : totalResults === 0 ? (
+          <div className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center">
+            <Search className="mx-auto mb-3 h-10 w-10 text-gray-300" />
+            <h2 className="text-lg font-semibold text-gray-900">No results found</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              Try a shorter course code, programme code, or subject keyword.
+            </p>
+          </div>
+        ) : (
+          <Tabs defaultValue="all" className="w-full">
+            <TabsList className="grid w-full grid-cols-5 mb-5">
+              <TabsTrigger value="all" className="text-xs lg:text-sm">
+                All ({totalResults})
+              </TabsTrigger>
+              <TabsTrigger value="assignments" className="text-xs lg:text-sm">
+                <PenTool className="h-3 w-3 lg:h-4 lg:w-4 mr-1" />
+                Assignments ({assignments.length})
+              </TabsTrigger>
+              <TabsTrigger value="notes" className="text-xs lg:text-sm">
+                <BookOpen className="h-3 w-3 lg:h-4 lg:w-4 mr-1" />
+                Notes ({notes.length})
+              </TabsTrigger>
+              <TabsTrigger value="programmes" className="text-xs lg:text-sm">
+                <GraduationCap className="h-3 w-3 lg:h-4 lg:w-4 mr-1" />
+                Programs ({programmes.length})
+              </TabsTrigger>
+              <TabsTrigger value="courses" className="text-xs lg:text-sm">
+                <FileText className="h-3 w-3 lg:h-4 lg:w-4 mr-1" />
+                Courses ({courses.length})
+              </TabsTrigger>
+            </TabsList>
 
-          <TabsContent value="all">
-            <div className="space-y-6">
-              {searchResults.assignments.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-semibold mb-3">Assignments</h3>
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-6">
-                    {searchResults.assignments.map((item) => (
-                      <ProductCard key={item.id} {...item} />
-                    ))}
-                  </div>
-                </div>
-              )}
+            <TabsContent value="all">
+              <div className="space-y-8">
+                <MaterialSection title="Assignments" items={assignments} category="assignment" />
+                <MaterialSection title="Study Notes" items={notes} category="note" />
+                <ProgrammeSection programmes={programmes} />
+                <CourseSection courses={courses} />
+              </div>
+            </TabsContent>
 
-              {searchResults.notes.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-semibold mb-3">Study Notes</h3>
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-6">
-                    {searchResults.notes.map((item) => (
-                      <ProductCard key={item.id} {...item} />
-                    ))}
-                  </div>
-                </div>
-              )}
+            <TabsContent value="assignments">
+              <MaterialGrid items={assignments} category="assignment" />
+            </TabsContent>
 
-              {searchResults.papers.length > 0 && (
-                <div>
-                  <h3 className="text-lg font-semibold mb-3">Question Papers</h3>
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-6">
-                    {searchResults.papers.map((item) => (
-                      <ProductCard key={item.id} {...item} />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </TabsContent>
+            <TabsContent value="notes">
+              <MaterialGrid items={notes} category="note" />
+            </TabsContent>
 
-          <TabsContent value="assignments">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-6">
-              {searchResults.assignments.map((item) => (
-                <ProductCard key={item.id} {...item} />
-              ))}
-            </div>
-          </TabsContent>
+            <TabsContent value="programmes">
+              <ProgrammeSection programmes={programmes} />
+            </TabsContent>
 
-          <TabsContent value="notes">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-6">
-              {searchResults.notes.map((item) => (
-                <ProductCard key={item.id} {...item} />
-              ))}
-            </div>
-          </TabsContent>
-
-          <TabsContent value="papers">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-6">
-              {searchResults.papers.map((item) => (
-                <ProductCard key={item.id} {...item} />
-              ))}
-            </div>
-          </TabsContent>
-        </Tabs>
+            <TabsContent value="courses">
+              <CourseSection courses={courses} />
+            </TabsContent>
+          </Tabs>
+        )}
       </div>
     </div>
+  )
+}
+
+function MaterialSection({
+  title,
+  items,
+  category,
+}: {
+  title: string
+  items: Awaited<ReturnType<typeof searchMaterialListings>>
+  category: "assignment" | "note"
+}) {
+  if (items.length === 0) return null
+
+  return (
+    <section>
+      <h2 className="mb-3 text-lg font-semibold text-gray-900">{title}</h2>
+      <MaterialGrid items={items} category={category} />
+    </section>
+  )
+}
+
+function MaterialGrid({
+  items,
+  category,
+}: {
+  items: Awaited<ReturnType<typeof searchMaterialListings>>
+  category: "assignment" | "note"
+}) {
+  if (items.length === 0) {
+    return (
+      <p className="rounded-lg border border-dashed border-gray-300 bg-white py-8 text-center text-sm text-gray-500">
+        No items in this section.
+      </p>
+    )
+  }
+
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-6">
+      {items.map(item => (
+        <ProductCard
+          key={item.id}
+          id={item.id}
+          code={item.course_code || item.programme || "IGNOU"}
+          title={item.title}
+          program={(item.programme || "IGNOU").toUpperCase()}
+          semester={item.semester || "All"}
+          price={item.price_paise / 100}
+          type={item.price_paise === 0 ? "free" : "premium"}
+          rating={4.5}
+          reviews={0}
+          downloads={0}
+          description={item.description || ""}
+          image={item.preview_url || "/placeholder.svg?height=200&width=300"}
+          category={category}
+          fileUrl={item.file_url}
+        />
+      ))}
+    </div>
+  )
+}
+
+function ProgrammeSection({ programmes }: { programmes: ReturnType<typeof getProgrammeMatches> }) {
+  if (programmes.length === 0) return null
+
+  return (
+    <section>
+      <h2 className="mb-3 text-lg font-semibold text-gray-900">Matching Programmes</h2>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {programmes.map(programme => (
+          <Card key={programme.programme_code} className="bg-white">
+            <CardContent className="p-4">
+              <div className="mb-3 flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-700">
+                  {programme.programme_code.slice(0, 4)}
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-900">{programme.title}</h3>
+                  <p className="mt-1 text-xs text-gray-500">{programme.courses.length} courses listed</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button asChild size="sm" variant="outline" className="h-8 flex-1">
+                  <Link href={`/assignments/${slugFromProgramme(programme.programme_code)}`}>Assignments</Link>
+                </Button>
+                <Button asChild size="sm" className="h-8 flex-1">
+                  <Link href={`/notes/${slugFromProgramme(programme.programme_code)}`}>Notes</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function CourseSection({ courses }: { courses: ReturnType<typeof getCourseMatches> }) {
+  if (courses.length === 0) return null
+
+  return (
+    <section>
+      <h2 className="mb-3 text-lg font-semibold text-gray-900">Matching Courses</h2>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {courses.map(course => (
+          <Card key={`${course.programmeCode}-${course.courseCode}`} className="bg-white">
+            <CardContent className="p-4">
+              <div className="mb-2 flex flex-wrap gap-2 text-xs">
+                <span className="rounded-md bg-blue-50 px-2 py-1 font-medium text-blue-700">{course.courseCode}</span>
+                <span className="rounded-md bg-gray-100 px-2 py-1 text-gray-600">{course.programmeCode}</span>
+                {course.semester && (
+                  <span className="rounded-md bg-green-50 px-2 py-1 text-green-700">{course.semester}</span>
+                )}
+              </div>
+              <h3 className="text-sm font-semibold text-gray-900">{course.courseTitle}</h3>
+              <p className="mt-1 text-xs text-gray-500 line-clamp-2">{course.programmeTitle}</p>
+              <div className="mt-3 flex gap-2">
+                <Button asChild size="sm" variant="outline" className="h-8 flex-1">
+                  <Link href={`/search?q=${encodeURIComponent(course.courseCode)}&type=assignment`}>Assignments</Link>
+                </Button>
+                <Button asChild size="sm" className="h-8 flex-1">
+                  <Link href={`/search?q=${encodeURIComponent(course.courseCode)}&type=notes`}>Notes</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </section>
   )
 }

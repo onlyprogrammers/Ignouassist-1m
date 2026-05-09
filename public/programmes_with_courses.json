@@ -415,7 +415,7 @@
     },
     {
         "title": "Bachelor of Computer Applications",
-        "programme_code": "BCA_NEW",
+        "programme_code": "BCA",
         "courses": [
             {
                 "course_title": "Foundation Course in English-2",
@@ -538,13 +538,13 @@
                 "semester": "Semester 2"
             },
             {
-                "course_title": "Data Structures  and Algorithms",
+                "course_title": "Data Structures and Algorithms",
                 "course_code": "MCS-208",
                 "credit": 4,
                 "semester": "Semester 3"
             },
             {
-                "course_title": "Data Structures  and Algorithms Lab",
+                "course_title": "Data Structures and Algorithms Lab",
                 "course_code": "MCSL-209",
                 "credit": 2,
                 "semester": "Semester 3"
@@ -592,7 +592,7 @@
                 "semester": "Semester 5"
             },
             {
-                "course_title": "Introduction to  Algorithm Design Lab",
+                "course_title": "Introduction to Algorithm Design Lab",
                 "course_code": "BCSL-159",
                 "credit": 2,
                 "semester": "Semester 5"
@@ -610,7 +610,7 @@
                 "semester": "Semester 5"
             },
             {
-                "course_title": "Data Structures  and Algorithms",
+                "course_title": "Data Structures and Algorithms",
                 "course_code": "MCS-208",
                 "credit": 4,
                 "semester": "Semester 3"
@@ -730,13 +730,13 @@
                 "semester": "Semester 2"
             },
             {
-                "course_title": "Data Structures  and Algorithms",
+                "course_title": "Data Structures and Algorithms",
                 "course_code": "MCS-208",
                 "credit": 4,
                 "semester": "Semester 3"
             },
             {
-                "course_title": "Data Structures  and Algorithms Lab",
+                "course_title": "Data Structures and Algorithms Lab",
                 "course_code": "MCSL-209",
                 "credit": 2,
                 "semester": "Semester 3"
@@ -814,7 +814,7 @@
                 "semester": "Semester 5"
             },
             {
-                "course_title": "Introduction to  Algorithm Design Lab",
+                "course_title": "Introduction to Algorithm Design Lab",
                 "course_code": "BCSL-159",
                 "credit": 2,
                 "semester": "Semester 5"
@@ -856,7 +856,7 @@
                 "semester": "Semester 6"
             },
             {
-                "course_title": "Data Structures  and Algorithms",
+                "course_title": "Data Structures and Algorithms",
                 "course_code": "MCS-208",
                 "credit": 4,
                 "semester": "Semester 3"
@@ -1042,13 +1042,13 @@
                 "semester": "Year 1"
             },
             {
-                "course_title": "Data Structures  and Algorithms",
+                "course_title": "Data Structures and Algorithms",
                 "course_code": "MCS-208",
                 "credit": 4,
                 "semester": "Year 1"
             },
             {
-                "course_title": "Data Structures  and Algorithms",
+                "course_title": "Data Structures and Algorithms",
                 "course_code": "MCS-208",
                 "credit": 4,
                 "semester": "Year 1"
@@ -1234,13 +1234,13 @@
                 "semester": "Semester 2"
             },
             {
-                "course_title": "Data Structures  and Algorithms",
+                "course_title": "Data Structures and Algorithms",
                 "course_code": "MCS-208",
                 "credit": 4,
                 "semester": "Semester 2"
             },
             {
-                "course_title": "Data Structures  and Algorithms Lab",
+                "course_title": "Data Structures and Algorithms Lab",
                 "course_code": "MCSL-209",
                 "credit": 2,
                 "semester": "Semester 2"
@@ -1258,7 +1258,7 @@
                 "semester": "Semester 2"
             },
             {
-                "course_title": "Data Structures  and Algorithms",
+                "course_title": "Data Structures and Algorithms",
                 "course_code": "MCS-208",
                 "credit": 4,
                 "semester": "Semester 2"
