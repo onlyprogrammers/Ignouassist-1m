@@ -68,30 +68,24 @@ const PROGRAM_SEARCH_INDEX = ALL_PROGRAMS.map((programCode) => ({
 }))
 
 const DEMO_GRADECARD_DATA = {
-  name: "Rajesh Kumar",
-  enrollmentno: "0620150001",
+  name: "AJEET",
+  enrollmentno: "2200513977",
   program: "BCA",
-  theory: [
-    ["CS-01", "Fundamentals of Computer", "78", "COMPLETED"],
-    ["CS-02", "Programming in C", "85", "COMPLETED"],
-    ["CS-03", "Database Management", "72", "COMPLETED"],
-    ["CS-04", "Web Development", "88", "COMPLETED"],
+  resultHeaders: ["COURSE", "Asgn1", "LAB1", "LAB2", "LAB3", "LAB4", "TERM END THEORY", "TERM END PRACTICAL", "STATUS"],
+  resultRows: [
+    ["BCS011", "80", "-", "-", "-", "-", "50", "-", "COMPLETED"],
+    ["BCS012", "83", "-", "-", "-", "-", "30", "-", "NOT COMPLETED"],
+    ["BCS031", "83", "-", "-", "-", "-", "50", "-", "COMPLETED"],
+    ["BCSL021", "58", "-", "-", "-", "-", "-", "86", "COMPLETED"],
   ],
-  practical: [
-    ["CS-01P", "Fundamentals of Computer Lab", "82", "COMPLETED"],
-    ["CS-02P", "Programming in C Lab", "80", "COMPLETED"],
-    ["CS-03P", "Database Management Lab", "76", "COMPLETED"],
-  ],
-  incompleted: [["CS-05", "Advanced Java", "-", "-", "PENDING"]],
 }
 
 interface GradeCardData {
   name: string
   enrollmentno: string
   program: string
-  theory: any[]
-  practical: any[]
-  incompleted: any[]
+  resultHeaders: string[]
+  resultRows: string[][]
 }
 
 // Header Component
@@ -166,14 +160,20 @@ function InputForm({ onSubmit, onDemoClick, loading }: InputFormProps) {
                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+            <PopoverContent
+              className="w-[var(--radix-popover-trigger-width)] p-0"
+              align="start"
+              side="bottom"
+              sideOffset={4}
+              avoidCollisions={false}
+            >
               <Command shouldFilter={false}>
                 <CommandInput
                   placeholder="Type programme code..."
                   value={search}
                   onValueChange={setSearch}
                 />
-                <CommandList>
+                <CommandList className="max-h-[45vh]">
                   <CommandEmpty>No programme found.</CommandEmpty>
                   <CommandGroup>
                     {filteredPrograms.map((prog) => (
@@ -258,28 +258,87 @@ function GradeCardDisplay({ data }: GradeCardDisplayProps) {
   const [cgpa, setCGPA] = useState<string | null>(null)
   const gradeCardRef = useRef<HTMLDivElement>(null)
 
+  const visibleColumnIndexes = useMemo(() => {
+    return data.resultHeaders
+      .map((_, columnIndex) => columnIndex)
+      .filter((columnIndex) => {
+        const header = data.resultHeaders[columnIndex]?.toUpperCase() || ""
+        if (header.includes("COURSE") || header.includes("STATUS")) {
+          return true
+        }
+
+        return data.resultRows.some((row) => {
+          const value = (row[columnIndex] || "").trim()
+          return value !== "" && value !== "-"
+        })
+      })
+  }, [data.resultHeaders, data.resultRows])
+
+  const markColumnIndexes = useMemo(() => {
+    return visibleColumnIndexes
+      .map((index) => ({ header: data.resultHeaders[index].toUpperCase(), index }))
+      .filter(({ header }) => !header.includes("COURSE") && !header.includes("STATUS"))
+  }, [data.resultHeaders, visibleColumnIndexes])
+
+  const visibleHeaders = useMemo(() => {
+    return visibleColumnIndexes.map((index) => data.resultHeaders[index])
+  }, [data.resultHeaders, visibleColumnIndexes])
+
+  const visibleRows = useMemo(() => {
+    return data.resultRows.map((row) => visibleColumnIndexes.map((index) => row[index] || ""))
+  }, [data.resultRows, visibleColumnIndexes])
+
+  const statusColumnIndex = useMemo(
+    () => visibleHeaders.findIndex((header) => header.toUpperCase().includes("STATUS")),
+    [visibleHeaders]
+  )
+
+  const hasTheoryColumns = useMemo(() => {
+    return markColumnIndexes.some(({ header }) => !header.includes("LAB") && !header.includes("PRACTICAL"))
+  }, [markColumnIndexes])
+
+  const hasPracticalColumns = useMemo(() => {
+    return markColumnIndexes.some(({ header }) => header.includes("LAB") || header.includes("PRACTICAL"))
+  }, [markColumnIndexes])
+
+  const theoryColumnIndexes = useMemo(() => {
+    return markColumnIndexes
+      .filter(({ header }) => !header.includes("LAB") && !header.includes("PRACTICAL"))
+      .map(({ index }) => index)
+  }, [markColumnIndexes])
+
+  const practicalColumnIndexes = useMemo(() => {
+    return markColumnIndexes
+      .filter(({ header }) => header.includes("LAB") || header.includes("PRACTICAL"))
+      .map(({ index }) => index)
+  }, [markColumnIndexes])
+
   const calculatePercentage = (type: string) => {
-    let arr: any[] = []
+    let targetIndexes: number[] = []
     let total = 0
     let count = 0
 
     if (type === "t") {
-      arr = [...data.theory, ...data.practical]
+      targetIndexes = markColumnIndexes.map(({ index }) => index)
     } else if (type === "th") {
-      arr = data.theory
+      targetIndexes = theoryColumnIndexes
     } else if (type === "pr") {
-      arr = data.practical
+      targetIndexes = practicalColumnIndexes
     }
 
-    arr.forEach((item) => {
-      if (item[3] === "COMPLETED") {
-        total += Number(item[2])
-        count += 1
-      }
+    data.resultRows.forEach((row) => {
+      targetIndexes.forEach((columnIndex) => {
+        const value = row[columnIndex]
+        const num = Number(value)
+        if (!Number.isNaN(num) && value !== "") {
+          total += num
+          count += 1
+        }
+      })
     })
 
     const perc = count > 0 ? (total / count).toFixed(1) : "0"
-    const cgpValue = type === "t" ? (Number(perc) / 9.5).toFixed(2) : (Number(perc) / 10).toFixed(2)
+    const cgpValue = (Number(perc) / (type === "t" ? 9.5 : 10)).toFixed(2)
 
     setPercentage(`${perc}%`)
     setCGPA(`${cgpValue} CGPA`)
@@ -322,6 +381,30 @@ function GradeCardDisplay({ data }: GradeCardDisplayProps) {
     }
   }
 
+  const getStatusBadge = (statusValue: string) => {
+    const normalized = statusValue.trim().toUpperCase()
+    const baseClassName = "inline-flex h-7 w-16 items-center justify-center rounded-md border text-xs font-semibold"
+
+    if (normalized.includes("NOT")) {
+      return {
+        label: "Fail",
+        className: cn(baseClassName, "border-red-200 bg-red-100 text-red-700 hover:bg-red-100"),
+      }
+    }
+
+    if (normalized === "COMPLETED") {
+      return {
+        label: "Pass",
+        className: cn(baseClassName, "border-green-200 bg-green-100 text-green-700 hover:bg-green-100"),
+      }
+    }
+
+    return {
+      label: statusValue || "-",
+      className: cn(baseClassName, "border-border bg-muted text-muted-foreground"),
+    }
+  }
+
   return (
     <div className="space-y-6">
       <Card className="border-0 shadow-lg p-0 m-0">
@@ -357,93 +440,35 @@ function GradeCardDisplay({ data }: GradeCardDisplayProps) {
               </div>
             </div>
 
-            {/* Exam Results */}
-            {data.theory.length > 0 && (
+            {/* Dynamic exam table based on actual headers from IGNOU */}
+            {visibleHeaders.length > 0 && visibleRows.length > 0 && (
               <div>
-                <h4 className="mb-4 text-lg font-semibold">Theory Exam</h4>
+                <h4 className="mb-4 text-lg font-semibold">Exam Results</h4>
                 <div className="overflow-x-auto">
                   <table className="w-full">
                     <thead>
                       <tr className="border-b border-border bg-muted/50">
-                        <th className="px-4 py-2 text-left text-sm font-medium">Code</th>
-                        <th className="px-4 py-2 text-left text-sm font-medium">Assignment</th>
-                        <th className="px-4 py-2 text-left text-sm font-medium">Marks</th>
-                        <th className="px-4 py-2 text-left text-sm font-medium">Status</th>
+                        {visibleHeaders.map((header) => (
+                          <th key={header} className="px-4 py-2 text-left text-sm font-medium">
+                            {header}
+                          </th>
+                        ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {data.theory.map((item, idx) => (
-                        <tr key={idx} className="border-b border-border">
-                          <td className="px-4 py-2 text-sm">{item[0]}</td>
-                          <td className="px-4 py-2 text-sm">{item[1]}</td>
-                          <td className="px-4 py-2 text-sm font-medium">{item[2]}</td>
-                          <td className="px-4 py-2 text-sm">
-                            <Badge variant={item[3] === "COMPLETED" ? "default" : "destructive"}>
-                              {item[3] === "COMPLETED" ? "Pass" : "Fail"}
-                            </Badge>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {data.practical.length > 0 && (
-              <div>
-                <h4 className="mb-4 text-lg font-semibold">Practical Exam</h4>
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-border bg-muted/50">
-                        <th className="px-4 py-2 text-left text-sm font-medium">Code</th>
-                        <th className="px-4 py-2 text-left text-sm font-medium">Assignment</th>
-                        <th className="px-4 py-2 text-left text-sm font-medium">Marks</th>
-                        <th className="px-4 py-2 text-left text-sm font-medium">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.practical.map((item, idx) => (
-                        <tr key={idx} className="border-b border-border">
-                          <td className="px-4 py-2 text-sm">{item[0]}</td>
-                          <td className="px-4 py-2 text-sm">{item[1]}</td>
-                          <td className="px-4 py-2 text-sm font-medium">{item[2]}</td>
-                          <td className="px-4 py-2 text-sm">
-                            <Badge variant={item[3] === "COMPLETED" ? "default" : "destructive"}>
-                              {item[3] === "COMPLETED" ? "Pass" : "Fail"}
-                            </Badge>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-
-            {data.incompleted.length > 0 && (
-              <div>
-                <h4 className="mb-4 text-lg font-semibold">Incomplete Exams</h4>
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead>
-                      <tr className="border-b border-border bg-muted/50">
-                        <th className="px-4 py-2 text-left text-sm font-medium">Code</th>
-                        <th className="px-4 py-2 text-left text-sm font-medium">Assignment</th>
-                        <th className="px-4 py-2 text-left text-sm font-medium">Marks</th>
-                        <th className="px-4 py-2 text-left text-sm font-medium">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {data.incompleted.map((item, idx) => (
-                        <tr key={idx} className="border-b border-border">
-                          <td className="px-4 py-2 text-sm">{item[0]}</td>
-                          <td className="px-4 py-2 text-sm">{item[1]}</td>
-                          <td className="px-4 py-2 text-sm font-medium">{item[2]}</td>
-                          <td className="px-4 py-2 text-sm">
-                            <Badge variant="outline">Incomplete</Badge>
-                          </td>
+                      {visibleRows.map((row, rowIndex) => (
+                        <tr key={`${row[0] || "row"}-${rowIndex}`} className="border-b border-border">
+                          {row.map((cell, cellIndex) => (
+                            <td key={`${rowIndex}-${cellIndex}`} className="px-4 py-2 text-sm">
+                              {cellIndex === statusColumnIndex ? (
+                                <Badge variant="outline" className={getStatusBadge(cell).className}>
+                                  {getStatusBadge(cell).label}
+                                </Badge>
+                              ) : (
+                                cell || "-"
+                              )}
+                            </td>
+                          ))}
                         </tr>
                       ))}
                     </tbody>
@@ -492,9 +517,9 @@ function GradeCardDisplay({ data }: GradeCardDisplayProps) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="t">Overall (Theory + Practical)</SelectItem>
-                <SelectItem value="th">Only Theory</SelectItem>
-                <SelectItem value="pr">Only Practical</SelectItem>
+                <SelectItem value="t">Overall (All Mark Columns)</SelectItem>
+                {hasTheoryColumns && <SelectItem value="th">Theory / Assignment</SelectItem>}
+                {hasPracticalColumns && <SelectItem value="pr">Practical / Lab</SelectItem>}
               </SelectContent>
             </Select>
             <div className="grid grid-cols-2 gap-4">
@@ -561,64 +586,69 @@ export default function Home() {
     const str = html.replace(/[\n\r]/g, " ")
     const parser = new DOMParser()
     const doc = parser.parseFromString(str, "text/html")
-    const tables = doc.getElementsByTagName("table")
-
-    const allresult = []
-    let currentResult = []
-    let resultpart = 0
     const gradecard = {
       name: "",
       enrollmentno: "",
       program: "",
-      theory: [] as any[],
-      practical: [] as any[],
-      incompleted: [] as any[],
+      resultHeaders: [] as string[],
+      resultRows: [] as string[][],
     }
 
-    for (let i = 0; i < tables.length; i++) {
-      const table = tables[i]
-      const rows = table.getElementsByTagName("tr")
+    const normalizeCellText = (text: string) => text.replace(/\s+/g, " ").trim()
 
-      for (let j = 0; j < rows.length; j++) {
-        const row = rows[j]
-        const cells = row.getElementsByTagName("td")
+    const allRows = Array.from(doc.querySelectorAll("tr"))
+    for (const row of allRows) {
+      const cells = Array.from(row.querySelectorAll("td, th"))
+      if (cells.length < 2) continue
 
-        if (i === 1 && j === 6) {
-          resultpart = 1
-        }
+      for (let i = 0; i < cells.length - 1; i++) {
+        const label = normalizeCellText(cells[i].textContent || "").toUpperCase()
+        const value = normalizeCellText(cells[i + 1].textContent || "")
+        if (!value) continue
 
-        for (let k = 0; k < cells.length; k++) {
-          const cell = cells[k]
-          if (i === 1 && j === 4) {
-            if (k === 3) gradecard.enrollmentno = cell.innerText
-            else if (k === 5) gradecard.name = cell.innerText
-            else if (k === 7) gradecard.program = cell.innerText
-          } else if (i === 1 && j === 6) {
-            if (k > 0) {
-              if (resultpart < 9) {
-                resultpart += 1
-                currentResult.push(cell.innerText)
-              } else {
-                currentResult.push(cell.innerText)
-                resultpart = 1
-                allresult.push(currentResult)
-                currentResult = []
-              }
-            }
-          }
+        if (!gradecard.enrollmentno && (label.includes("ENROLMENT") || label.includes("ENROLLMENT"))) {
+          gradecard.enrollmentno = value
+        } else if (!gradecard.name && label === "NAME:") {
+          gradecard.name = value
+        } else if (!gradecard.program && (label.includes("PROGRAMME CODE") || label.includes("PROGRAM CODE"))) {
+          gradecard.program = value
         }
       }
     }
 
-    allresult.forEach((i: any) => {
-      if (i[7] === "-" && i[6] !== "-") {
-        gradecard.theory.push([i[0], i[1], i[6], i[8]])
-      } else if (i[6] === "-" && i[7] !== "-") {
-        gradecard.practical.push([i[0], i[1], i[7], i[8]])
-      } else {
-        gradecard.incompleted.push(i)
+    const tables = Array.from(doc.querySelectorAll("table"))
+    for (const table of tables) {
+      const rows = Array.from(table.querySelectorAll("tr"))
+      if (rows.length === 0) continue
+
+      for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+        const cells = Array.from(rows[rowIndex].querySelectorAll("td, th")).map((cell) =>
+          normalizeCellText(cell.textContent || "")
+        )
+        const normalizedHeaders = cells.map((cell) => cell.toUpperCase())
+        if (!normalizedHeaders.includes("COURSE") || !normalizedHeaders.includes("STATUS")) continue
+
+        gradecard.resultHeaders = cells
+        const parsedRows: string[][] = []
+
+        for (let dataRowIndex = rowIndex + 1; dataRowIndex < rows.length; dataRowIndex++) {
+          const values = Array.from(rows[dataRowIndex].querySelectorAll("td, th")).map((cell) =>
+            normalizeCellText(cell.textContent || "")
+          )
+          if (values.length !== gradecard.resultHeaders.length) continue
+
+          const firstCell = (values[0] || "").toUpperCase()
+          if (!firstCell || firstCell.includes("NOT WITH STANDING") || firstCell.includes("NOTE")) break
+
+          parsedRows.push(values)
+        }
+
+        if (parsedRows.length > 0) {
+          gradecard.resultRows = parsedRows
+          return gradecard
+        }
       }
-    })
+    }
 
     return gradecard
   }
