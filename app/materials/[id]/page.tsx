@@ -69,25 +69,52 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
             </div>
           )}
 
-          <div className="aspect-square overflow-hidden rounded-xl border bg-gray-50">
-            <img
-              src={material.preview_url || "/placeholder.svg"}
-              alt={material.title}
-              className="h-full w-full object-cover"
-            />
-          </div>
+          {material.preview_url && (
+            <div className="overflow-hidden rounded-xl border bg-gray-50">
+              <img
+                src={material.preview_url}
+                alt={`${material.title} thumbnail`}
+                className="w-full max-h-56 object-cover"
+              />
+            </div>
+          )}
 
-          <div className="grid grid-cols-3 gap-3">
-            {[0, 1, 2].map((index) => (
-              <div key={index} className="aspect-square rounded-lg border bg-gray-100">
-                <img
-                  src={material.preview_url || "/placeholder.svg"}
-                  alt={material.title}
-                  className="h-full w-full rounded-lg object-cover opacity-90"
-                />
+          {isFree && /\.pdf($|\?)/i.test(material.file_url) && (
+            <div className="rounded-xl border border-gray-200 overflow-hidden">
+              <div className="flex items-center justify-between bg-gray-50 border-b border-gray-200 px-4 py-2">
+                <span className="text-xs font-semibold text-gray-600 flex items-center gap-1.5">
+                  <Eye className="h-3.5 w-3.5" /> PDF Preview
+                </span>
+                <a
+                  href={material.file_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-blue-600 hover:underline flex items-center gap-1"
+                >
+                  Open full screen <ArrowLeft className="h-3 w-3 rotate-[135deg]" />
+                </a>
               </div>
-            ))}
-          </div>
+              <iframe
+                src={`${material.file_url}#toolbar=0&view=FitH`}
+                className="w-full h-[480px]"
+                title={material.title}
+              />
+            </div>
+          )}
+
+          {!isFree && (
+            <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-center">
+              <Eye className="h-8 w-8 text-blue-400 mx-auto mb-2" />
+              <p className="text-sm font-medium text-gray-700">Purchase to view the full PDF</p>
+              <p className="text-xs text-gray-500 mt-1">Preview available after payment</p>
+            </div>
+          )}
+
+          {!material.preview_url && !isFree && (
+            <div className="aspect-video overflow-hidden rounded-xl border bg-gray-100 flex items-center justify-center">
+              <BookOpen className="h-16 w-16 text-gray-300" />
+            </div>
+          )}
           </div>
 
           <div className="space-y-5">

@@ -10,6 +10,7 @@ export type BlogPost = {
   readTime: string
   coverImage: string
   tags: string[]
+  relatedLinks?: { label: string; url: string; description: string }[]
 }
 
 export const blogPosts: BlogPost[] = [
@@ -85,6 +86,12 @@ Writing a scoring IGNOU assignment is about consistency, structure, and using yo
 
 Looking for solved assignment samples for your programme? Browse our [marketplace](/materials) for expert-written assignments for BCA, BA, MA, MCA, and more.
 `,
+    relatedLinks: [
+      { label: 'IGNOU Official Website', url: 'https://www.ignou.ac.in', description: 'Download assignment question papers from IGNOU student zone' },
+      { label: 'IGNOU Student Portal', url: 'https://myignou.ac.in', description: 'Submit assignments and track your academic progress online' },
+      { label: 'Browse Solved Assignments', url: '/assignments', description: 'Find ready-made assignments for your programme on IGNOU Study Guide' },
+      { label: 'IGNOU Regional Centre Locator', url: 'https://www.ignou.ac.in/ignou/aboutignou/regional/detail', description: 'Find your nearest IGNOU regional centre for assignment submission' },
+    ],
   },
   {
     slug: 'ignou-grade-card-check-online',
@@ -153,6 +160,12 @@ IGNOU declares results for:
 
 Check the official IGNOU website for exact dates each session.
 `,
+    relatedLinks: [
+      { label: 'IGNOU Grade Card Portal', url: 'https://gradecard.ignou.ac.in/gradecard/', description: 'Official IGNOU grade card check — enter enrolment number and programme' },
+      { label: 'IGNOU Results Page', url: 'https://www.ignou.ac.in/ignou/studentzone/results/1', description: 'Official IGNOU student zone for results and academic records' },
+      { label: 'Check Your Grade Card', url: '/gradecard', description: 'Quick grade card lookup on IGNOU Study Guide' },
+      { label: 'IGNOU Term-End Exam Schedule', url: 'https://www.ignou.ac.in/ignou/studentzone/examform/1', description: 'Fill exam forms and check TEE schedules on the official portal' },
+    ],
   },
   {
     slug: 'best-study-strategy-ignou-term-end-exam',
@@ -222,6 +235,12 @@ For each paper:
 
 Consistency beats cramming. Even 2 hours of focused study every day will get you through your IGNOU exams comfortably. Stick to the plan, use previous papers, and you will score marks that surprise even yourself.
 `,
+    relatedLinks: [
+      { label: 'IGNOU Exam Form Portal', url: 'https://www.ignou.ac.in/ignou/studentzone/examform/1', description: 'Fill your term-end exam form before the deadline' },
+      { label: 'IGNOU Previous Year Papers', url: 'https://www.ignou.ac.in/ignou/studentzone/results/1', description: 'Access previous year question papers from IGNOU student zone' },
+      { label: 'Study Notes on IGNOU Study Guide', url: '/notes', description: 'Download notes for all IGNOU programmes to prepare for TEE' },
+      { label: 'IGNOU e-Gyankosh Library', url: 'https://egyankosh.ac.in', description: 'Free access to IGNOU learning materials and e-content' },
+    ],
   },
   {
     slug: 'ignou-bca-complete-guide-2024',
@@ -309,6 +328,12 @@ Yes — if you pair it with practical skills. IGNOU BCA gives you the theoretica
 
 If you are enrolled in BCA, browse our semester-wise [assignments](/assignments/bca) and [notes](/notes/bca) to stay ahead of your coursework.
 `,
+    relatedLinks: [
+      { label: 'IGNOU BCA Assignments', url: '/assignments/bca', description: 'Semester-wise BCA assignments on IGNOU Study Guide' },
+      { label: 'IGNOU BCA Notes', url: '/notes/bca', description: 'Study notes for all BCA semesters' },
+      { label: 'IGNOU BCA Programme Page', url: 'https://www.ignou.ac.in/ignou/aboutignou/school/socis/programmes/detail/165/1', description: 'Official BCA programme details from IGNOU' },
+      { label: 'IGNOU Student Portal', url: 'https://myignou.ac.in', description: 'Manage your IGNOU BCA enrolment, assignments, and exam forms' },
+    ],
   },
   {
     slug: 'ignou-re-registration-guide',
@@ -382,6 +407,12 @@ Once registered:
 
 Stay ahead by checking our [latest assignments](/assignments) for your newly registered courses!
 `,
+    relatedLinks: [
+      { label: 'IGNOU Re-Registration Portal', url: 'https://onlinerr.ignou.ac.in', description: 'Official IGNOU online re-registration system for the next year/semester' },
+      { label: 'IGNOU Online Admission', url: 'https://onlineadmission.ignou.ac.in', description: 'Fresh admission and re-registration portal for all IGNOU programmes' },
+      { label: 'IGNOU Student Support', url: 'https://www.ignou.ac.in/ignou/studentzone/1', description: 'Student zone with fee payment, forms, and academic resources' },
+      { label: 'Browse IGNOU Programmes', url: '/assignments', description: 'Explore assignments for all IGNOU programmes on IGNOU Study Guide' },
+    ],
   },
 ]
 

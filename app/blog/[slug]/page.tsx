@@ -4,11 +4,11 @@ import Link from 'next/link'
 import { blogPosts, getPostBySlug, getRelatedPosts } from '@/lib/blog-data'
 import { SlidingNavbar } from '@/components/sliding-navbar'
 import Footer from '@/components/ui/footer'
-import { ArrowLeft, ArrowRight, Calendar, Clock, Tag, User } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Calendar, Clock, ExternalLink, Tag, User } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 
 interface Props {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 export async function generateStaticParams() {
@@ -16,7 +16,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = getPostBySlug(params.slug)
+  const { slug } = await params
+  const post = getPostBySlug(slug)
   if (!post) return {}
   return {
     title: post.title,
@@ -176,8 +177,9 @@ function inlineFormat(text: string) {
     .replace(/`([^`]+)`/g, '<code class="bg-gray-100 px-1.5 py-0.5 rounded text-xs font-mono text-gray-800">$1</code>')
 }
 
-export default function BlogPostPage({ params }: Props) {
-  const post = getPostBySlug(params.slug)
+export default async function BlogPostPage({ params }: Props) {
+  const { slug } = await params
+  const post = getPostBySlug(slug)
   if (!post) notFound()
 
   const related = getRelatedPosts(post, 3)
@@ -261,6 +263,33 @@ export default function BlogPostPage({ params }: Props) {
             {renderMarkdown(post.content)}
           </div>
         </article>
+
+        {post.relatedLinks && post.relatedLinks.length > 0 && (
+          <div className="mt-8 bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <div className="px-5 py-3 border-b border-gray-100 bg-gray-50 flex items-center gap-2">
+              <ExternalLink className="h-4 w-4 text-blue-600" />
+              <h2 className="text-sm font-bold text-gray-800">Useful Links & Resources</h2>
+            </div>
+            <ul className="divide-y divide-gray-100">
+              {post.relatedLinks.map((link) => (
+                <li key={link.url}>
+                  <a
+                    href={link.url}
+                    target={link.url.startsWith('http') ? '_blank' : undefined}
+                    rel={link.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    className="flex items-start gap-3 px-5 py-3.5 hover:bg-blue-50 transition-colors group"
+                  >
+                    <ExternalLink className="h-4 w-4 text-blue-500 mt-0.5 shrink-0 group-hover:text-blue-700" />
+                    <div>
+                      <p className="text-sm font-semibold text-blue-600 group-hover:text-blue-700">{link.label}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{link.description}</p>
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {related.length > 0 && (
           <div className="mt-10">

@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Filter, GraduationCap, Download, IndianRupee } from "lucide-react"
+import { Search, Filter, GraduationCap, Download, IndianRupee, Eye } from "lucide-react"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import Link from "next/link"
 import { getMaterialListings } from "@/lib/materials"
+import Footer from "@/components/ui/footer"
 
 export default async function AssignmentCategoryPage({ params }: { params: { program: string } }) {
   const programName = params.program.toUpperCase()
@@ -108,47 +109,71 @@ export default async function AssignmentCategoryPage({ params }: { params: { pro
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {items.map((assignment) => (
-                      <article key={assignment.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition">
-                        <div className="flex flex-col gap-3">
-                          <div>
-                            <div className="mb-2 flex flex-wrap gap-2 text-xs text-gray-500">
-                              <span className="rounded-md bg-blue-50 px-2 py-1 text-blue-700 font-medium">{assignment.material_type}</span>
-                              {assignment.programme && <span className="rounded-md bg-gray-100 px-2 py-1">{assignment.programme}</span>}
-                              {assignment.course_code && (
-                                <span className="rounded-md bg-purple-50 px-2 py-1 text-purple-700">{assignment.course_code}</span>
-                              )}
+                      <article key={assignment.id} className="rounded-xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition overflow-hidden">
+                        {assignment.preview_url && (
+                          <div className="relative h-36 overflow-hidden bg-gray-100">
+                            <img
+                              src={assignment.preview_url}
+                              alt={assignment.title}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                            <div className="absolute bottom-2 left-2">
+                              <span className="text-[10px] font-semibold bg-fuchsia-600 text-white px-2 py-0.5 rounded-full">
+                                {assignment.material_type}
+                              </span>
                             </div>
-                            <h3 className="font-semibold text-gray-900 text-sm">{assignment.title}</h3>
-                            {assignment.description && (
-                              <p className="mt-1 text-xs text-gray-600 line-clamp-2">{assignment.description}</p>
+                          </div>
+                        )}
+                        <div className="p-4">
+                          <div className="mb-2 flex flex-wrap gap-1.5 text-xs">
+                            {!assignment.preview_url && (
+                              <span className="rounded-md bg-fuchsia-50 px-2 py-1 text-fuchsia-700 font-medium">{assignment.material_type}</span>
                             )}
-                            {assignment.seller_name && (
-                              <p className="mt-2 text-xs text-gray-500">By {assignment.seller_name}</p>
+                            {assignment.programme && <span className="rounded-md bg-gray-100 px-2 py-1 text-gray-600">{assignment.programme}</span>}
+                            {assignment.course_code && (
+                              <span className="rounded-md bg-purple-50 px-2 py-1 text-purple-700">{assignment.course_code}</span>
                             )}
                           </div>
-                          <div className="flex items-center justify-between">
+                          <h3 className="font-semibold text-gray-900 text-sm line-clamp-2">{assignment.title}</h3>
+                          {assignment.description && (
+                            <p className="mt-1 text-xs text-gray-500 line-clamp-2">{assignment.description}</p>
+                          )}
+                          {assignment.seller_name && (
+                            <p className="mt-1.5 text-xs text-gray-400">By {assignment.seller_name}</p>
+                          )}
+                          <div className="mt-3 flex items-center justify-between gap-2">
                             <span className="text-sm font-bold text-blue-600">
                               {assignment.price_paise === 0 ? 'Free' : `₹${assignment.price_paise / 100}`}
                             </span>
-                            {assignment.price_paise > 0 ? (
+                            <div className="flex gap-1.5">
                               <Link
                                 href={`/materials/${assignment.id}`}
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
+                                className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50"
                               >
-                                <IndianRupee className="h-3 w-3" />
-                                Buy
+                                <Eye className="h-3 w-3" />
+                                View
                               </Link>
-                            ) : (
-                              <a
-                                href={assignment.file_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
-                              >
-                                <Download className="h-3 w-3" />
-                                Download
-                              </a>
-                            )}
+                              {assignment.price_paise > 0 ? (
+                                <Link
+                                  href={`/materials/${assignment.id}`}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
+                                >
+                                  <IndianRupee className="h-3 w-3" />
+                                  Buy
+                                </Link>
+                              ) : (
+                                <a
+                                  href={assignment.file_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
+                                >
+                                  <Download className="h-3 w-3" />
+                                  Download
+                                </a>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </article>
@@ -160,6 +185,7 @@ export default async function AssignmentCategoryPage({ params }: { params: { pro
           )
         })()}
       </div>
+      <Footer />
     </div>
   )
 }

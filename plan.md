@@ -83,6 +83,15 @@ Update `{@artifacts_path}/plan.md` if it makes sense to have a plan and task has
 - `app/materials/materials-client.tsx` — added "Your approved uploads" section below the upload form; fetches via `?mine=true`
 - `components/product.tsx` — reads `userProgrammeCode` from localStorage on mount; fetches programme-filtered assignments from DB; falls back to static data if none found
 
+### [x] Step: Upload form fix + PDF preview + thumbnails in listing pages + resources cards + blog website links
+- `app/materials/materials-client.tsx` — fixed upload validation (removed browser `required`, added client-side check for `fileUrl`); switching modes clears stale state; upload mode shows PDF-only accept + green success badge
+- `app/materials/[id]/page.tsx` — shows preview thumbnail image; free PDFs get embedded iframe with `#toolbar=0`; paid materials show lock screen
+- `app/assignments/category/[program]/page.tsx` — cards with optional thumbnail image, gradient overlay, material_type badge, View button, Footer
+- `app/notes/category/[program]/page.tsx` — same as assignments with sky-blue theme
+- `app/resources/resources-client.tsx` — cards updated with thumbnail image header, overlaid badges; View button added; Eye import added
+- `lib/blog-data.ts` — added `relatedLinks` field to BlogPost type; each of the 5 posts has 4 useful external links (IGNOU official portal, study guide pages, etc.)
+- `app/blog/[slug]/page.tsx` — "Useful Links & Resources" card below article body; links open in new tab; ExternalLink icon
+
 ### [x] Step: Upload form improvements + loading bar + resources page + blog
 - `app/api/uploads/from-url/route.ts` — new: downloads a PDF from an external URL and uploads it to S3 storage; returns S3 fileUrl + auto-generated thumbnailUrl
 - `app/materials/materials-client.tsx` — link mode: auto-detects PDF URLs, shows "Upload PDF to our storage" green button; `handleLinkInput` sets `linkIsPdf` state; `uploadPdfFromUrl` calls `/api/uploads/from-url`; thumbnail field now also shown in link mode

@@ -231,9 +231,24 @@ export function MaterialsClient() {
   }
 
   async function submitMaterial(formData: FormData) {
-    setLoading(true)
     setMessage('')
 
+    const title = String(formData.get('title') || '').trim()
+    if (!title) {
+      setMessage('Please enter a title.')
+      return
+    }
+
+    if (!fileUrl.trim()) {
+      if (fileMode === 'upload') {
+        setMessage('Please wait for your file to finish uploading, or choose a file first.')
+      } else {
+        setMessage('Please paste a file URL or upload the PDF to our storage first.')
+      }
+      return
+    }
+
+    setLoading(true)
     const payload = Object.fromEntries(formData.entries())
     const now = new Date()
     const autoMonthYear = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' })
@@ -243,10 +258,11 @@ export function MaterialsClient() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ...payload,
+        fileUrl: fileUrl.trim(),
         materialType,
         programme: programmeInput.trim().toUpperCase(),
         semester: selectedSemester,
-        previewUrl: thumbnailUrl || String(payload.previewUrl || ''),
+        previewUrl: thumbnailUrl.trim() || String(payload.previewUrl || ''),
       }),
     })
     const data = await response.json()
@@ -264,6 +280,7 @@ export function MaterialsClient() {
     setCourseCodeInput('')
     setDetectedSemester('')
     setManualSemester('')
+    setLinkIsPdf(false)
     if (isLoggedIn) loadMyMaterials()
   }
 
@@ -299,7 +316,7 @@ export function MaterialsClient() {
             </div>
           )}
 
-          <form action={submitMaterial} className="space-y-4" style={{ display: isLoggedIn ? undefined : 'none' }}>
+          <form onSubmit={(e) => { e.preventDefault(); submitMaterial(new FormData(e.currentTarget)) }} className="space-y-4" style={{ display: isLoggedIn ? undefined : 'none' }}>
             <div className="space-y-2">
               <Label>Material type</Label>
               <Select value={materialType} onValueChange={setMaterialType}>
@@ -405,21 +422,21 @@ export function MaterialsClient() {
             </div>
 
             <div className="space-y-2">
-              <Label>File source</Label>
+              <Label>File source <span className="text-xs font-normal text-gray-500">(provide one — file OR link)</span></Label>
               <div className="flex rounded-md border border-gray-200 overflow-hidden">
                 <button
                   type="button"
-                  onClick={() => setFileMode('upload')}
+                  onClick={() => { setFileMode('upload'); setFileUrl(''); setThumbnailUrl(''); setLinkIsPdf(false) }}
                   className={`flex-1 py-2 text-sm font-medium transition-colors ${fileMode === 'upload' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
                 >
-                  Upload file
+                  📁 Upload file
                 </button>
                 <button
                   type="button"
-                  onClick={() => setFileMode('link')}
+                  onClick={() => { setFileMode('link'); setFileUrl(''); setThumbnailUrl(''); }}
                   className={`flex-1 py-2 text-sm font-medium transition-colors ${fileMode === 'link' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
                 >
-                  Paste link
+                  🔗 Paste link
                 </button>
               </div>
             </div>
@@ -427,25 +444,33 @@ export function MaterialsClient() {
             {fileMode === 'upload' ? (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="materialFile">Choose material file</Label>
+                  <Label htmlFor="materialFile">Choose PDF file</Label>
                   <Input
                     id="materialFile"
                     type="file"
-                    accept=".pdf"
+                    accept=".pdf,application/pdf"
                     onChange={(event) => {
                       const file = event.target.files?.[0]
                       if (file) uploadFile(file)
                     }}
                   />
-                  {uploading && <p className="text-sm text-blue-600">Uploading file...</p>}
+                  {uploading && (
+                    <div className="flex items-center gap-2 text-sm text-blue-600">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Uploading file — please wait…
+                    </div>
+                  )}
                   {fileUrl && !uploading && (
-                    <p className="text-xs text-green-600 break-all">Uploaded: {fileUrl}</p>
+                    <div className="flex items-center gap-1.5 text-xs text-green-700 bg-green-50 border border-green-200 rounded-md p-2">
+                      <CheckCircle className="h-3.5 w-3.5 shrink-0" />
+                      File uploaded successfully
+                    </div>
                   )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="thumbnailFile" className="inline-flex items-center gap-1">
                     <ImageIcon className="h-4 w-4" />
-                    Choose thumbnail image (optional)
+                    Thumbnail image (optional)
                   </Label>
                   <Input
                     id="thumbnailFile"
@@ -456,28 +481,27 @@ export function MaterialsClient() {
                       if (file) uploadThumbnail(file)
                     }}
                   />
-                  {thumbnailUploading && <p className="text-sm text-blue-600">Uploading/generating thumbnail...</p>}
+                  {thumbnailUploading && <p className="text-sm text-blue-600">Uploading thumbnail…</p>}
                   {thumbnailUrl && !thumbnailUploading && (
-                    <p className="text-xs text-green-600 break-all">Thumbnail: {thumbnailUrl}</p>
+                    <div className="flex gap-2 items-start">
+                      <img src={thumbnailUrl} alt="Thumbnail preview" className="h-16 w-16 rounded-md object-cover border border-gray-200" />
+                      <p className="text-xs text-green-600 mt-1">Thumbnail ready</p>
+                    </div>
                   )}
                   {!thumbnailUrl && !thumbnailUploading && (
-                    <p className="text-xs text-gray-500">If not provided, we auto-generate from the first/random PDF page.</p>
+                    <p className="text-xs text-gray-500">If not provided, we auto-generate from the PDF first page.</p>
                   )}
                 </div>
-                <input type="hidden" name="fileUrl" value={fileUrl} />
-                <input type="hidden" name="previewUrl" value={thumbnailUrl} />
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="fileUrl">File URL</Label>
+                  <Label htmlFor="linkUrl">File URL</Label>
                   <Input
-                    id="fileUrl"
-                    name="fileUrl"
+                    id="linkUrl"
                     value={fileUrl}
                     onChange={(e) => handleLinkInput(e.target.value)}
                     placeholder="https://drive.google.com/... or direct PDF link"
-                    required
                   />
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" variant="outline" size="sm" onClick={resolveLink} disabled={resolvingLink || !fileUrl.trim()}>
@@ -510,8 +534,6 @@ export function MaterialsClient() {
                   {uploadingFromUrl && <p className="text-xs text-blue-600">Uploading PDF to storage…</p>}
                   {thumbnailUrl && <p className="text-xs text-green-600 break-all">Thumbnail: {thumbnailUrl}</p>}
                 </div>
-                <input type="hidden" name="fileUrl" value={fileUrl} />
-                <input type="hidden" name="previewUrl" value={thumbnailUrl} />
               </div>
             )}
 

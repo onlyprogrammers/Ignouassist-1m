@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Search, Filter, GraduationCap, Download, IndianRupee } from "lucide-react"
+import { Search, Filter, GraduationCap, Download, IndianRupee, Eye } from "lucide-react"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import Link from "next/link"
 import { getMaterialListings } from "@/lib/materials"
+import Footer from "@/components/ui/footer"
 
 export default async function noteCategoryPage({ params }: { params: { program: string } }) {
   const programName = params.program.toUpperCase()
@@ -108,47 +109,71 @@ export default async function noteCategoryPage({ params }: { params: { program: 
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {items.map((note) => (
-                      <article key={note.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition">
-                        <div className="flex flex-col gap-3">
-                          <div>
-                            <div className="mb-2 flex flex-wrap gap-2 text-xs text-gray-500">
-                              <span className="rounded-md bg-blue-50 px-2 py-1 text-blue-700 font-medium">{note.material_type}</span>
-                              {note.programme && <span className="rounded-md bg-gray-100 px-2 py-1">{note.programme}</span>}
-                              {note.course_code && (
-                                <span className="rounded-md bg-purple-50 px-2 py-1 text-purple-700">{note.course_code}</span>
-                              )}
+                      <article key={note.id} className="rounded-xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition overflow-hidden">
+                        {note.preview_url && (
+                          <div className="relative h-36 overflow-hidden bg-gray-100">
+                            <img
+                              src={note.preview_url}
+                              alt={note.title}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                            <div className="absolute bottom-2 left-2">
+                              <span className="text-[10px] font-semibold bg-sky-600 text-white px-2 py-0.5 rounded-full">
+                                {note.material_type}
+                              </span>
                             </div>
-                            <h3 className="font-semibold text-gray-900 text-sm">{note.title}</h3>
-                            {note.description && (
-                              <p className="mt-1 text-xs text-gray-600 line-clamp-2">{note.description}</p>
+                          </div>
+                        )}
+                        <div className="p-4">
+                          <div className="mb-2 flex flex-wrap gap-1.5 text-xs">
+                            {!note.preview_url && (
+                              <span className="rounded-md bg-sky-50 px-2 py-1 text-sky-700 font-medium">{note.material_type}</span>
                             )}
-                            {note.seller_name && (
-                              <p className="mt-2 text-xs text-gray-500">By {note.seller_name}</p>
+                            {note.programme && <span className="rounded-md bg-gray-100 px-2 py-1 text-gray-600">{note.programme}</span>}
+                            {note.course_code && (
+                              <span className="rounded-md bg-purple-50 px-2 py-1 text-purple-700">{note.course_code}</span>
                             )}
                           </div>
-                          <div className="flex items-center justify-between">
+                          <h3 className="font-semibold text-gray-900 text-sm line-clamp-2">{note.title}</h3>
+                          {note.description && (
+                            <p className="mt-1 text-xs text-gray-500 line-clamp-2">{note.description}</p>
+                          )}
+                          {note.seller_name && (
+                            <p className="mt-1.5 text-xs text-gray-400">By {note.seller_name}</p>
+                          )}
+                          <div className="mt-3 flex items-center justify-between gap-2">
                             <span className="text-sm font-bold text-blue-600">
                               {note.price_paise === 0 ? 'Free' : `₹${note.price_paise / 100}`}
                             </span>
-                            {note.price_paise > 0 ? (
+                            <div className="flex gap-1.5">
                               <Link
                                 href={`/materials/${note.id}`}
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
+                                className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50"
                               >
-                                <IndianRupee className="h-3 w-3" />
-                                Buy
+                                <Eye className="h-3 w-3" />
+                                View
                               </Link>
-                            ) : (
-                              <a
-                                href={note.file_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
-                              >
-                                <Download className="h-3 w-3" />
-                                Download
-                              </a>
-                            )}
+                              {note.price_paise > 0 ? (
+                                <Link
+                                  href={`/materials/${note.id}`}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
+                                >
+                                  <IndianRupee className="h-3 w-3" />
+                                  Buy
+                                </Link>
+                              ) : (
+                                <a
+                                  href={note.file_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
+                                >
+                                  <Download className="h-3 w-3" />
+                                  Download
+                                </a>
+                              )}
+                            </div>
                           </div>
                         </div>
                       </article>
@@ -160,6 +185,7 @@ export default async function noteCategoryPage({ params }: { params: { program: 
           )
         })()}
       </div>
+      <Footer />
     </div>
   )
 }

@@ -6,6 +6,7 @@ import {
   BookOpen,
   Briefcase,
   Download,
+  Eye,
   FileText,
   Filter,
   GraduationCap,
@@ -373,55 +374,82 @@ export default function ResourcesClient() {
                   {items.map((m) => (
                     <article
                       key={m.id}
-                      className={`rounded-xl border p-4 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 ${typeCardColor(m.material_type)}`}
+                      className={`rounded-xl border shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 overflow-hidden ${typeCardColor(m.material_type)}`}
                     >
-                      <div className="flex gap-3">
-                        <div className={`shrink-0 h-10 w-10 rounded-lg flex items-center justify-center ${typeIconBg(m.material_type)}`}>
-                          <TypeIcon type={m.material_type} className="h-5 w-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap gap-1.5 mb-1">
+                      {m.preview_url && (
+                        <div className="relative h-32 overflow-hidden bg-gray-100">
+                          <img src={m.preview_url} alt={m.title} className="w-full h-full object-cover" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                          <div className="absolute bottom-2 left-2 flex gap-1.5">
                             <span className={`text-[10px] font-semibold rounded-full px-2 py-0.5 ${typeBadge(m.material_type)}`}>
                               {m.material_type}
                             </span>
                             {m.course_code && (
-                              <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-slate-100 text-slate-600">
+                              <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-white/80 text-slate-700">
                                 {m.course_code}
                               </span>
                             )}
                           </div>
-                          <h3 className="text-sm font-semibold text-gray-900 line-clamp-2">{m.title}</h3>
-                          {m.description && (
-                            <p className="text-xs text-gray-500 mt-1 line-clamp-2">{m.description}</p>
-                          )}
-                          {m.seller_name && (
-                            <p className="text-xs text-gray-400 mt-1">By {m.seller_name}</p>
-                          )}
                         </div>
-                      </div>
-                      <div className="mt-3 flex items-center justify-between">
-                        <span className="text-sm font-bold text-blue-600">
-                          {m.price_paise === 0 ? 'Free' : `₹${m.price_paise / 100}`}
-                        </span>
-                        {m.price_paise > 0 ? (
-                          <Link
-                            href={`/materials/${m.id}`}
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 transition"
-                          >
-                            <IndianRupee className="h-3 w-3" />
-                            Buy
-                          </Link>
-                        ) : (
-                          <a
-                            href={m.file_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 transition"
-                          >
-                            <Download className="h-3 w-3" />
-                            Download
-                          </a>
+                      )}
+                      <div className="p-3">
+                        {!m.preview_url && (
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className={`shrink-0 h-8 w-8 rounded-lg flex items-center justify-center ${typeIconBg(m.material_type)}`}>
+                              <TypeIcon type={m.material_type} className="h-4 w-4" />
+                            </div>
+                            <div className="flex flex-wrap gap-1">
+                              <span className={`text-[10px] font-semibold rounded-full px-2 py-0.5 ${typeBadge(m.material_type)}`}>
+                                {m.material_type}
+                              </span>
+                              {m.course_code && (
+                                <span className="text-[10px] font-semibold rounded-full px-2 py-0.5 bg-slate-100 text-slate-600">
+                                  {m.course_code}
+                                </span>
+                              )}
+                            </div>
+                          </div>
                         )}
+                        <h3 className="text-sm font-semibold text-gray-900 line-clamp-2">{m.title}</h3>
+                        {m.description && (
+                          <p className="text-xs text-gray-500 mt-1 line-clamp-2">{m.description}</p>
+                        )}
+                        {m.seller_name && (
+                          <p className="text-xs text-gray-400 mt-1">By {m.seller_name}</p>
+                        )}
+                        <div className="mt-3 flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold text-blue-600">
+                            {m.price_paise === 0 ? 'Free' : `₹${m.price_paise / 100}`}
+                          </span>
+                          <div className="flex gap-1.5">
+                            <Link
+                              href={`/materials/${m.id}`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 transition"
+                            >
+                              <Eye className="h-3 w-3" />
+                              View
+                            </Link>
+                            {m.price_paise > 0 ? (
+                              <Link
+                                href={`/materials/${m.id}`}
+                                className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2 py-1.5 text-xs font-medium text-white hover:bg-blue-700 transition"
+                              >
+                                <IndianRupee className="h-3 w-3" />
+                                Buy
+                              </Link>
+                            ) : (
+                              <a
+                                href={m.file_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2 py-1.5 text-xs font-medium text-white hover:bg-blue-700 transition"
+                              >
+                                <Download className="h-3 w-3" />
+                                Download
+                              </a>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </article>
                   ))}
