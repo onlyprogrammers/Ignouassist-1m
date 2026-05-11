@@ -12,6 +12,34 @@ function isValidHttpUrl(value: string) {
   }
 }
 
+/**
+ * Extract Google Drive file ID from various Drive URL formats:
+ *  - https://drive.google.com/file/d/<ID>/view
+ *  - https://drive.google.com/open?id=<ID>
+ *  - https://drive.google.com/uc?id=<ID>
+ *  - https://docs.google.com/document/d/<ID>/...
+ */
+function extractGoogleDriveId(url: string): string | null {
+  try {
+    const parsed = new URL(url)
+    const host = parsed.hostname
+
+    if (!host.includes("google.com")) return null
+
+    // /file/d/<ID>/... or /document/d/<ID>/... or /presentation/d/<ID>/...
+    const pathMatch = parsed.pathname.match(/\/d\/([a-zA-Z0-9_-]{10,})/)
+    if (pathMatch) return pathMatch[1]
+
+    // ?id=<ID>
+    const idParam = parsed.searchParams.get("id")
+    if (idParam && idParam.length >= 10) return idParam
+
+    return null
+  } catch {
+    return null
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const { url } = await request.json()
@@ -20,6 +48,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Valid URL is required" }, { status: 400 })
     }
 
+    // ── Google Drive ──────────────────────────────────────────────────────────
+    const driveId = extractGoogleDriveId(sourceUrl)
+    if (driveId) {
+      // Direct download URL (works for files shared with "Anyone with the link")
+      const resolvedFileUrl = `https://drive.google.com/uc?export=download&id=${driveId}`
+      // Embed preview URL (renders the PDF viewer inside an iframe)
+      const previewEmbedUrl = `https://drive.google.com/file/d/${driveId}/preview`
+      return NextResponse.json({
+        resolvedFileUrl,
+        previewEmbedUrl,
+        driveId,
+        detectedTitle: "Google Drive PDF",
+        isGoogleDrive: true,
+      })
+    }
+
+    // ── Direct PDF link ───────────────────────────────────────────────────────
     if (/\.pdf($|\?)/i.test(sourceUrl)) {
       return NextResponse.json({
         resolvedFileUrl: sourceUrl,
@@ -27,6 +72,7 @@ export async function POST(request: NextRequest) {
       })
     }
 
+    // ── Generic page — scrape for PDF links ──────────────────────────────────
     const response = await fetch(sourceUrl, {
       headers: { "User-Agent": "Mozilla/5.0" },
       cache: "no-store",
@@ -54,15 +100,8 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    if (!pdfUrl) {
-      return NextResponse.json({
-        resolvedFileUrl: sourceUrl,
-        detectedTitle: title,
-      })
-    }
-
     return NextResponse.json({
-      resolvedFileUrl: pdfUrl,
+      resolvedFileUrl: pdfUrl || sourceUrl,
       detectedTitle: title,
     })
   } catch (error) {

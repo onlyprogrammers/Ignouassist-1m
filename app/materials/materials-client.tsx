@@ -1,7 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Loader2, Upload, Lock, CheckCircle, Clock, XCircle, Link2, ImageIcon } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import {
+  Loader2, Upload, Lock, CheckCircle, Clock, XCircle,
+  Link2, ImageIcon, FileText, Eye, EyeOff, AlertCircle,
+} from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -25,6 +28,14 @@ type Material = {
   status?: string
 }
 
+type ResolveResult = {
+  resolvedFileUrl: string
+  previewEmbedUrl?: string
+  driveId?: string
+  detectedTitle?: string
+  isGoogleDrive?: boolean
+}
+
 function statusBadge(status: string | undefined) {
   if (status === 'approved') return (
     <span className="inline-flex items-center gap-1 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
@@ -43,35 +54,153 @@ function statusBadge(status: string | undefined) {
   )
 }
 
+// ── Preview Panel ─────────────────────────────────────────────────────────────
+
+type PreviewPanelProps = {
+  fileUrl: string
+  previewEmbedUrl: string | null
+  isGoogleDrive: boolean
+  thumbnailUrl: string
+}
+
+function PreviewPanel({ fileUrl, previewEmbedUrl, isGoogleDrive, thumbnailUrl }: PreviewPanelProps) {
+  const [mode, setMode] = useState<'idle' | 'loading' | 'embed' | 'thumbnail' | 'error'>('idle')
+  const [errorMsg, setErrorMsg] = useState('')
+
+  // Reset when source changes
+  useEffect(() => { setMode('idle'); setErrorMsg('') }, [fileUrl, previewEmbedUrl, thumbnailUrl])
+
+  function showPreview() {
+    if (previewEmbedUrl || isGoogleDrive) {
+      setMode('embed')
+    } else if (thumbnailUrl) {
+      setMode('thumbnail')
+    } else if (fileUrl) {
+      // Fallback: try embedding the direct URL in an iframe
+      setMode('embed')
+    } else {
+      setErrorMsg('No file available to preview.')
+      setMode('error')
+    }
+  }
+
+  const embedSrc = previewEmbedUrl || (fileUrl ? `https://docs.google.com/viewer?url=${encodeURIComponent(fileUrl)}&embedded=true` : '')
+
+  if (mode === 'idle') {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 p-8 gap-3 min-h-[220px]">
+        <FileText className="h-10 w-10 text-gray-300" />
+        <p className="text-sm text-gray-400 text-center">Preview will appear here</p>
+        {fileUrl && (
+          <Button type="button" size="sm" variant="outline" onClick={showPreview} className="gap-1.5">
+            <Eye className="h-4 w-4" />
+            Preview first page
+          </Button>
+        )}
+      </div>
+    )
+  }
+
+  if (mode === 'error') {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 gap-2 min-h-[220px]">
+        <AlertCircle className="h-8 w-8 text-red-400" />
+        <p className="text-sm text-red-600">{errorMsg}</p>
+        <Button type="button" size="sm" variant="outline" onClick={() => setMode('idle')}>Dismiss</Button>
+      </div>
+    )
+  }
+
+  if (mode === 'thumbnail') {
+    return (
+      <div className="relative rounded-xl overflow-hidden border border-gray-200 bg-gray-50 min-h-[220px] flex items-center justify-center">
+        <img src={thumbnailUrl} alt="Preview" className="max-h-64 w-full object-contain" />
+        <button
+          type="button"
+          onClick={() => setMode('idle')}
+          className="absolute top-2 right-2 rounded-full bg-white/80 p-1 hover:bg-white shadow"
+        >
+          <EyeOff className="h-4 w-4 text-gray-500" />
+        </button>
+      </div>
+    )
+  }
+
+  // embed mode
+  return (
+    <div className="relative rounded-xl overflow-hidden border border-gray-200 bg-gray-100">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-gray-100 border-b border-gray-200">
+        <span className="text-xs text-gray-500 font-medium">
+          {isGoogleDrive ? 'Google Drive preview' : 'PDF preview'}
+        </span>
+        <button
+          type="button"
+          onClick={() => setMode('idle')}
+          className="rounded p-0.5 hover:bg-gray-200"
+        >
+          <EyeOff className="h-4 w-4 text-gray-500" />
+        </button>
+      </div>
+      <iframe
+        src={embedSrc}
+        className="w-full"
+        style={{ height: '420px', border: 'none' }}
+        title="PDF Preview"
+        allow="autoplay"
+        onLoad={() => setMode('embed')}
+      />
+    </div>
+  )
+}
+
+// ── Main Component ────────────────────────────────────────────────────────────
+
 export function MaterialsClient() {
+  // ── form meta state ──
   const [materialType, setMaterialType] = useState('assignment')
+  const [titleInput, setTitleInput] = useState('')
+  const [programmeInput, setProgrammeInput] = useState('')
+  const [courseCodeInput, setCourseCodeInput] = useState('')
+  const [detectedSemester, setDetectedSemester] = useState('')
+  const [manualSemester, setManualSemester] = useState('')
+
+  // ── file source mode: 'upload' | 'link' ──
+  const [fileMode, setFileMode] = useState<'upload' | 'link'>('upload')
+
+  // ── upload mode state ──
   const [fileUrl, setFileUrl] = useState('')
-  const [thumbnailUrl, setThumbnailUrl] = useState('')
-  const [message, setMessage] = useState('')
-  const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [thumbnailUrl, setThumbnailUrl] = useState('')
   const [thumbnailUploading, setThumbnailUploading] = useState(false)
+
+  // ── link mode state ──
+  const [linkInput, setLinkInput] = useState('')
+  const [resolvedFileUrl, setResolvedFileUrl] = useState('')
+  const [previewEmbedUrl, setPreviewEmbedUrl] = useState<string | null>(null)
+  const [isGoogleDrive, setIsGoogleDrive] = useState(false)
+  const [linkIsPdf, setLinkIsPdf] = useState(false)
+  const [resolvingLink, setResolvingLink] = useState(false)
+  const [uploadingFromUrl, setUploadingFromUrl] = useState(false)
+
+  // ── submission ──
+  const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState<{ text: string; type: 'info' | 'error' | 'success' }>({ text: '', type: 'info' })
+
+  // ── auth + my materials ──
   const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null)
   const [myMaterials, setMyMaterials] = useState<Material[]>([])
   const [myMaterialsLoading, setMyMaterialsLoading] = useState(false)
-  const [detectedSemester, setDetectedSemester] = useState('')
-  const [courseCodeInput, setCourseCodeInput] = useState('')
-  const [manualSemester, setManualSemester] = useState('')
-  const [fileMode, setFileMode] = useState<'link' | 'upload'>('upload')
-  const [titleInput, setTitleInput] = useState('')
-  const [resolvingLink, setResolvingLink] = useState(false)
-  const [programmeInput, setProgrammeInput] = useState('')
-  const [uploadingFromUrl, setUploadingFromUrl] = useState(false)
-  const [linkIsPdf, setLinkIsPdf] = useState(false)
+
+  // The effective file URL used for submission and preview
+  const effectiveFileUrl = fileMode === 'upload' ? fileUrl : (resolvedFileUrl || linkInput)
+  const effectiveThumbnail = thumbnailUrl
 
   useEffect(() => {
     fetch('/api/auth/me')
       .then((r) => r.json())
       .then((data) => {
         setIsLoggedIn(!!data.user)
-        if (data.user) {
-          loadMyMaterials()
-        }
+        if (data.user) loadMyMaterials()
       })
       .catch(() => setIsLoggedIn(false))
   }, [])
@@ -91,160 +220,160 @@ export function MaterialsClient() {
 
   async function handleCourseCodeChange(value: string) {
     setCourseCodeInput(value)
-    if (value.trim().length < 3) {
-      setDetectedSemester('')
-      return
-    }
+    if (value.trim().length < 3) { setDetectedSemester(''); return }
     try {
       const res = await fetch(`/api/programmes?courseCode=${encodeURIComponent(value.trim())}`)
       const data = await res.json()
-      if (data.semester) {
-        setDetectedSemester(data.semester)
-      } else {
-        setDetectedSemester('')
-      }
-      if (data.programmeCode) {
-        setProgrammeInput(String(data.programmeCode).toUpperCase())
-      }
+      if (data.semester) setDetectedSemester(data.semester)
+      else setDetectedSemester('')
+      if (data.programmeCode) setProgrammeInput(String(data.programmeCode).toUpperCase())
     } catch {
       setDetectedSemester('')
     }
   }
 
-  async function uploadToStorage(file: File) {
+  async function uploadToStorage(file: File): Promise<string> {
     const presignResponse = await fetch('/api/uploads/presign', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/octet-stream' }),
     })
     const presign = await presignResponse.json()
-
-    if (!presignResponse.ok) {
-      throw new Error(presign.error || 'File upload is not configured')
-    }
+    if (!presignResponse.ok) throw new Error(presign.error || 'File upload is not configured')
 
     const uploadResponse = await fetch(presign.uploadUrl, {
       method: 'PUT',
       headers: { 'Content-Type': file.type || 'application/octet-stream' },
       body: file,
     })
-
-    if (!uploadResponse.ok) {
-      throw new Error('File upload failed')
-    }
-
+    if (!uploadResponse.ok) throw new Error('File upload failed')
     return String(presign.fileUrl)
   }
 
-  async function uploadFile(file: File) {
+  async function handleFileChange(file: File) {
     try {
       setUploading(true)
-      setMessage('')
-      const uploadedFileUrl = await uploadToStorage(file)
-      setFileUrl(uploadedFileUrl)
-
+      setMessage({ text: '', type: 'info' })
+      const uploadedUrl = await uploadToStorage(file)
+      setFileUrl(uploadedUrl)
       if (!thumbnailUrl) {
-        const autoThumbnailUrl =
-          `https://api.microlink.io/?url=${encodeURIComponent(uploadedFileUrl)}&screenshot=true&meta=false&embed=screenshot.url`
-        setThumbnailUrl(autoThumbnailUrl)
-        setMessage('File uploaded. Thumbnail auto-set from file first preview page.')
-      } else {
-        setMessage('File uploaded. Submit it for admin review.')
+        setThumbnailUrl(
+          `https://api.microlink.io/?url=${encodeURIComponent(uploadedUrl)}&screenshot=true&meta=false&embed=screenshot.url`
+        )
       }
+      setMessage({ text: 'File uploaded successfully.', type: 'success' })
     } catch {
-      setMessage('Upload failed. Please try again.')
+      setMessage({ text: 'Upload failed. Please try again.', type: 'error' })
     } finally {
       setUploading(false)
     }
   }
 
-  async function uploadThumbnail(file: File) {
+  async function handleThumbnailChange(file: File) {
     try {
       setThumbnailUploading(true)
-      setMessage('')
-      const uploadedThumbnailUrl = await uploadToStorage(file)
-      setThumbnailUrl(uploadedThumbnailUrl)
-      setMessage('Thumbnail uploaded.')
+      const url = await uploadToStorage(file)
+      setThumbnailUrl(url)
+      setMessage({ text: 'Thumbnail uploaded.', type: 'success' })
     } catch {
-      setMessage('Thumbnail upload failed.')
+      setMessage({ text: 'Thumbnail upload failed.', type: 'error' })
     } finally {
       setThumbnailUploading(false)
     }
   }
 
-  function handleLinkInput(value: string) {
-    setFileUrl(value)
-    setLinkIsPdf(/\.pdf($|\?)/i.test(value.trim()))
-  }
-
   async function resolveLink() {
-    if (!fileUrl.trim()) return
+    if (!linkInput.trim()) return
     setResolvingLink(true)
-    setMessage('')
+    setMessage({ text: '', type: 'info' })
+    setResolvedFileUrl('')
+    setPreviewEmbedUrl(null)
+    setIsGoogleDrive(false)
+    setLinkIsPdf(false)
     try {
       const res = await fetch('/api/materials/resolve-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: fileUrl.trim() }),
+        body: JSON.stringify({ url: linkInput.trim() }),
       })
-      const data = await res.json()
+      const data: ResolveResult & { error?: string } = await res.json()
       if (!res.ok) {
-        setMessage(data.error || 'Could not fetch data from link')
+        setMessage({ text: data.error || 'Could not fetch data from link', type: 'error' })
         return
       }
-      if (data.resolvedFileUrl) {
-        setFileUrl(data.resolvedFileUrl)
-        setLinkIsPdf(/\.pdf($|\?)/i.test(data.resolvedFileUrl))
+      setResolvedFileUrl(data.resolvedFileUrl)
+      setPreviewEmbedUrl(data.previewEmbedUrl || null)
+      setIsGoogleDrive(!!data.isGoogleDrive)
+      setLinkIsPdf(/\.pdf($|\?)/i.test(data.resolvedFileUrl) || !!data.isGoogleDrive)
+      if (!titleInput && data.detectedTitle && data.detectedTitle !== 'Google Drive PDF') {
+        setTitleInput(data.detectedTitle)
       }
-      if (!titleInput && data.detectedTitle) setTitleInput(data.detectedTitle)
-      setMessage('Link data fetched. If it is a PDF you can upload it to our storage below.')
+      setMessage({
+        text: data.isGoogleDrive
+          ? 'Google Drive link detected. You can preview or upload the PDF to our storage.'
+          : 'Link resolved. Preview or upload the PDF to our storage.',
+        type: 'success',
+      })
     } catch {
-      setMessage('Could not fetch data from link')
+      setMessage({ text: 'Could not fetch data from link', type: 'error' })
     } finally {
       setResolvingLink(false)
     }
   }
 
   async function uploadPdfFromUrl() {
-    if (!fileUrl.trim()) return
+    const urlToUpload = resolvedFileUrl || linkInput.trim()
+    if (!urlToUpload) return
     setUploadingFromUrl(true)
-    setMessage('')
+    setMessage({ text: '', type: 'info' })
     try {
       const res = await fetch('/api/uploads/from-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: fileUrl.trim() }),
+        body: JSON.stringify({ url: urlToUpload }),
       })
       const data = await res.json()
       if (!res.ok) {
-        setMessage(data.error || 'Could not upload PDF from URL')
+        setMessage({ text: data.error || 'Could not upload PDF from URL', type: 'error' })
         return
       }
-      setFileUrl(data.fileUrl)
+      setResolvedFileUrl(data.fileUrl)
+      setPreviewEmbedUrl(null)
+      setIsGoogleDrive(false)
       if (!thumbnailUrl && data.thumbnailUrl) setThumbnailUrl(data.thumbnailUrl)
-      setMessage('PDF uploaded to our storage successfully.')
+      setMessage({ text: 'PDF uploaded to our storage successfully.', type: 'success' })
     } catch {
-      setMessage('Failed to upload PDF from link')
+      setMessage({ text: 'Failed to upload PDF from link', type: 'error' })
     } finally {
       setUploadingFromUrl(false)
     }
   }
 
+  function switchMode(mode: 'upload' | 'link') {
+    setFileMode(mode)
+    setFileUrl('')
+    setThumbnailUrl('')
+    setLinkInput('')
+    setResolvedFileUrl('')
+    setPreviewEmbedUrl(null)
+    setIsGoogleDrive(false)
+    setLinkIsPdf(false)
+    setMessage({ text: '', type: 'info' })
+  }
+
   async function submitMaterial(formData: FormData) {
-    setMessage('')
-
+    setMessage({ text: '', type: 'info' })
     const title = String(formData.get('title') || '').trim()
-    if (!title) {
-      setMessage('Please enter a title.')
-      return
-    }
+    if (!title) { setMessage({ text: 'Please enter a title.', type: 'error' }); return }
 
-    if (!fileUrl.trim()) {
-      if (fileMode === 'upload') {
-        setMessage('Please wait for your file to finish uploading, or choose a file first.')
-      } else {
-        setMessage('Please paste a file URL or upload the PDF to our storage first.')
-      }
+    const finalFileUrl = effectiveFileUrl.trim()
+    if (!finalFileUrl) {
+      setMessage({
+        text: fileMode === 'upload'
+          ? 'Please choose a file to upload first.'
+          : 'Please paste a link and click "Fetch link" first.',
+        type: 'error',
+      })
       return
     }
 
@@ -253,41 +382,52 @@ export function MaterialsClient() {
     const now = new Date()
     const autoMonthYear = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' })
     const selectedSemester = detectedSemester || manualSemester || autoMonthYear
+
     const response = await fetch('/api/materials', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ...payload,
-        fileUrl: fileUrl.trim(),
+        fileUrl: finalFileUrl,
         materialType,
         programme: programmeInput.trim().toUpperCase(),
         semester: selectedSemester,
-        previewUrl: thumbnailUrl.trim() || String(payload.previewUrl || ''),
+        previewUrl: effectiveThumbnail.trim() || String(payload.previewUrl || ''),
       }),
     })
     const data = await response.json()
     setLoading(false)
 
     if (!response.ok) {
-      setMessage(data.error || 'Upload failed')
+      setMessage({ text: data.error || 'Upload failed', type: 'error' })
       return
     }
 
-    setMessage('Material submitted for admin review.')
+    setMessage({ text: 'Material submitted for admin review!', type: 'success' })
     setFileUrl('')
     setThumbnailUrl('')
     setTitleInput('')
     setCourseCodeInput('')
     setDetectedSemester('')
     setManualSemester('')
+    setLinkInput('')
+    setResolvedFileUrl('')
+    setPreviewEmbedUrl(null)
+    setIsGoogleDrive(false)
     setLinkIsPdf(false)
     if (isLoggedIn) loadMyMaterials()
   }
 
+  const msgColor =
+    message.type === 'error' ? 'text-red-600 bg-red-50 border-red-200' :
+    message.type === 'success' ? 'text-green-700 bg-green-50 border-green-200' :
+    'text-blue-700 bg-blue-50 border-blue-200'
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+    <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+      {/* ── Left: Form ── */}
       <div className="flex flex-col gap-6">
-        <section className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+        <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="mb-5 flex items-center gap-2">
             <Upload className="h-5 w-5 text-blue-600" />
             <h2 className="text-xl font-semibold text-gray-900">Upload material</h2>
@@ -296,7 +436,7 @@ export function MaterialsClient() {
           {isLoggedIn === null && (
             <div className="mb-4 flex items-center justify-center rounded-lg border border-blue-100 bg-blue-50 p-6 text-blue-600">
               <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              Checking your account...
+              Checking your account…
             </div>
           )}
 
@@ -306,23 +446,22 @@ export function MaterialsClient() {
               <p className="font-semibold text-gray-800 mb-1">Login required to upload</p>
               <p className="text-sm text-gray-600 mb-4">You must be signed in to upload study materials.</p>
               <div className="flex gap-3 justify-center">
-                <Link href="/signin">
-                  <Button size="sm">Sign In</Button>
-                </Link>
-                <Link href="/signup">
-                  <Button size="sm" variant="outline">Create Account</Button>
-                </Link>
+                <Link href="/signin"><Button size="sm">Sign In</Button></Link>
+                <Link href="/signup"><Button size="sm" variant="outline">Create Account</Button></Link>
               </div>
             </div>
           )}
 
-          <form onSubmit={(e) => { e.preventDefault(); submitMaterial(new FormData(e.currentTarget)) }} className="space-y-4" style={{ display: isLoggedIn ? undefined : 'none' }}>
+          <form
+            onSubmit={(e) => { e.preventDefault(); submitMaterial(new FormData(e.currentTarget)) }}
+            className="space-y-4"
+            style={{ display: isLoggedIn ? undefined : 'none' }}
+          >
+            {/* Material type */}
             <div className="space-y-2">
               <Label>Material type</Label>
               <Select value={materialType} onValueChange={setMaterialType}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="assignment">Assignment</SelectItem>
                   <SelectItem value="notes">Notes</SelectItem>
@@ -333,6 +472,7 @@ export function MaterialsClient() {
               </Select>
             </div>
 
+            {/* Seller info */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="sellerName">Your name</Label>
@@ -344,11 +484,11 @@ export function MaterialsClient() {
               </div>
             </div>
 
+            {/* Title */}
             <div className="space-y-2">
               <Label htmlFor="title">Title</Label>
               <Input
-                id="title"
-                name="title"
+                id="title" name="title"
                 placeholder="MCS-011 solved assignment"
                 value={titleInput}
                 onChange={(e) => setTitleInput(e.target.value)}
@@ -356,219 +496,235 @@ export function MaterialsClient() {
               />
             </div>
 
+            {/* Description */}
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
               <Textarea id="description" name="description" placeholder="Short details, session, language, and contents" />
             </div>
 
+            {/* Semester + Programme + Course code */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Semester / Year</Label>
                 <Select value={manualSemester} onValueChange={(v) => { setManualSemester(v); setDetectedSemester('') }}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select semester" />
-                  </SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder="Select semester" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Semester 1">Semester 1</SelectItem>
-                    <SelectItem value="Semester 2">Semester 2</SelectItem>
-                    <SelectItem value="Semester 3">Semester 3</SelectItem>
-                    <SelectItem value="Semester 4">Semester 4</SelectItem>
-                    <SelectItem value="Semester 5">Semester 5</SelectItem>
-                    <SelectItem value="Semester 6">Semester 6</SelectItem>
-                    <SelectItem value="Semester 7">Semester 7</SelectItem>
-                    <SelectItem value="Semester 8">Semester 8</SelectItem>
-                    <SelectItem value="Yearly 1">Year 1</SelectItem>
-                    <SelectItem value="Yearly 2">Year 2</SelectItem>
-                    <SelectItem value="Yearly 3">Year 3</SelectItem>
-                    <SelectItem value="Yearly 4">Year 4</SelectItem>
-                    <SelectItem value="Half Yearly 1">Half Yearly 1</SelectItem>
-                    <SelectItem value="Half Yearly 2">Half Yearly 2</SelectItem>
-                    <SelectItem value="Other">Other</SelectItem>
+                    {['Semester 1','Semester 2','Semester 3','Semester 4','Semester 5','Semester 6','Semester 7','Semester 8',
+                      'Yearly 1','Yearly 2','Yearly 3','Yearly 4','Half Yearly 1','Half Yearly 2','Other'].map((s) => (
+                      <SelectItem key={s} value={s}>{s.startsWith('Yearly') ? s.replace('Yearly', 'Year') : s}</SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
-                {detectedSemester && (
-                  <p className="text-xs text-green-600">Auto-detected: {detectedSemester}</p>
-                )}
+                {detectedSemester && <p className="text-xs text-green-600">Auto-detected: {detectedSemester}</p>}
                 {!detectedSemester && !manualSemester && (
-                  <p className="text-xs text-gray-500">If not selected, current month and year will be added automatically.</p>
+                  <p className="text-xs text-gray-400">Defaults to current month/year if not selected.</p>
                 )}
               </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="programme">Programme</Label>
-                <Input
-                  id="programme"
-                  name="programme"
-                  placeholder="BCA"
-                  value={programmeInput}
-                  onChange={(e) => setProgrammeInput(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="courseCode">Course code</Label>
-                <Input
-                  id="courseCode"
-                  name="courseCode"
-                  placeholder="BCS-011"
-                  value={courseCodeInput}
-                  onChange={(e) => handleCourseCodeChange(e.target.value)}
-                />
-                {detectedSemester && (
-                  <p className="text-xs text-green-600">Semester auto-detected from code</p>
-                )}
+                <Input id="programme" name="programme" placeholder="BCA"
+                  value={programmeInput} onChange={(e) => setProgrammeInput(e.target.value)} />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label>File source <span className="text-xs font-normal text-gray-500">(provide one — file OR link)</span></Label>
-              <div className="flex rounded-md border border-gray-200 overflow-hidden">
+              <Label htmlFor="courseCode">Course code</Label>
+              <Input id="courseCode" name="courseCode" placeholder="BCS-011"
+                value={courseCodeInput} onChange={(e) => handleCourseCodeChange(e.target.value)} />
+              {detectedSemester && <p className="text-xs text-green-600">Semester auto-detected from code</p>}
+            </div>
+
+            {/* ── File source toggle ── */}
+            <div className="space-y-2">
+              <Label>File source</Label>
+              <div className="flex h-9 rounded-lg border border-gray-200 overflow-hidden text-sm font-medium">
                 <button
                   type="button"
-                  onClick={() => { setFileMode('upload'); setFileUrl(''); setThumbnailUrl(''); setLinkIsPdf(false) }}
-                  className={`flex-1 py-2 text-sm font-medium transition-colors ${fileMode === 'upload' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                  onClick={() => switchMode('upload')}
+                  className={`flex flex-1 items-center justify-center gap-1.5 transition-colors ${
+                    fileMode === 'upload'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-white text-gray-600 hover:bg-gray-50'
+                  }`}
                 >
-                  📁 Upload file
+                  <Upload className="h-3.5 w-3.5" />
+                  Upload a file
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setFileMode('link'); setFileUrl(''); setThumbnailUrl(''); }}
-                  className={`flex-1 py-2 text-sm font-medium transition-colors ${fileMode === 'link' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
+                  onClick={() => switchMode('link')}
+                  className={`flex flex-1 items-center justify-center gap-1.5 transition-colors border-l border-gray-200 ${
+                    fileMode === 'link'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-white text-gray-600 hover:bg-gray-50'
+                  }`}
                 >
-                  🔗 Paste link
+                  <Link2 className="h-3.5 w-3.5" />
+                  Paste a link
                 </button>
               </div>
             </div>
 
-            {fileMode === 'upload' ? (
-              <div className="space-y-4">
+            {/* ── Upload mode ── */}
+            {fileMode === 'upload' && (
+              <div className="rounded-lg border border-gray-100 bg-gray-50 p-4 space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="materialFile">Choose PDF file</Label>
-                  <Input
-                    id="materialFile"
-                    type="file"
-                    accept=".pdf,application/pdf"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0]
-                      if (file) uploadFile(file)
-                    }}
+                  <Label htmlFor="materialFile">PDF file <span className="text-red-500">*</span></Label>
+                  <input
+                    id="materialFile" type="file" accept=".pdf,application/pdf"
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileChange(f) }}
+                    className="block w-full text-sm text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
                   />
                   {uploading && (
                     <div className="flex items-center gap-2 text-sm text-blue-600">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Uploading file — please wait…
+                      <Loader2 className="h-4 w-4 animate-spin" /> Uploading file…
                     </div>
                   )}
                   {fileUrl && !uploading && (
                     <div className="flex items-center gap-1.5 text-xs text-green-700 bg-green-50 border border-green-200 rounded-md p-2">
-                      <CheckCircle className="h-3.5 w-3.5 shrink-0" />
-                      File uploaded successfully
+                      <CheckCircle className="h-3.5 w-3.5 shrink-0" /> File uploaded successfully
                     </div>
                   )}
                 </div>
+
                 <div className="space-y-2">
-                  <Label htmlFor="thumbnailFile" className="inline-flex items-center gap-1">
-                    <ImageIcon className="h-4 w-4" />
-                    Thumbnail image (optional)
+                  <Label htmlFor="thumbnailFile" className="inline-flex items-center gap-1.5">
+                    <ImageIcon className="h-4 w-4" /> Thumbnail image
+                    <span className="text-xs font-normal text-gray-400">(optional — auto-generated if empty)</span>
                   </Label>
-                  <Input
-                    id="thumbnailFile"
-                    type="file"
-                    accept="image/*"
-                    onChange={(event) => {
-                      const file = event.target.files?.[0]
-                      if (file) uploadThumbnail(file)
-                    }}
+                  <input
+                    id="thumbnailFile" type="file" accept="image/*"
+                    onChange={(e) => { const f = e.target.files?.[0]; if (f) handleThumbnailChange(f) }}
+                    className="block w-full text-sm text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 cursor-pointer"
                   />
                   {thumbnailUploading && <p className="text-sm text-blue-600">Uploading thumbnail…</p>}
                   {thumbnailUrl && !thumbnailUploading && (
-                    <div className="flex gap-2 items-start">
-                      <img src={thumbnailUrl} alt="Thumbnail preview" className="h-16 w-16 rounded-md object-cover border border-gray-200" />
-                      <p className="text-xs text-green-600 mt-1">Thumbnail ready</p>
+                    <div className="flex gap-2 items-center">
+                      <img src={thumbnailUrl} alt="Thumbnail" className="h-12 w-12 rounded object-cover border border-gray-200" />
+                      <p className="text-xs text-green-600">Thumbnail ready</p>
                     </div>
                   )}
-                  {!thumbnailUrl && !thumbnailUploading && (
-                    <p className="text-xs text-gray-500">If not provided, we auto-generate from the PDF first page.</p>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="linkUrl">File URL</Label>
-                  <Input
-                    id="linkUrl"
-                    value={fileUrl}
-                    onChange={(e) => handleLinkInput(e.target.value)}
-                    placeholder="https://drive.google.com/... or direct PDF link"
-                  />
-                  <div className="flex flex-wrap gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={resolveLink} disabled={resolvingLink || !fileUrl.trim()}>
-                      {resolvingLink ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
-                      Fetch data from link
-                    </Button>
-                    {linkIsPdf && (
-                      <Button type="button" variant="outline" size="sm" onClick={uploadPdfFromUrl} disabled={uploadingFromUrl || !fileUrl.trim()} className="border-green-500 text-green-700 hover:bg-green-50">
-                        {uploadingFromUrl ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                        Upload PDF to our storage
-                      </Button>
-                    )}
-                  </div>
-                  {linkIsPdf && (
-                    <p className="text-xs text-green-600">PDF detected — you can optionally upload it to our secure storage for better reliability.</p>
-                  )}
-                  {fileUrl && !linkIsPdf && (
-                    <p className="text-xs text-gray-500">Not a direct PDF link? Use "Fetch data from link" to extract the PDF URL.</p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="previewUrl">Thumbnail URL (optional)</Label>
-                  <Input
-                    id="previewUrl"
-                    name="previewUrl"
-                    value={thumbnailUrl}
-                    onChange={(e) => setThumbnailUrl(e.target.value)}
-                    placeholder="https://... (auto-generated if empty)"
-                  />
-                  {uploadingFromUrl && <p className="text-xs text-blue-600">Uploading PDF to storage…</p>}
-                  {thumbnailUrl && <p className="text-xs text-green-600 break-all">Thumbnail: {thumbnailUrl}</p>}
                 </div>
               </div>
             )}
 
+            {/* ── Link mode ── */}
+            {fileMode === 'link' && (
+              <div className="rounded-lg border border-gray-100 bg-gray-50 p-4 space-y-3">
+                <div className="space-y-2">
+                  <Label htmlFor="linkUrl">
+                    File URL <span className="text-red-500">*</span>
+                    <span className="ml-1 text-xs font-normal text-gray-400">
+                      — Google Drive, direct PDF, or any public link
+                    </span>
+                  </Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="linkUrl"
+                      value={linkInput}
+                      onChange={(e) => {
+                        setLinkInput(e.target.value)
+                        // Reset resolved state when user edits the link
+                        setResolvedFileUrl('')
+                        setPreviewEmbedUrl(null)
+                        setIsGoogleDrive(false)
+                        setLinkIsPdf(false)
+                      }}
+                      placeholder="https://drive.google.com/... or direct PDF URL"
+                      className="flex-1"
+                    />
+                    <Button
+                      type="button" variant="outline" size="sm"
+                      onClick={resolveLink}
+                      disabled={resolvingLink || !linkInput.trim()}
+                      className="shrink-0"
+                    >
+                      {resolvingLink ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
+                      Fetch link
+                    </Button>
+                  </div>
+
+                  {/* Status after resolving */}
+                  {resolvedFileUrl && (
+                    <div className="flex items-start gap-1.5 text-xs text-green-700 bg-green-50 border border-green-200 rounded-md p-2">
+                      <CheckCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                      <span>
+                        {isGoogleDrive ? 'Google Drive PDF detected.' : 'Link resolved to PDF.'}
+                        {' '}You can preview it on the right, or upload it to our storage for better reliability.
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Upload to storage button — shown after resolving */}
+                  {(resolvedFileUrl || linkIsPdf) && (
+                    <Button
+                      type="button" variant="outline" size="sm"
+                      onClick={uploadPdfFromUrl}
+                      disabled={uploadingFromUrl}
+                      className="border-green-500 text-green-700 hover:bg-green-50 gap-1.5"
+                    >
+                      {uploadingFromUrl
+                        ? <><Loader2 className="h-4 w-4 animate-spin" /> Uploading…</>
+                        : <><Upload className="h-4 w-4" /> Upload PDF to our storage</>
+                      }
+                    </Button>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="previewUrl" className="inline-flex items-center gap-1.5">
+                    <ImageIcon className="h-4 w-4" /> Thumbnail URL
+                    <span className="text-xs font-normal text-gray-400">(optional)</span>
+                  </Label>
+                  <Input
+                    id="previewUrl" name="previewUrl"
+                    value={thumbnailUrl}
+                    onChange={(e) => setThumbnailUrl(e.target.value)}
+                    placeholder="https://... (auto-generated if empty)"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Price */}
             <div className="space-y-2">
               <Label htmlFor="price">Price in INR</Label>
               <Input id="price" name="price" type="number" min="0" step="1" placeholder="0 for free" />
             </div>
 
-            <Button disabled={loading} className="w-full">
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-              Submit for review
+            {/* Message */}
+            {message.text && (
+              <div className={`text-sm rounded-md border px-3 py-2 ${msgColor}`}>
+                {message.text}
+              </div>
+            )}
+
+            <Button disabled={loading || uploading || uploadingFromUrl} className="w-full gap-2">
+              {loading
+                ? <><Loader2 className="h-4 w-4 animate-spin" /> Submitting…</>
+                : <><Upload className="h-4 w-4" /> Submit for review</>
+              }
             </Button>
-            {message && <p className="text-sm text-gray-600">{message}</p>}
           </form>
         </section>
 
+        {/* My uploads */}
         {isLoggedIn && (
-          <section className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+          <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center gap-2">
               <CheckCircle className="h-5 w-5 text-green-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Your approved uploads</h2>
+              <h2 className="text-lg font-semibold text-gray-900">Your uploads</h2>
             </div>
-
             {myMaterialsLoading ? (
               <div className="flex justify-center py-4">
                 <Loader2 className="h-5 w-5 animate-spin text-gray-400" />
               </div>
             ) : myMaterials.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-4">
-                No approved materials yet. Submit something above!
-              </p>
+              <p className="text-sm text-gray-500 text-center py-4">No materials yet. Submit something above!</p>
             ) : (
               <div className="space-y-3">
                 {myMaterials.map((m) => (
-                  <div key={m.id} className="rounded-lg border border-green-100 bg-green-50 p-3">
+                  <div key={m.id} className="rounded-lg border border-gray-100 bg-gray-50 p-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap gap-1 mb-1">
@@ -580,7 +736,7 @@ export function MaterialsClient() {
                         <p className="font-medium text-sm text-gray-900 truncate">{m.title}</p>
                         {m.description && <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{m.description}</p>}
                       </div>
-                      <span className="text-xs font-bold text-blue-600 flex-shrink-0">
+                      <span className="text-xs font-bold text-blue-600 shrink-0">
                         {m.price_paise === 0 ? 'Free' : `₹${m.price_paise / 100}`}
                       </span>
                     </div>
@@ -590,6 +746,40 @@ export function MaterialsClient() {
             )}
           </section>
         )}
+      </div>
+
+      {/* ── Right: Preview ── */}
+      <div className="flex flex-col gap-4">
+        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-center gap-2">
+            <Eye className="h-5 w-5 text-indigo-500" />
+            <h2 className="text-lg font-semibold text-gray-900">Preview</h2>
+            <span className="text-xs text-gray-400 ml-auto">First page of your PDF</span>
+          </div>
+          <PreviewPanel
+            fileUrl={effectiveFileUrl}
+            previewEmbedUrl={previewEmbedUrl}
+            isGoogleDrive={isGoogleDrive}
+            thumbnailUrl={effectiveThumbnail}
+          />
+          {effectiveFileUrl && (
+            <p className="mt-2 text-xs text-gray-400 break-all line-clamp-1" title={effectiveFileUrl}>
+              {effectiveFileUrl}
+            </p>
+          )}
+        </div>
+
+        {/* Tips */}
+        <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4 space-y-2">
+          <p className="text-sm font-semibold text-indigo-800">Tips</p>
+          <ul className="text-xs text-indigo-700 space-y-1 list-disc list-inside">
+            <li>Use <strong>Upload a file</strong> to upload a PDF directly from your device.</li>
+            <li>Use <strong>Paste a link</strong> for Google Drive, Dropbox, or any public PDF URL.</li>
+            <li>After pasting a Google Drive link, click <strong>Fetch link</strong> to enable preview and storage upload.</li>
+            <li>Uploading to our storage ensures the file is always accessible to buyers.</li>
+            <li>Only one source is needed — file OR link, not both.</li>
+          </ul>
+        </div>
       </div>
     </div>
   )

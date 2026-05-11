@@ -7,18 +7,40 @@ export async function POST(request: NextRequest) {
     const { fileName, contentType } = await request.json()
     const bucket = process.env.MATERIALS_S3_BUCKET
 
-    if (!bucket) {
-      return NextResponse.json({ error: 'MATERIALS_S3_BUCKET is not configured' }, { status: 503 })
+    if (!bucket || bucket === 'your-private-or-public-materials-bucket') {
+      return NextResponse.json(
+        { error: 'File storage is not configured. Set MATERIALS_S3_BUCKET in your .env file.' },
+        { status: 503 }
+      )
     }
 
     if (!fileName || !contentType) {
       return NextResponse.json({ error: 'fileName and contentType are required' }, { status: 400 })
     }
 
+    const accessKeyId = process.env.AWS_ACCESS_KEY_ID
+    const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY
+
+    if (!accessKeyId || !secretAccessKey) {
+      return NextResponse.json(
+        { error: 'AWS credentials are not configured. Add AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to your .env file.' },
+        { status: 503 }
+      )
+    }
+
     const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3')
     const { getSignedUrl } = require('@aws-sdk/s3-request-presigner')
     const region = process.env.AWS_REGION || 'ap-south-1'
-    const s3 = new S3Client({ region })
+
+    const s3 = new S3Client({
+      region,
+      credentials: {
+        accessKeyId,
+        secretAccessKey,
+        ...(process.env.AWS_SESSION_TOKEN ? { sessionToken: process.env.AWS_SESSION_TOKEN } : {}),
+      },
+    })
+
     const key = `materials/${Date.now()}-${String(fileName).replace(/[^a-z0-9_.-]/gi, '-')}`
 
     const uploadUrl = await getSignedUrl(s3, new PutObjectCommand({

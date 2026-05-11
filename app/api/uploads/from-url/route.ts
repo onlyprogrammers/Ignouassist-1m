@@ -12,6 +12,26 @@ function isValidHttpUrl(value: string) {
   }
 }
 
+/**
+ * Extract Google Drive file ID from various Drive URL formats.
+ */
+function extractGoogleDriveId(url: string): string | null {
+  try {
+    const parsed = new URL(url)
+    if (!parsed.hostname.includes('google.com')) return null
+
+    const pathMatch = parsed.pathname.match(/\/d\/([a-zA-Z0-9_-]{10,})/)
+    if (pathMatch) return pathMatch[1]
+
+    const idParam = parsed.searchParams.get('id')
+    if (idParam && idParam.length >= 10) return idParam
+
+    return null
+  } catch {
+    return null
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const { url } = await request.json()
@@ -26,20 +46,34 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Storage is not configured' }, { status: 503 })
     }
 
-    const headRes = await fetch(sourceUrl, {
-      method: 'HEAD',
-      headers: { 'User-Agent': 'Mozilla/5.0' },
-    }).catch(() => null)
+    // Resolve Google Drive links to a direct download URL
+    const driveId = extractGoogleDriveId(sourceUrl)
+    const fetchUrl = driveId
+      ? `https://drive.google.com/uc?export=download&id=${driveId}&confirm=t`
+      : sourceUrl
 
-    const contentTypeHead = headRes?.headers.get('content-type') || ''
-    const isPdfByHead = contentTypeHead.includes('pdf') || /\.pdf($|\?)/i.test(sourceUrl)
+    // For non-Drive links, do a HEAD check first
+    if (!driveId) {
+      const headRes = await fetch(fetchUrl, {
+        method: 'HEAD',
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+      }).catch(() => null)
 
-    if (!isPdfByHead && headRes?.ok) {
-      return NextResponse.json({ error: 'This link does not appear to be a PDF file.' }, { status: 400 })
+      const contentTypeHead = headRes?.headers.get('content-type') || ''
+      const isPdfByHead = contentTypeHead.includes('pdf') || /\.pdf($|\?)/i.test(fetchUrl)
+
+      if (!isPdfByHead && headRes?.ok) {
+        return NextResponse.json({ error: 'This link does not appear to be a PDF file.' }, { status: 400 })
+      }
     }
 
-    const response = await fetch(sourceUrl, {
-      headers: { 'User-Agent': 'Mozilla/5.0' },
+    const response = await fetch(fetchUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0',
+        // Google Drive sometimes requires a cookie confirmation for large files;
+        // the confirm=t param above handles most cases.
+      },
+      redirect: 'follow',
     })
 
     if (!response.ok) {
@@ -47,16 +81,38 @@ export async function POST(request: NextRequest) {
     }
 
     const contentType = response.headers.get('content-type') || 'application/octet-stream'
-    const isPdf = contentType.includes('pdf') || /\.pdf($|\?)/i.test(sourceUrl)
+    const isPdf =
+      contentType.includes('pdf') ||
+      /\.pdf($|\?)/i.test(fetchUrl) ||
+      driveId !== null // trust Drive links
 
     if (!isPdf) {
       return NextResponse.json({ error: 'URL does not appear to be a PDF file.' }, { status: 400 })
     }
 
     const buffer = await response.arrayBuffer()
+
     const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3')
     const region = process.env.AWS_REGION || 'ap-south-1'
-    const s3 = new S3Client({ region })
+
+    const accessKeyId = process.env.AWS_ACCESS_KEY_ID
+    const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY
+
+    if (!accessKeyId || !secretAccessKey) {
+      return NextResponse.json(
+        { error: 'AWS credentials are not configured. Add AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to your .env file.' },
+        { status: 503 }
+      )
+    }
+
+    const s3 = new S3Client({
+      region,
+      credentials: {
+        accessKeyId,
+        secretAccessKey,
+        ...(process.env.AWS_SESSION_TOKEN ? { sessionToken: process.env.AWS_SESSION_TOKEN } : {}),
+      },
+    })
     const key = `materials/${Date.now()}-imported.pdf`
 
     await s3.send(new PutObjectCommand({

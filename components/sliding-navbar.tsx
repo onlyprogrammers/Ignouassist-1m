@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Badge } from "@/components/ui/badge"
 import Image from "next/image"
 import fulllogo from '@/components/images/logos/fulllogo.png'
@@ -210,11 +210,11 @@ export function SlidingNavbar() {
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center space-x-2">
              <Image
-                  
                     src={shortlogo}
                     alt="IGNOU STUDY GUIDE Logo"
                     width={100}
                     height={30}
+                    style={{ height: 'auto' }}
                     className="object-contain"
                   />
                 
@@ -243,6 +243,7 @@ export function SlidingNavbar() {
                   </Button>
                 </SheetTrigger>
               <SheetContent side="left" className="w-72 p-0">
+                <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
                 <div className="flex flex-col h-full bg-gradient-to-b from-blue-50 to-white">
                   {/* Header - Reduced padding */}
                   <div className="p-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
