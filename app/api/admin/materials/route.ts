@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
   const result = await queryOptional<{
     id: string
     title: string
+    description: string | null
     material_type: string
     programme: string | null
     course_code: string | null
@@ -28,9 +29,10 @@ export async function GET(request: NextRequest) {
     status: string
     created_at: string
     file_url: string
+    preview_url: string | null
   }>(
-    `select id, title, material_type, programme, course_code, semester, price_paise,
-            seller_name, seller_email, status, created_at, file_url
+    `select id, title, description, material_type, programme, course_code, semester, price_paise,
+            seller_name, seller_email, status, created_at, file_url, preview_url
      from marketplace_materials order by created_at desc limit 200`
   )
 

@@ -256,14 +256,34 @@ export function MaterialsClient() {
       setMessage({ text: '', type: 'info' })
       const uploadedUrl = await uploadToStorage(file)
       setFileUrl(uploadedUrl)
-      if (!thumbnailUrl) {
+
+      // Auto-generate thumbnail from PDF first page
+      setMessage({ text: 'File uploaded. Generating thumbnail…', type: 'info' })
+      try {
+        const thumbRes = await fetch('/api/uploads/thumbnail', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pdfUrl: uploadedUrl }),
+        })
+        const thumbData = await thumbRes.json()
+        if (thumbRes.ok && thumbData.thumbnailUrl) {
+          setThumbnailUrl(thumbData.thumbnailUrl)
+          setMessage({ text: 'File uploaded and thumbnail generated.', type: 'success' })
+        } else {
+          // Fallback to microlink screenshot
+          setThumbnailUrl(
+            `https://api.microlink.io/?url=${encodeURIComponent(uploadedUrl)}&screenshot=true&meta=false&embed=screenshot.url`
+          )
+          setMessage({ text: 'File uploaded successfully.', type: 'success' })
+        }
+      } catch {
         setThumbnailUrl(
           `https://api.microlink.io/?url=${encodeURIComponent(uploadedUrl)}&screenshot=true&meta=false&embed=screenshot.url`
         )
+        setMessage({ text: 'File uploaded successfully.', type: 'success' })
       }
-      setMessage({ text: 'File uploaded successfully.', type: 'success' })
-    } catch {
-      setMessage({ text: 'Upload failed. Please try again.', type: 'error' })
+    } catch (err: any) {
+      setMessage({ text: err?.message || 'Upload failed. Please try again.', type: 'error' })
     } finally {
       setUploading(false)
     }
