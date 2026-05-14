@@ -3,10 +3,6 @@ import { NextRequest, NextResponse } from 'next/server'
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-export const config = {
-  api: { bodyParser: false },
-}
-
 /** Minimal Canvas 2D context stub for pdfjs-dist in Node (no native canvas needed) */
 function buildCanvasContext(width: number, height: number, pixelBuffer: Uint8ClampedArray) {
   return {
@@ -127,43 +123,47 @@ export async function POST(request: NextRequest) {
 
     // Generate thumbnail directly from the buffer we already have
     let thumbnailUrl: string | null = null
-    try {
-      const pdfjsLib = require('pdfjs-dist/legacy/build/pdf.js')
-      pdfjsLib.GlobalWorkerOptions.workerSrc = ''
+    if (contentType === 'application/pdf') {
+      try {
+        // pdfjs-dist v4 ships only ESM (.mjs) — use dynamic import
+        const pdfjsLib = await import('pdfjs-dist/build/pdf.mjs')
+        // Disable worker in Node environment
+        ;(pdfjsLib as any).GlobalWorkerOptions.workerSrc = ''
 
-      const loadingTask = pdfjsLib.getDocument({
-        data: new Uint8Array(buffer),
-        useWorkerFetch: false,
-        isEvalSupported: false,
-        useSystemFonts: true,
-      })
+        const loadingTask = (pdfjsLib as any).getDocument({
+          data: new Uint8Array(buffer),
+          useWorkerFetch: false,
+          isEvalSupported: false,
+          useSystemFonts: true,
+          disableFontFace: true,
+        })
 
-      const pdfDoc = await loadingTask.promise
-      const page = await pdfDoc.getPage(1)
-      const scale = 2.0
-      const viewport = page.getViewport({ scale })
-      const width = Math.floor(viewport.width)
-      const height = Math.floor(viewport.height)
-      const pixelBuffer = new Uint8ClampedArray(width * height * 4).fill(255)
+        const pdfDoc = await loadingTask.promise
+        const page = await pdfDoc.getPage(1)
+        const scale = 1.5
+        const viewport = page.getViewport({ scale })
+        const width = Math.floor(viewport.width)
+        const height = Math.floor(viewport.height)
+        const pixelBuffer = new Uint8ClampedArray(width * height * 4).fill(255)
+        const canvasContext = buildCanvasContext(width, height, pixelBuffer)
+        await page.render({ canvasContext, viewport }).promise
 
-      const canvasContext = buildCanvasContext(width, height, pixelBuffer)
-      await page.render({ canvasContext, viewport }).promise
+        const sharp = require('sharp')
+        const jpegBuffer: Buffer = await sharp(Buffer.from(pixelBuffer.buffer), {
+          raw: { width, height, channels: 4 },
+        }).jpeg({ quality: 85 }).toBuffer()
 
-      const sharp = require('sharp')
-      const jpegBuffer: Buffer = await sharp(Buffer.from(pixelBuffer.buffer), {
-        raw: { width, height, channels: 4 },
-      }).jpeg({ quality: 85 }).toBuffer()
-
-      const thumbKey = `thumbnails/${Date.now()}-thumb.jpg`
-      await s3.send(new PutObjectCommand({
-        Bucket: bucket,
-        Key: thumbKey,
-        Body: jpegBuffer,
-        ContentType: 'image/jpeg',
-      }))
-      thumbnailUrl = `https://${bucket}.s3.${region}.amazonaws.com/${thumbKey}`
-    } catch (thumbErr) {
-      console.error('Thumbnail generation failed (non-fatal):', thumbErr)
+        const thumbKey = `thumbnails/${Date.now()}-thumb.jpg`
+        await s3.send(new PutObjectCommand({
+          Bucket: bucket,
+          Key: thumbKey,
+          Body: jpegBuffer,
+          ContentType: 'image/jpeg',
+        }))
+        thumbnailUrl = `https://${bucket}.s3.${region}.amazonaws.com/${thumbKey}`
+      } catch (thumbErr) {
+        console.error('Thumbnail generation failed (non-fatal):', thumbErr)
+      }
     }
 
     return NextResponse.json({ fileUrl, thumbnailUrl })

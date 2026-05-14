@@ -44,17 +44,16 @@ export async function POST(request: NextRequest) {
     const pdfBuffer = Buffer.from(await pdfResponse.arrayBuffer())
 
     // ── Render first page with pdfjs-dist ─────────────────────────────────────
-    // pdfjs-dist needs a canvas implementation in Node — we use a minimal pixel buffer approach
-    const pdfjsLib = require('pdfjs-dist/legacy/build/pdf.js')
+    // pdfjs-dist v4 ships only ESM (.mjs) — use dynamic import
+    const pdfjsLib = await import('pdfjs-dist/build/pdf.mjs')
+    ;(pdfjsLib as any).GlobalWorkerOptions.workerSrc = ''
 
-    // Disable worker in Node environment
-    pdfjsLib.GlobalWorkerOptions.workerSrc = ''
-
-    const loadingTask = pdfjsLib.getDocument({
+    const loadingTask = (pdfjsLib as any).getDocument({
       data: new Uint8Array(pdfBuffer),
       useWorkerFetch: false,
       isEvalSupported: false,
       useSystemFonts: true,
+      disableFontFace: true,
     })
 
     const pdfDoc = await loadingTask.promise

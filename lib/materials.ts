@@ -36,7 +36,7 @@ export async function getMaterialListings(
     where += ` and upper(programme) = $${params.length}`
   }
 
-  if (userId) {
+  if (userId && userId !== 'demo-admin') {
     params.push(userId)
     where += ` and user_id = $${params.length}`
   }
@@ -255,6 +255,9 @@ export async function getNullSemesterCourses(programme: string, materialType?: s
 }
 
 export async function createMaterialListing(input: MaterialInput) {
+  // 'demo-admin' is not a real UUID — treat it as anonymous
+  const userId = input.userId && input.userId !== 'demo-admin' ? input.userId : null
+
   const result = await queryOptional<{ id: string }>(
     `insert into marketplace_materials
       (user_id, title, description, material_type, programme, course_code, semester, price_paise,
@@ -263,7 +266,7 @@ export async function createMaterialListing(input: MaterialInput) {
      on conflict (material_type, file_url) do nothing
      returning id`,
     [
-      input.userId || null,
+      userId,
       input.title,
       input.description || null,
       input.materialType,
