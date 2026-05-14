@@ -39,6 +39,10 @@ export async function POST(request: NextRequest) {
         secretAccessKey,
         ...(process.env.AWS_SESSION_TOKEN ? { sessionToken: process.env.AWS_SESSION_TOKEN } : {}),
       },
+      // Disable automatic checksum — prevents x-amz-checksum-crc32 being added
+      // to presigned URLs which causes 403s on some bucket configurations
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
     })
 
     const key = `materials/${Date.now()}-${String(fileName).replace(/[^a-z0-9_.-]/gi, '-')}`

@@ -36,7 +36,7 @@ const fallbackAssignments: Assignment[] = [
     reviews: 125,
     downloads: 2500,
     description: "Complete assignment solutions for MCS-011 with detailed explanations and code examples.",
-    image: "/api/placeholder/300/200",
+    image: "/placeholder.svg",
     category: "assignment"
   },
   {
@@ -52,7 +52,7 @@ const fallbackAssignments: Assignment[] = [
     reviews: 98,
     downloads: 1800,
     description: "Comprehensive solutions for MCS-012 including assembly code and organization concepts.",
-    image: "/api/placeholder/300/200",
+    image: "/placeholder.svg",
     category: "assignment"
   },
   {
@@ -67,7 +67,7 @@ const fallbackAssignments: Assignment[] = [
     reviews: 156,
     downloads: 3200,
     description: "Detailed solutions for discrete mathematics problems with step-by-step explanations.",
-    image: "/api/placeholder/300/200",
+    image: "/placeholder.svg",
     category: "assignment"
   },
   {
@@ -83,7 +83,7 @@ const fallbackAssignments: Assignment[] = [
     reviews: 87,
     downloads: 1500,
     description: "Complete assignment solutions for systems analysis and design with case studies.",
-    image: "/api/placeholder/300/200",
+    image: "/placeholder.svg",
     category: "assignment"
   },
   {
@@ -98,7 +98,7 @@ const fallbackAssignments: Assignment[] = [
     reviews: 203,
     downloads: 4100,
     description: "Communication skills assignments with practical examples and writing tips.",
-    image: "/api/placeholder/300/200",
+    image: "/placeholder.svg",
     category: "assignment"
   },
   {
@@ -114,7 +114,7 @@ const fallbackAssignments: Assignment[] = [
     reviews: 142,
     downloads: 2800,
     description: "Comprehensive solutions for BCS-011 covering computer basics and software applications.",
-    image: "/api/placeholder/300/200",
+    image: "/placeholder.svg",
     category: "assignment"
   },
 ]
@@ -144,7 +144,7 @@ function dbToAssignment(item: DbAssignment): Assignment {
     reviews: 0,
     downloads: 0,
     description: item.description || "",
-    image: "/api/placeholder/300/200",
+    image: "/placeholder.svg",
     category: "assignment",
     fileUrl: item.file_url,
   }

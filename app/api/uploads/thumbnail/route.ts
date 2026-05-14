@@ -195,6 +195,8 @@ export async function POST(request: NextRequest) {
     const s3 = new S3Client({
       region,
       credentials: { accessKeyId, secretAccessKey },
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
     })
 
     const key = `thumbnails/${Date.now()}-thumb.jpg`

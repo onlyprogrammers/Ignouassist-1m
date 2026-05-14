@@ -71,20 +71,28 @@ function PreviewPanel({ fileUrl, previewEmbedUrl, isGoogleDrive, thumbnailUrl }:
   useEffect(() => { setMode('idle'); setErrorMsg('') }, [fileUrl, previewEmbedUrl, thumbnailUrl])
 
   function showPreview() {
-    if (previewEmbedUrl || isGoogleDrive) {
+    if (previewEmbedUrl) {
       setMode('embed')
     } else if (thumbnailUrl) {
       setMode('thumbnail')
-    } else if (fileUrl) {
-      // Fallback: try embedding the direct URL in an iframe
+    } else if (fileUrl && (fileUrl.includes('amazonaws.com') || /\.pdf($|\?)/i.test(fileUrl))) {
+      // S3 or direct PDF — use Google Docs viewer
       setMode('embed')
+    } else if (fileUrl) {
+      setMode('thumbnail')
     } else {
       setErrorMsg('No file available to preview.')
       setMode('error')
     }
   }
 
-  const embedSrc = previewEmbedUrl || (fileUrl ? `https://docs.google.com/viewer?url=${encodeURIComponent(fileUrl)}&embedded=true` : '')
+  const embedSrc = previewEmbedUrl ||
+    (fileUrl && /\.pdf($|\?)/i.test(fileUrl)
+      ? `https://docs.google.com/viewer?url=${encodeURIComponent(fileUrl)}&embedded=true`
+      : fileUrl && fileUrl.includes('amazonaws.com')
+        ? `https://docs.google.com/viewer?url=${encodeURIComponent(fileUrl)}&embedded=true`
+        : ''
+    )
 
   if (mode === 'idle') {
     return (
@@ -233,55 +241,32 @@ export function MaterialsClient() {
   }
 
   async function uploadToStorage(file: File): Promise<string> {
-    const presignResponse = await fetch('/api/uploads/presign', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fileName: file.name, contentType: file.type || 'application/octet-stream' }),
-    })
-    const presign = await presignResponse.json()
-    if (!presignResponse.ok) throw new Error(presign.error || 'File upload is not configured')
+    // Upload via server-side route to avoid S3 CORS/ACL issues with presigned URLs
+    const formData = new FormData()
+    formData.append('file', file)
 
-    const uploadResponse = await fetch(presign.uploadUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': file.type || 'application/octet-stream' },
-      body: file,
+    const uploadResponse = await fetch('/api/uploads/direct', {
+      method: 'POST',
+      body: formData,
     })
-    if (!uploadResponse.ok) throw new Error('File upload failed')
-    return String(presign.fileUrl)
+    const result = await uploadResponse.json()
+    if (!uploadResponse.ok) throw new Error(result.error || 'File upload failed')
+
+    // Set thumbnail if generated server-side
+    if (result.thumbnailUrl) {
+      setThumbnailUrl(result.thumbnailUrl)
+    }
+
+    return String(result.fileUrl)
   }
 
   async function handleFileChange(file: File) {
     try {
       setUploading(true)
-      setMessage({ text: '', type: 'info' })
+      setMessage({ text: 'Uploading file and generating thumbnail…', type: 'info' })
       const uploadedUrl = await uploadToStorage(file)
       setFileUrl(uploadedUrl)
-
-      // Auto-generate thumbnail from PDF first page
-      setMessage({ text: 'File uploaded. Generating thumbnail…', type: 'info' })
-      try {
-        const thumbRes = await fetch('/api/uploads/thumbnail', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pdfUrl: uploadedUrl }),
-        })
-        const thumbData = await thumbRes.json()
-        if (thumbRes.ok && thumbData.thumbnailUrl) {
-          setThumbnailUrl(thumbData.thumbnailUrl)
-          setMessage({ text: 'File uploaded and thumbnail generated.', type: 'success' })
-        } else {
-          // Fallback to microlink screenshot
-          setThumbnailUrl(
-            `https://api.microlink.io/?url=${encodeURIComponent(uploadedUrl)}&screenshot=true&meta=false&embed=screenshot.url`
-          )
-          setMessage({ text: 'File uploaded successfully.', type: 'success' })
-        }
-      } catch {
-        setThumbnailUrl(
-          `https://api.microlink.io/?url=${encodeURIComponent(uploadedUrl)}&screenshot=true&meta=false&embed=screenshot.url`
-        )
-        setMessage({ text: 'File uploaded successfully.', type: 'success' })
-      }
+      setMessage({ text: 'File uploaded and thumbnail generated.', type: 'success' })
     } catch (err: any) {
       setMessage({ text: err?.message || 'Upload failed. Please try again.', type: 'error' })
     } finally {
