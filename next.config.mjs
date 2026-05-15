@@ -7,6 +7,7 @@ const nextConfig = {
     unoptimized: true,
   },
   allowedDevOrigins: ['www.ignoustudyguide.com', 'ignoustudyguide.com'],
+  // updated: force redeploy
 }
 
 export default nextConfig
