@@ -27,11 +27,13 @@ function SignInContent() {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
 
+  const returnTo = getSafeReturnTo(searchParams.get('returnTo'))
+
   useEffect(() => {
     if (!authLoading && user) {
-      router.replace(user.role === 'admin' ? '/admin' : '/')
+      router.replace(user.role === 'admin' ? '/admin' : returnTo)
     }
-  }, [authLoading, user, router])
+  }, [authLoading, returnTo, user, router])
 
   useEffect(() => {
     const error = searchParams.get('error')
@@ -64,7 +66,7 @@ function SignInContent() {
 
     await fetch('/api/auth/refresh', { method: 'POST' })
     await refresh()
-    router.push(data.user?.role === 'admin' ? '/admin' : '/')
+    router.push(data.user?.role === 'admin' ? '/admin' : returnTo)
     router.refresh()
   }
 
@@ -132,4 +134,12 @@ function SignInContent() {
       </Card>
     </div>
   )
+}
+
+function getSafeReturnTo(value: string | null) {
+  if (!value || !value.startsWith('/') || value.startsWith('//')) {
+    return '/'
+  }
+
+  return value
 }

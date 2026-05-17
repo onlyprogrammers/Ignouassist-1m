@@ -47,7 +47,7 @@ type NavItem = {
 
 export function SlidingNavbar() {
   const [isOpen, setIsOpen] = useState(false)
-  const { user, setUser } = useAuth()
+  const { user, loading: authLoading, logout } = useAuth()
   const [cartCount, setCartCount] = useState(0)
   const router = useRouter()
 
@@ -63,8 +63,7 @@ export function SlidingNavbar() {
   }, [])
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" })
-    setUser(null)
+    await logout()
     router.push("/")
     router.refresh()
   }
@@ -158,7 +157,7 @@ export function SlidingNavbar() {
                   )}
                 </Button>
               </Link>
-              {user ? (
+              {authLoading ? null : user ? (
                 <>
                   <Link href="/profile">
                     <Button variant="outline" className="hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent">
@@ -218,7 +217,7 @@ export function SlidingNavbar() {
                   )}
                 </Button>
               </Link>
-              <Link href={user ? "/profile" : "/signin"}>
+              <Link href={user ? "/profile" : "/signin?returnTo=%2Fprofile"}>
                 <Button variant="ghost" size="icon" className="hover:bg-blue-50 h-8 w-8">
                   <UserCircle className="h-4 w-4" />
                 </Button>
@@ -306,7 +305,7 @@ export function SlidingNavbar() {
                   {/* Footer - Reduced padding */}
                   <div className="p-4 border-t bg-gray-50">
                     <div className="space-y-2">
-                      {user ? (
+                      {authLoading ? null : user ? (
                         <>
                           <Link href="/profile" onClick={() => setIsOpen(false)}>
                             <Button variant="outline" className="w-full bg-transparent text-sm py-2">

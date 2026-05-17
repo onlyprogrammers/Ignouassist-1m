@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
 export type AuthUser = {
   userId: string
@@ -18,6 +18,7 @@ type AuthContextValue = {
   user: AuthUser | null
   loading: boolean
   refresh: () => Promise<void>
+  logout: () => Promise<void>
   setUser: (user: AuthUser | null) => void
 }
 
@@ -26,16 +27,39 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
+  const refreshRequestId = useRef(0)
 
   const refresh = useCallback(async () => {
+    const requestId = ++refreshRequestId.current
     try {
-      const res = await fetch('/api/auth/me', { credentials: 'include' })
+      const res = await fetch('/api/auth/me', { cache: 'no-store', credentials: 'include' })
       const data = await res.json()
-      setUser(data.user ?? null)
+      if (requestId === refreshRequestId.current) {
+        setUser(data.user ?? null)
+      }
     } catch {
-      setUser(null)
+      if (requestId === refreshRequestId.current) {
+        setUser(null)
+      }
     } finally {
-      setLoading(false)
+      if (requestId === refreshRequestId.current) {
+        setLoading(false)
+      }
+    }
+  }, [])
+
+  const logout = useCallback(async () => {
+    refreshRequestId.current += 1
+    setUser(null)
+    setLoading(false)
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        cache: 'no-store',
+        credentials: 'include',
+      })
+    } finally {
+      setUser(null)
     }
   }, [])
 
@@ -44,8 +68,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [refresh])
 
   const value = useMemo(
-    () => ({ user, loading, refresh, setUser }),
-    [user, loading, refresh],
+    () => ({ user, loading, refresh, logout, setUser }),
+    [user, loading, refresh, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

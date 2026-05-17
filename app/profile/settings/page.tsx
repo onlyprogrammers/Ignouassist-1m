@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useAuth } from "@/components/auth-provider"
 
 type ActiveSession = {
   id: string
@@ -18,6 +19,7 @@ type ActiveSession = {
 
 export default function ProfileSettingsPage() {
   const router = useRouter()
+  const { logout: logoutUser } = useAuth()
   const [loading, setLoading] = useState(false)
   const [sessions, setSessions] = useState<ActiveSession[]>([])
   const [passwordMessage, setPasswordMessage] = useState("")
@@ -31,7 +33,7 @@ export default function ProfileSettingsPage() {
 
   async function logout() {
     setLoading(true)
-    await fetch("/api/auth/logout", { method: "POST" })
+    await logoutUser()
     router.push("/")
     router.refresh()
   }
