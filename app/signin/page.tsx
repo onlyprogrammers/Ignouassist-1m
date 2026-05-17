@@ -1,19 +1,31 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { GraduationCap, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { GoogleAuthButton } from '@/components/google-auth-button'
 
 export default function SignInPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-sm text-gray-600">Loading sign in...</div>}>
+      <SignInContent />
+    </Suspense>
+  )
+}
+
+function SignInContent() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [message, setMessage] = useState('')
+  const [verificationEmail, setVerificationEmail] = useState('')
   const [loading, setLoading] = useState(false)
+  const [resending, setResending] = useState(false)
   const [checkingSession, setCheckingSession] = useState(true)
 
   useEffect(() => {
@@ -37,6 +49,15 @@ export default function SignInPage() {
     }
   }, [router])
 
+  useEffect(() => {
+    const error = searchParams.get('error')
+    if (error === 'google_not_configured') {
+      setMessage('Google login is not configured. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env, then restart the dev server.')
+    }
+    if (error === 'google_failed') setMessage('Google login could not be completed.')
+    if (error === 'google_email_unverified') setMessage('Google did not confirm this email address.')
+  }, [searchParams])
+
   async function submit(formData: FormData) {
     setLoading(true)
     setMessage('')
@@ -54,10 +75,23 @@ export default function SignInPage() {
 
     if (!response.ok) {
       setMessage(data.error || 'Sign in failed')
+      setVerificationEmail(data.verificationRequired ? data.email || String(formData.get('login') || '') : '')
       return
     }
 
     router.push(data.user?.role === 'admin' ? '/admin' : '/')
+  }
+
+  async function resendVerification() {
+    setResending(true)
+    const response = await fetch('/api/auth/resend-verification', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: verificationEmail }),
+    })
+    const data = await response.json()
+    setResending(false)
+    setMessage(data.devVerificationUrl || data.message || data.error || 'Verification email sent.')
   }
 
   if (checkingSession) {
@@ -109,7 +143,14 @@ export default function SignInPage() {
               Sign In
             </Button>
 
-            {message && <p className="text-sm text-red-600">{message}</p>}
+            <GoogleAuthButton />
+
+            {message && <p className="break-words text-sm text-red-600">{message}</p>}
+            {verificationEmail && (
+              <Button type="button" variant="ghost" disabled={resending} onClick={resendVerification} className="w-full">
+                {resending ? 'Sending...' : 'Resend verification'}
+              </Button>
+            )}
           </form>
 
           <div className="mt-4 text-center text-sm">
@@ -123,4 +164,3 @@ export default function SignInPage() {
     </div>
   )
 }
-

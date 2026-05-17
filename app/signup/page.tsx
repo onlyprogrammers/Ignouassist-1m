@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { GoogleAuthButton } from '@/components/google-auth-button'
 
 export default function SignUpPage() {
   const router = useRouter()
@@ -72,7 +73,12 @@ export default function SignUpPage() {
       return
     }
 
-    router.push('/')
+    const target = `/verify-email?email=${encodeURIComponent(String(formData.get('email') || ''))}`
+    if (data.devVerificationUrl) {
+      setMessage(`Account created. Development verification link: ${data.devVerificationUrl}`)
+      return
+    }
+    router.push(target)
   }
 
   if (checkingSession) {
@@ -161,7 +167,9 @@ export default function SignUpPage() {
               Create Account
             </Button>
 
-            {message && <p className="text-sm text-red-600">{message}</p>}
+            <GoogleAuthButton />
+
+            {message && <p className="break-words text-sm text-red-600">{message}</p>}
           </form>
 
           <div className="mt-4 text-center text-sm">

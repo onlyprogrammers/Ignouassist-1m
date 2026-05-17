@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
+import { getCurrentSession } from '@/lib/auth-server'
 import { queryOptional } from '@/lib/db'
 
 export const runtime = 'nodejs'
 
 export async function GET(request: NextRequest) {
-  const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
+  const session = await getCurrentSession(request)
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
@@ -35,9 +35,11 @@ export async function GET(request: NextRequest) {
     enrollment_number: string | null
     programme: string | null
     role: string
+    account_status: string
+    email_verified_at: string | null
     created_at: string
   }>(
-    `select id, first_name, last_name, email, phone, enrollment_number, programme, role, created_at
+    `select id, first_name, last_name, email, phone, enrollment_number, programme, role, account_status, email_verified_at, created_at
      from users where id = $1 limit 1`,
     [session.userId]
   )
@@ -57,13 +59,15 @@ export async function GET(request: NextRequest) {
       enrollmentNumber: row.enrollment_number,
       programme: row.programme,
       role: row.role,
+      accountStatus: row.account_status,
+      emailVerifiedAt: row.email_verified_at,
       createdAt: row.created_at,
     },
   })
 }
 
 export async function PATCH(request: NextRequest) {
-  const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
+  const session = await getCurrentSession(request)
   if (!session || session.userId === 'demo-admin') {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }

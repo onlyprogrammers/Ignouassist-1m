@@ -4,26 +4,40 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Loader2, Mail, Phone, Hash, BookOpen } from "lucide-react"
+import { Loader2, Mail, Phone, Hash, BookOpen, CreditCard, Download, ShieldCheck } from "lucide-react"
 
 type UserProfile = {
   id: string
-  firstName: string
-  lastName: string | null
+  first_name?: string
+  last_name?: string | null
+  firstName?: string
+  lastName?: string | null
   email: string
   phone: string | null
-  enrollmentNumber: string | null
+  enrollment_number?: string | null
+  enrollmentNumber?: string | null
   programme: string | null
   role: string
+  account_status?: string
+  email_verified_at?: string | null
+}
+
+type DashboardData = {
+  profile: UserProfile
+  purchases: unknown[]
+  subscriptions: unknown[]
+  downloads: unknown[]
+  activity: { id: string; event_type: string; created_at: string }[]
 }
 
 export default function ProfilePage() {
   const router = useRouter()
   const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch("/api/user/profile")
+    fetch("/api/user/dashboard")
       .then((res) => {
         if (res.status === 401) {
           router.push("/signin")
@@ -31,27 +45,61 @@ export default function ProfilePage() {
         }
         return res.json()
       })
-      .then((data) => setProfile(data?.user ?? null))
+      .then((data: DashboardData | null) => {
+        setProfile(data?.profile ?? null)
+        setDashboard(data)
+      })
       .finally(() => setLoading(false))
   }, [router])
 
   if (loading) return <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
   if (!profile) return null
 
-  const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(" ")
+  const firstName = profile.firstName || profile.first_name || ""
+  const lastName = profile.lastName || profile.last_name || ""
+  const enrollmentNumber = profile.enrollmentNumber || profile.enrollment_number || ""
+  const fullName = [firstName, lastName].filter(Boolean).join(" ")
   return (
-    <Card className="border-gray-200 bg-white">
-      <CardHeader>
-        <CardTitle className="text-2xl">{fullName || "Profile"}</CardTitle>
-        <Badge className="w-fit capitalize">{profile.role}</Badge>
-      </CardHeader>
-      <CardContent className="grid gap-3 sm:grid-cols-2">
-        <Info icon={Mail} label="Email" value={profile.email} />
-        <Info icon={Phone} label="Phone" value={profile.phone || "Not set"} />
-        <Info icon={Hash} label="Enrollment" value={profile.enrollmentNumber || "Not set"} />
-        <Info icon={BookOpen} label="Programme" value={profile.programme || "Not set"} />
-      </CardContent>
-    </Card>
+    <div className="space-y-5">
+      <Card className="border-gray-200 bg-white">
+        <CardHeader>
+          <CardTitle className="text-2xl">{fullName || "Profile"}</CardTitle>
+          <div className="flex flex-wrap gap-2">
+            <Badge className="w-fit capitalize">{profile.role}</Badge>
+            <Badge variant="outline" className="w-fit capitalize">
+              {profile.email_verified_at ? "Verified" : profile.account_status || "Unverified"}
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2">
+          <Info icon={Mail} label="Email" value={profile.email} />
+          <Info icon={Phone} label="Phone" value={profile.phone || "Not set"} />
+          <Info icon={Hash} label="Enrollment" value={enrollmentNumber || "Not set"} />
+          <Info icon={BookOpen} label="Programme" value={profile.programme || "Not set"} />
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Info icon={CreditCard} label="Purchases" value={String(dashboard?.purchases.length || 0)} />
+        <Info icon={ShieldCheck} label="Subscriptions" value={String(dashboard?.subscriptions.length || 0)} />
+        <Info icon={Download} label="Downloads" value={String(dashboard?.downloads.length || 0)} />
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Account Activity</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {dashboard?.activity.length === 0 && <p className="text-sm text-gray-500">No activity yet.</p>}
+          {dashboard?.activity.slice(0, 5).map((item) => (
+            <div key={item.id} className="flex items-center justify-between rounded-md bg-gray-50 p-3 text-sm">
+              <span className="capitalize text-gray-700">{item.event_type.replaceAll("_", " ")}</span>
+              <span className="text-xs text-gray-500">{new Date(item.created_at).toLocaleString("en-IN")}</span>
+            </div>
+          ))}
+        </CardContent>
+      </Card>
+    </div>
   )
 }
 

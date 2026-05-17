@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
-import { readSessionToken, SESSION_COOKIE } from "@/lib/auth"
+import { getCurrentSession } from "@/lib/auth-server"
 import { queryOptional } from "@/lib/db"
 
 export const runtime = "nodejs"
 
 export async function GET(request: NextRequest) {
-  const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
+  const session = await getCurrentSession(request)
   if (!session?.userId || session.userId === "demo-admin") {
     return NextResponse.json({ purchases: [] })
   }

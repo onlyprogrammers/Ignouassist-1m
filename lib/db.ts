@@ -115,11 +115,84 @@ let migrationDone = false
 async function runMigrations() {
   if (migrationDone) return
   migrationDone = true
-  try {
-    await query(
-      `alter table marketplace_materials add column if not exists semester text`
-    )
-  } catch {
+
+  const statements = [
+    `alter table users alter column password_hash drop not null`,
+    `alter table users add column if not exists account_status text not null default 'active'`,
+    `alter table users add column if not exists email_verified_at timestamptz`,
+    `alter table users add column if not exists phone_verified_at timestamptz`,
+    `alter table users add column if not exists auth_provider text not null default 'credentials'`,
+    `alter table users add column if not exists google_sub text unique`,
+    `alter table users add column if not exists last_login_at timestamptz`,
+    `alter table users add column if not exists last_login_ip text`,
+    `alter table users add column if not exists last_login_user_agent text`,
+    `update users set account_status = 'active' where account_status is null`,
+    `create unique index if not exists users_phone_unique_idx on users (phone) where phone is not null and phone <> ''`,
+    `create table if not exists auth_verifications (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid references users(id) on delete cascade,
+      channel text not null check (channel in ('email', 'phone')),
+      purpose text not null check (purpose in ('signup', 'password_reset', 'sensitive_action')),
+      target text not null,
+      token_hash text unique,
+      otp_hash text,
+      attempts integer not null default 0,
+      max_attempts integer not null default 5,
+      resend_available_at timestamptz,
+      expires_at timestamptz not null,
+      used_at timestamptz,
+      created_at timestamptz not null default now()
+    )`,
+    `create index if not exists auth_verifications_lookup_idx on auth_verifications (purpose, target, expires_at)`,
+    `create table if not exists user_sessions (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid not null references users(id) on delete cascade,
+      token_hash text not null unique,
+      ip_address text,
+      user_agent text,
+      created_at timestamptz not null default now(),
+      last_seen_at timestamptz not null default now(),
+      expires_at timestamptz not null,
+      revoked_at timestamptz,
+      revoked_reason text
+    )`,
+    `create index if not exists user_sessions_user_active_idx on user_sessions (user_id, expires_at desc) where revoked_at is null`,
+    `create table if not exists account_activity (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid references users(id) on delete cascade,
+      event_type text not null,
+      ip_address text,
+      user_agent text,
+      metadata jsonb not null default '{}'::jsonb,
+      created_at timestamptz not null default now()
+    )`,
+    `create index if not exists account_activity_user_idx on account_activity (user_id, created_at desc)`,
+    `create table if not exists user_subscriptions (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid not null references users(id) on delete cascade,
+      plan_name text not null,
+      status text not null default 'active',
+      starts_at timestamptz not null default now(),
+      ends_at timestamptz,
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    )`,
+    `alter table marketplace_materials add column if not exists semester text`,
+    `create table if not exists download_history (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid not null references users(id) on delete cascade,
+      material_id uuid references marketplace_materials(id) on delete set null,
+      file_url text,
+      downloaded_at timestamptz not null default now()
+    )`,
+  ]
+
+  for (const statement of statements) {
+    try {
+      await query(statement)
+    } catch (error) {
+      console.error('Database migration skipped:', error)
+    }
   }
 }
 

@@ -4,12 +4,15 @@ export const runtime = 'nodejs'
 
 export async function POST(request: NextRequest) {
   try {
-    const { fileName, contentType } = await request.json()
+    const body = await request.json()
+    const { fileName, contentType } = body
+    const folder: string = body.folder === 'thumbnails' ? 'thumbnails' : 'materials'
+
     const bucket = process.env.MATERIALS_S3_BUCKET
 
     if (!bucket || bucket === 'your-private-or-public-materials-bucket') {
       return NextResponse.json(
-        { error: 'File storage is not configured. Set MATERIALS_S3_BUCKET in your .env file.' },
+        { error: 'File storage is not configured. Add MATERIALS_S3_BUCKET to your Vercel environment variables.' },
         { status: 503 }
       )
     }
@@ -23,7 +26,7 @@ export async function POST(request: NextRequest) {
 
     if (!accessKeyId || !secretAccessKey) {
       return NextResponse.json(
-        { error: 'AWS credentials are not configured. Add AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to your .env file.' },
+        { error: 'AWS credentials are not configured. Add AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY to Vercel environment variables.' },
         { status: 503 }
       )
     }
@@ -39,19 +42,18 @@ export async function POST(request: NextRequest) {
         secretAccessKey,
         ...(process.env.AWS_SESSION_TOKEN ? { sessionToken: process.env.AWS_SESSION_TOKEN } : {}),
       },
-      // Disable automatic checksum — prevents x-amz-checksum-crc32 being added
-      // to presigned URLs which causes 403s on some bucket configurations
       requestChecksumCalculation: 'WHEN_REQUIRED',
       responseChecksumValidation: 'WHEN_REQUIRED',
     })
 
-    const key = `materials/${Date.now()}-${String(fileName).replace(/[^a-z0-9_.-]/gi, '-')}`
+    const safeName = String(fileName).replace(/[^a-z0-9_.-]/gi, '-').toLowerCase()
+    const key = `${folder}/${Date.now()}-${safeName}`
 
     const uploadUrl = await getSignedUrl(s3, new PutObjectCommand({
       Bucket: bucket,
       Key: key,
       ContentType: contentType,
-    }), { expiresIn: 60 * 5 })
+    }), { expiresIn: 60 * 15 })
 
     return NextResponse.json({
       uploadUrl,

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createSessionToken, hashPassword, SESSION_COOKIE } from '@/lib/auth'
-import { query } from '@/lib/db'
+import { createRandomToken, generateOtp, hashPassword, hashToken } from '@/lib/auth'
+import { recordAccountActivity } from '@/lib/auth-server'
+import { query, queryOptional } from '@/lib/db'
+import { getAppBaseUrl, sendAuthMessage } from '@/lib/notifications'
 
 export const runtime = 'nodejs'
 
@@ -23,10 +25,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Password must be at least 8 characters' }, { status: 400 })
     }
 
+    const existing = await queryOptional<{ id: string }>(
+      `select id from users
+       where lower(email) = $1
+          or ($2 <> '' and phone = $2)
+          or ($3 <> '' and lower(coalesce(enrollment_number, '')) = lower($3))
+       limit 1`,
+      [email, phone, enrollmentNumber]
+    )
+
+    if (existing?.rows[0]) {
+      return NextResponse.json({ error: 'Account already exists for this email, mobile, or enrollment number' }, { status: 409 })
+    }
+
     const result = await query<{ id: string; role: string }>(
       `insert into users
-        (first_name, last_name, email, phone, enrollment_number, programme, password_hash)
-       values ($1, $2, $3, $4, $5, $6, $7)
+        (first_name, last_name, email, phone, enrollment_number, programme, password_hash, account_status)
+       values ($1, $2, $3, $4, $5, $6, $7, 'unverified')
        returning id, role`,
       [
         firstName,
@@ -40,20 +55,39 @@ export async function POST(request: NextRequest) {
     )
 
     const user = result.rows[0]
-    const response = NextResponse.json({
+    const token = createRandomToken()
+    const otp = generateOtp()
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000)
+    await queryOptional(
+      `insert into auth_verifications
+        (user_id, channel, purpose, target, token_hash, otp_hash, expires_at, resend_available_at)
+       values ($1, 'email', 'signup', $2, $3, $4, $5, $6)`,
+      [
+        user.id,
+        email,
+        hashToken(token),
+        hashToken(otp),
+        expiresAt,
+        new Date(Date.now() + 60 * 1000),
+      ]
+    )
+
+    const verificationUrl = `${getAppBaseUrl()}/verify-email?token=${encodeURIComponent(token)}`
+    await sendAuthMessage({
+      to: email,
+      subject: 'Verify your IGNOU Study Guide account',
+      text: `Use this verification link: ${verificationUrl}\n\nYour OTP is ${otp}. It expires in 30 minutes.`,
+    })
+    await recordAccountActivity(user.id, 'signup_created', request)
+
+    return NextResponse.json({
       success: true,
-      user: { id: user.id, email, role: user.role },
+      verificationRequired: true,
+      message: 'Account created. Please verify your email to sign in.',
+      devVerificationUrl: process.env.NODE_ENV !== 'production' ? verificationUrl : undefined,
+      devOtp: process.env.NODE_ENV !== 'production' ? otp : undefined,
+      user: { id: user.id, email, role: user.role, verified: false },
     })
-
-    response.cookies.set(SESSION_COOKIE, createSessionToken({ userId: user.id, email, role: user.role }), {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 30,
-    })
-
-    return response
   } catch (error: any) {
     if (error?.code === '23505') {
       return NextResponse.json({ error: 'Account already exists for this email or enrollment number' }, { status: 409 })
@@ -63,4 +97,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Signup failed. Check database setup.' }, { status: 500 })
   }
 }
-

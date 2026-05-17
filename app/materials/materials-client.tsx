@@ -178,8 +178,10 @@ export function MaterialsClient() {
   // ── upload mode state ──
   const [fileUrl, setFileUrl] = useState('')
   const [uploading, setUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
   const [thumbnailUrl, setThumbnailUrl] = useState('')
   const [thumbnailUploading, setThumbnailUploading] = useState(false)
+  const [generatingThumb, setGeneratingThumb] = useState(false)
 
   // ── link mode state ──
   const [linkInput, setLinkInput] = useState('')
@@ -240,37 +242,74 @@ export function MaterialsClient() {
     }
   }
 
-  async function uploadToStorage(file: File): Promise<string> {
-    // Upload via server-side route to avoid S3 CORS/ACL issues with presigned URLs
-    const formData = new FormData()
-    formData.append('file', file)
+  async function uploadToStorage(
+    file: File,
+    onProgress?: (pct: number) => void,
+  ): Promise<string> {
+    const folder = file.type.startsWith('image/') ? 'thumbnails' : 'materials'
 
-    const uploadResponse = await fetch('/api/uploads/direct', {
+    const presignRes = await fetch('/api/uploads/presign', {
       method: 'POST',
-      body: formData,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fileName: file.name, contentType: file.type, folder }),
     })
-    const result = await uploadResponse.json()
-    if (!uploadResponse.ok) throw new Error(result.error || 'File upload failed')
-
-    // Set thumbnail if generated server-side
-    if (result.thumbnailUrl) {
-      setThumbnailUrl(result.thumbnailUrl)
+    const presignData = await presignRes.json()
+    if (!presignRes.ok) {
+      throw new Error(presignData.error || 'Could not get upload URL. Check storage environment variables on Vercel.')
     }
 
-    return String(result.fileUrl)
+    await new Promise<void>((resolve, reject) => {
+      const xhr = new XMLHttpRequest()
+      xhr.open('PUT', presignData.uploadUrl)
+      xhr.setRequestHeader('Content-Type', file.type)
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100))
+      }
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) resolve()
+        else reject(new Error(`S3 upload failed (${xhr.status}). Ensure the bucket has CORS configured.`))
+      }
+      xhr.onerror = () => reject(new Error('Network error during file upload.'))
+      xhr.send(file)
+    })
+
+    return String(presignData.fileUrl)
+  }
+
+  async function generateThumbnailFromUrl(pdfUrl: string) {
+    setGeneratingThumb(true)
+    try {
+      const res = await fetch('/api/uploads/thumbnail', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pdfUrl }),
+      })
+      const data = await res.json()
+      if (res.ok && data.thumbnailUrl) setThumbnailUrl(data.thumbnailUrl)
+    } catch {
+    } finally {
+      setGeneratingThumb(false)
+    }
   }
 
   async function handleFileChange(file: File) {
     try {
       setUploading(true)
-      setMessage({ text: 'Uploading file and generating thumbnail…', type: 'info' })
-      const uploadedUrl = await uploadToStorage(file)
+      setUploadProgress(0)
+      setMessage({ text: 'Uploading file…', type: 'info' })
+      const uploadedUrl = await uploadToStorage(file, setUploadProgress)
       setFileUrl(uploadedUrl)
-      setMessage({ text: 'File uploaded and thumbnail generated.', type: 'success' })
+      setUploadProgress(100)
+      if (file.type === 'application/pdf') {
+        setMessage({ text: 'File uploaded. Generating thumbnail…', type: 'info' })
+        await generateThumbnailFromUrl(uploadedUrl)
+      }
+      setMessage({ text: 'File uploaded successfully.', type: 'success' })
     } catch (err: any) {
       setMessage({ text: err?.message || 'Upload failed. Please try again.', type: 'error' })
     } finally {
       setUploading(false)
+      setUploadProgress(0)
     }
   }
 
@@ -280,8 +319,8 @@ export function MaterialsClient() {
       const url = await uploadToStorage(file)
       setThumbnailUrl(url)
       setMessage({ text: 'Thumbnail uploaded.', type: 'success' })
-    } catch {
-      setMessage({ text: 'Thumbnail upload failed.', type: 'error' })
+    } catch (err: any) {
+      setMessage({ text: err?.message || 'Thumbnail upload failed.', type: 'error' })
     } finally {
       setThumbnailUploading(false)
     }
@@ -581,13 +620,29 @@ export function MaterialsClient() {
                     className="block w-full text-sm text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-sm file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
                   />
                   {uploading && (
-                    <div className="flex items-center gap-2 text-sm text-blue-600">
-                      <Loader2 className="h-4 w-4 animate-spin" /> Uploading file…
+                    <div className="space-y-1.5">
+                      <div className="flex items-center gap-2 text-sm text-blue-600">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        {uploadProgress > 0 && uploadProgress < 100
+                          ? `Uploading… ${uploadProgress}%`
+                          : generatingThumb
+                            ? 'Generating thumbnail…'
+                            : 'Uploading file…'}
+                      </div>
+                      {uploadProgress > 0 && (
+                        <div className="h-1.5 w-full rounded-full bg-blue-100 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-blue-500 transition-all duration-200"
+                            style={{ width: `${uploadProgress}%` }}
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
                   {fileUrl && !uploading && (
                     <div className="flex items-center gap-1.5 text-xs text-green-700 bg-green-50 border border-green-200 rounded-md p-2">
-                      <CheckCircle className="h-3.5 w-3.5 shrink-0" /> File uploaded successfully
+                      <CheckCircle className="h-3.5 w-3.5 shrink-0" />
+                      {generatingThumb ? 'Generating thumbnail…' : 'File uploaded successfully'}
                     </div>
                   )}
                 </div>

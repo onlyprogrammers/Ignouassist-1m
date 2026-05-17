@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createSessionToken, SESSION_COOKIE, verifyPassword } from '@/lib/auth'
+import { createSessionToken, verifyPassword } from '@/lib/auth'
+import { createAuthSession, recordAccountActivity, setSessionCookie } from '@/lib/auth-server'
 import { queryOptional } from '@/lib/db'
 
 export const runtime = 'nodejs'
@@ -20,15 +21,13 @@ export async function POST(request: NextRequest) {
     if (login === demoEmail && password === demoPassword) {
       const response = NextResponse.json({
         success: true,
-        user: { id: 'demo-admin', email: demoEmail, role: 'admin' },
+        user: { id: 'demo-admin', email: demoEmail, role: 'admin', verified: true },
       })
-      response.cookies.set(SESSION_COOKIE, createSessionToken({ userId: 'demo-admin', email: demoEmail, role: 'admin' }), {
-        httpOnly: true,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-        path: '/',
-        maxAge: 60 * 60 * 24,
-      })
+      setSessionCookie(
+        response,
+        createSessionToken({ userId: 'demo-admin', email: demoEmail, role: 'admin', verified: true }, 60 * 60 * 24),
+        60 * 60 * 24
+      )
       return response
     }
 
@@ -36,11 +35,15 @@ export async function POST(request: NextRequest) {
       id: string
       email: string
       role: string
-      password_hash: string
+      password_hash: string | null
+      account_status: string
+      email_verified_at: string | null
     }>(
-      `select id, email, role, password_hash
+      `select id, email, role, password_hash, account_status, email_verified_at
        from users
-       where lower(email) = $1 or lower(coalesce(enrollment_number, '')) = $1
+       where lower(email) = $1
+          or lower(coalesce(enrollment_number, '')) = $1
+          or coalesce(phone, '') = $1
        limit 1`,
       [login]
     )
@@ -50,18 +53,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid login details' }, { status: 401 })
     }
 
+    if (user.account_status !== 'active' || !user.email_verified_at) {
+      await recordAccountActivity(user.id, 'login_blocked_unverified', request)
+      return NextResponse.json(
+        {
+          error: 'Please verify your email before signing in.',
+          verificationRequired: true,
+          email: user.email,
+        },
+        { status: 403 }
+      )
+    }
+
     const response = NextResponse.json({
       success: true,
-      user: { id: user.id, email: user.email, role: user.role },
+      user: { id: user.id, email: user.email, role: user.role, verified: true },
     })
 
-    response.cookies.set(SESSION_COOKIE, createSessionToken({ userId: user.id, email: user.email, role: user.role }), {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 30,
-    })
+    const { token } = await createAuthSession({ id: user.id, email: user.email, role: user.role, verified: true }, request)
+    setSessionCookie(response, token)
 
     return response
   } catch (error) {
@@ -69,4 +79,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Signin failed. Check database setup.' }, { status: 500 })
   }
 }
-
