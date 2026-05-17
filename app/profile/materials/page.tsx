@@ -10,6 +10,8 @@ type Material = {
   status: string
   material_type: string
   price_paise: number
+  preview_url?: string | null
+  thumbnail_url?: string | null
 }
 
 export default function ProfileMaterialsPage() {
@@ -30,13 +32,22 @@ export default function ProfileMaterialsPage() {
         {materials.length === 0 && <p className="text-sm text-gray-500">No uploads yet.</p>}
         {materials.map((m) => (
           <div key={m.id} className="rounded-lg border p-3">
-            <div className="mb-1 flex items-center justify-between gap-3">
-              <p className="font-medium text-sm">{m.title}</p>
-              <Badge variant="outline" className="capitalize">{m.status}</Badge>
+            <div className="flex gap-3">
+              <img
+                src={m.thumbnail_url || m.preview_url || "/placeholder.svg"}
+                alt={`${m.title} thumbnail`}
+                className="h-14 w-14 rounded-md border object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex items-center justify-between gap-3">
+                  <p className="truncate text-sm font-medium">{m.title}</p>
+                  <Badge variant="outline" className="capitalize">{m.status}</Badge>
+                </div>
+                <p className="text-xs text-gray-500">
+                  {m.material_type} - {m.price_paise > 0 ? `Rs ${m.price_paise / 100}` : "Free"}
+                </p>
+              </div>
             </div>
-            <p className="text-xs text-gray-500">
-              {m.material_type} · {m.price_paise > 0 ? `Rs ${m.price_paise / 100}` : "Free"}
-            </p>
           </div>
         ))}
       </CardContent>

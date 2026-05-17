@@ -6,11 +6,18 @@ export type MaterialInput = {
   materialType: string
   programme?: string
   courseCode?: string
+  subject?: string
   semester?: string
+  assignmentCode?: string
+  session?: string
+  examYear?: string
+  examType?: string
+  accessType?: string
   pricePaise?: number
   currency?: string
   fileUrl: string
   previewUrl?: string
+  thumbnailUrl?: string
   sellerName?: string
   sellerEmail?: string
   userId?: string
@@ -47,8 +54,10 @@ export async function getMaterialListings(
   }
 
   const result = await queryOptional<DbMaterial>(
-    `select id, title, description, material_type, programme, course_code, semester, price_paise,
-            currency, file_url, preview_url, seller_name, status, created_at
+    `select id, title, description, material_type, programme, course_code, subject, semester,
+            assignment_code, session, exam_year, exam_type, access_type, price_paise,
+            currency, file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
+            seller_name, status, created_at
      from marketplace_materials
      ${where}
      order by created_at desc
@@ -64,8 +73,10 @@ export async function getMaterialById(id: string, status = 'approved') {
   const statusFilter = status === 'all' ? '' : ` and status = $${params.push(status)}`
 
   const result = await queryOptional<DbMaterial>(
-    `select id, title, description, material_type, programme, course_code, semester, price_paise,
-            currency, file_url, preview_url, seller_name, status, created_at
+    `select id, title, description, material_type, programme, course_code, subject, semester,
+            assignment_code, session, exam_year, exam_type, access_type, price_paise,
+            currency, file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
+            seller_name, status, created_at
      from marketplace_materials
      where id = $1${statusFilter}
      limit 1`,
@@ -83,8 +94,10 @@ export async function getMaterialsByIds(ids: string[], status = 'approved') {
   const statusFilter = status === 'all' ? '' : ` and status = $${params.push(status)}`
 
   const result = await queryOptional<DbMaterial>(
-    `select id, title, description, material_type, programme, course_code, semester, price_paise,
-            currency, file_url, preview_url, seller_name, status, created_at
+    `select id, title, description, material_type, programme, course_code, subject, semester,
+            assignment_code, session, exam_year, exam_type, access_type, price_paise,
+            currency, file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
+            seller_name, status, created_at
      from marketplace_materials
      where id = any($1::uuid[])${statusFilter}
      order by created_at desc`,
@@ -173,8 +186,8 @@ export async function searchMaterialListings(query: string, options: MaterialSea
   const exact = query.trim().toUpperCase()
 
   if (tokens.length > 0) {
-    const searchable = `lower(concat_ws(' ', title, description, material_type, programme, course_code, semester, seller_name))`
-    const compactSearchable = `lower(regexp_replace(concat_ws(' ', title, description, material_type, programme, course_code, semester, seller_name), '[^a-zA-Z0-9]+', '', 'g'))`
+    const searchable = `lower(concat_ws(' ', title, description, material_type, programme, course_code, subject, semester, assignment_code, session, exam_year, exam_type, seller_name))`
+    const compactSearchable = `lower(regexp_replace(concat_ws(' ', title, description, material_type, programme, course_code, subject, semester, assignment_code, session, exam_year, exam_type, seller_name), '[^a-zA-Z0-9]+', '', 'g'))`
     const tokenFilters = tokens.map((token) => {
       params.push(`%${token}%`)
       return `(${searchable} like $${params.length} or ${compactSearchable} like $${params.length})`
@@ -192,8 +205,10 @@ export async function searchMaterialListings(query: string, options: MaterialSea
   const limitParam = params.length
 
   const searchQuery = queryOptional<DbMaterial>(
-    `select id, title, description, material_type, programme, course_code, semester, price_paise,
-            currency, file_url, preview_url, seller_name, status, created_at,
+    `select id, title, description, material_type, programme, course_code, subject, semester,
+            assignment_code, session, exam_year, exam_type, access_type, price_paise,
+            currency, file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
+            seller_name, status, created_at,
             (
               case when upper(coalesce(course_code, '')) = $${exactParam} then 120 else 0 end +
               case when upper(regexp_replace(coalesce(course_code, ''), '[^a-zA-Z0-9]+', '', 'g')) = $${compactExactParam} then 110 else 0 end +
@@ -260,9 +275,10 @@ export async function createMaterialListing(input: MaterialInput) {
 
   const result = await queryOptional<{ id: string }>(
     `insert into marketplace_materials
-      (user_id, title, description, material_type, programme, course_code, semester, price_paise,
-       currency, file_url, preview_url, seller_name, seller_email, status)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'pending')
+      (user_id, title, description, material_type, programme, course_code, subject, semester,
+       assignment_code, session, exam_year, exam_type, access_type, price_paise, currency,
+       file_url, preview_url, thumbnail_url, seller_name, seller_email, status)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, 'pending')
      on conflict (material_type, file_url) do nothing
      returning id`,
     [
@@ -272,11 +288,18 @@ export async function createMaterialListing(input: MaterialInput) {
       input.materialType,
       input.programme || null,
       input.courseCode || null,
+      input.subject || null,
       input.semester || null,
+      input.assignmentCode || null,
+      input.session || null,
+      input.examYear || null,
+      input.examType || null,
+      input.accessType || ((input.pricePaise || 0) > 0 ? 'paid' : 'free'),
       input.pricePaise || 0,
       input.currency || 'INR',
       input.fileUrl,
       input.previewUrl || null,
+      input.thumbnailUrl || input.previewUrl || null,
       input.sellerName || null,
       input.sellerEmail || null,
     ]

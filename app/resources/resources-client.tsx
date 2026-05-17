@@ -31,6 +31,7 @@ type Material = {
   price_paise: number
   file_url: string
   preview_url?: string | null
+  thumbnail_url?: string | null
   seller_name: string | null
 }
 
@@ -376,9 +377,9 @@ export default function ResourcesClient() {
                       key={m.id}
                       className={`rounded-xl border shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 overflow-hidden ${typeCardColor(m.material_type)}`}
                     >
-                      {m.preview_url && (
+                      {(m.thumbnail_url || m.preview_url) && (
                         <div className="relative h-32 overflow-hidden bg-gray-100">
-                          <img src={m.preview_url} alt={m.title} className="w-full h-full object-cover" />
+                          <img src={m.thumbnail_url || m.preview_url || ''} alt={m.title} className="w-full h-full object-cover" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                           <div className="absolute bottom-2 left-2 flex gap-1.5">
                             <span className={`text-[10px] font-semibold rounded-full px-2 py-0.5 ${typeBadge(m.material_type)}`}>
@@ -393,7 +394,7 @@ export default function ResourcesClient() {
                         </div>
                       )}
                       <div className="p-3">
-                        {!m.preview_url && (
+                        {!m.thumbnail_url && !m.preview_url && (
                           <div className="flex items-center gap-2 mb-2">
                             <div className={`shrink-0 h-8 w-8 rounded-lg flex items-center justify-center ${typeIconBg(m.material_type)}`}>
                               <TypeIcon type={m.material_type} className="h-4 w-4" />
@@ -439,7 +440,7 @@ export default function ResourcesClient() {
                               </Link>
                             ) : (
                               <a
-                                href={m.file_url}
+                                href={`/api/materials/${m.id}/download`}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2 py-1.5 text-xs font-medium text-white hover:bg-blue-700 transition"

@@ -108,12 +108,12 @@ export default async function noteCategoryPage({ params }: { params: { program: 
                     <span className="text-xs text-gray-400">{items.length} note{items.length !== 1 ? 's' : ''}</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {items.map((note) => (
+                    {items.map((note: any) => (
                       <article key={note.id} className="rounded-xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition overflow-hidden">
-                        {note.preview_url && (
+                        {(note.thumbnail_url || note.preview_url) && (
                           <div className="relative h-36 overflow-hidden bg-gray-100">
                             <img
-                              src={note.preview_url}
+                              src={note.thumbnail_url || note.preview_url || ''}
                               alt={note.title}
                               className="w-full h-full object-cover"
                             />
@@ -127,7 +127,7 @@ export default async function noteCategoryPage({ params }: { params: { program: 
                         )}
                         <div className="p-4">
                           <div className="mb-2 flex flex-wrap gap-1.5 text-xs">
-                            {!note.preview_url && (
+                            {!note.thumbnail_url && !note.preview_url && (
                               <span className="rounded-md bg-sky-50 px-2 py-1 text-sky-700 font-medium">{note.material_type}</span>
                             )}
                             {note.programme && <span className="rounded-md bg-gray-100 px-2 py-1 text-gray-600">{note.programme}</span>}
@@ -164,7 +164,7 @@ export default async function noteCategoryPage({ params }: { params: { program: 
                                 </Link>
                               ) : (
                                 <a
-                                  href={note.file_url}
+                                  href={`/api/materials/${note.id}/download`}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"

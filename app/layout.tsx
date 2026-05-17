@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/next"
 import { Suspense } from 'react'
 import { TopLoadingBar } from '@/components/top-loading-bar'
 import { AuthProvider } from '@/components/auth-provider'
+import { PageAnalytics } from '@/components/page-analytics'
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://ignoustudyguide.com'),
@@ -100,7 +101,10 @@ html {
         <Suspense fallback={null}>
           <TopLoadingBar />
         </Suspense>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <PageAnalytics />
+          {children}
+        </AuthProvider>
         <Analytics />
       </body>
     </html>

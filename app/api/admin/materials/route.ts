@@ -30,9 +30,18 @@ export async function GET(request: NextRequest) {
     created_at: string
     file_url: string
     preview_url: string | null
+    thumbnail_url: string | null
+    subject: string | null
+    assignment_code: string | null
+    session: string | null
+    exam_year: string | null
+    exam_type: string | null
+    access_type: string
   }>(
-    `select id, title, description, material_type, programme, course_code, semester, price_paise,
-            seller_name, seller_email, status, created_at, file_url, preview_url
+    `select id, title, description, material_type, programme, course_code, subject, semester,
+            assignment_code, session, exam_year, exam_type, access_type, price_paise,
+            seller_name, seller_email, status, created_at, file_url, preview_url,
+            coalesce(thumbnail_url, preview_url) as thumbnail_url
      from marketplace_materials order by created_at desc limit 200`
   )
 

@@ -24,6 +24,9 @@ type Material = {
   created_at: string
   file_url: string
   preview_url: string | null
+  thumbnail_url?: string | null
+  subject?: string | null
+  access_type?: string
 }
 
 function statusBadgeClass(status: string) {
@@ -101,11 +104,11 @@ function MaterialDetailPanel({ material, onClose }: { material: Material; onClos
             </div>
 
             {/* Thumbnail */}
-            {material.preview_url ? (
+            {(material.thumbnail_url || material.preview_url) ? (
               <div>
                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Thumbnail</p>
                 <img
-                  src={material.preview_url}
+                  src={material.thumbnail_url || material.preview_url || ''}
                   alt="Thumbnail"
                   className="w-full max-h-48 object-contain rounded-lg border border-slate-700 bg-slate-900"
                 />
@@ -270,8 +273,8 @@ export default function AdminMaterialsPage() {
                       className="shrink-0 w-14 h-14 rounded-lg overflow-hidden border border-slate-700 bg-slate-800 cursor-pointer"
                       onClick={() => setSelectedMaterial(m)}
                     >
-                      {m.preview_url ? (
-                        <img src={m.preview_url} alt="" className="w-full h-full object-cover" />
+                      {m.thumbnail_url || m.preview_url ? (
+                        <img src={m.thumbnail_url || m.preview_url || ''} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <FileText className="h-6 w-6 text-slate-600" />

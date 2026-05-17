@@ -21,11 +21,18 @@ type Material = {
   material_type: string
   programme: string | null
   course_code: string | null
+  subject?: string | null
   semester: string | null
+  assignment_code?: string | null
+  session?: string | null
+  exam_year?: string | null
+  exam_type?: string | null
+  access_type?: string
   price_paise: number
   currency: string
   file_url: string
   preview_url?: string | null
+  thumbnail_url?: string | null
   seller_name: string | null
   status?: string
 }
@@ -171,8 +178,10 @@ export function MaterialsClient() {
   const [titleInput, setTitleInput] = useState('')
   const [programmeInput, setProgrammeInput] = useState('')
   const [courseCodeInput, setCourseCodeInput] = useState('')
+  const [subjectInput, setSubjectInput] = useState('')
   const [detectedSemester, setDetectedSemester] = useState('')
   const [manualSemester, setManualSemester] = useState('')
+  const [accessType, setAccessType] = useState('free')
 
   // ── file source mode: 'upload' | 'link' ──
   const [fileMode, setFileMode] = useState<'upload' | 'link'>('upload')
@@ -513,6 +522,9 @@ export function MaterialsClient() {
         programme: programmeInput.trim().toUpperCase(),
         semester: selectedSemester,
         previewUrl: effectiveThumbnail.trim() || String(payload.previewUrl || ''),
+        thumbnailUrl: effectiveThumbnail.trim() || String(payload.previewUrl || ''),
+        subject: subjectInput.trim(),
+        accessType,
       }),
     })
     const data = await response.json()
@@ -528,6 +540,7 @@ export function MaterialsClient() {
     setThumbnailUrl('')
     setTitleInput('')
     setCourseCodeInput('')
+    setSubjectInput('')
     setDetectedSemester('')
     setManualSemester('')
     setLinkInput('')
@@ -585,8 +598,10 @@ export function MaterialsClient() {
                 <SelectContent>
                   <SelectItem value="assignment">Assignment</SelectItem>
                   <SelectItem value="notes">Notes</SelectItem>
+                  <SelectItem value="pdf">PDF</SelectItem>
                   <SelectItem value="book">Book</SelectItem>
                   <SelectItem value="paper">Paper</SelectItem>
+                  <SelectItem value="course">Course</SelectItem>
                   <SelectItem value="other">Other</SelectItem>
                 </SelectContent>
               </Select>
@@ -653,6 +668,57 @@ export function MaterialsClient() {
                 value={courseCodeInput} onChange={(e) => handleCourseCodeChange(e.target.value)} />
               {detectedSemester && <p className="text-xs text-green-600">Semester auto-detected from code</p>}
             </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="subject">Subject</Label>
+                <Input
+                  id="subject"
+                  name="subject"
+                  placeholder="Computer basics"
+                  value={subjectInput}
+                  onChange={(e) => setSubjectInput(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Access</Label>
+                <Select value={accessType} onValueChange={setAccessType}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="free">Free</SelectItem>
+                    <SelectItem value="paid">Paid</SelectItem>
+                    <SelectItem value="subscription">Subscription</SelectItem>
+                    <SelectItem value="premium">Premium</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {materialType === 'assignment' && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="assignmentCode">Assignment code</Label>
+                  <Input id="assignmentCode" name="assignmentCode" placeholder="BCS-011/TMA/2026" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="session">Session</Label>
+                  <Input id="session" name="session" placeholder="January 2026" />
+                </div>
+              </div>
+            )}
+
+            {materialType === 'paper' && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="examYear">Exam year</Label>
+                  <Input id="examYear" name="examYear" placeholder="2025" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="examType">Exam type</Label>
+                  <Input id="examType" name="examType" placeholder="TEE / term-end" />
+                </div>
+              </div>
+            )}
 
             {/* ── File source toggle ── */}
             <div className="space-y-2">
@@ -867,6 +933,7 @@ export function MaterialsClient() {
                           <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded">{m.material_type}</span>
                           {m.programme && <span className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">{m.programme}</span>}
                           {m.course_code && <span className="text-xs bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">{m.course_code}</span>}
+                          {m.access_type && <span className="text-xs bg-green-100 text-green-700 px-1.5 py-0.5 rounded">{m.access_type}</span>}
                           {statusBadge(m.status)}
                         </div>
                         <p className="font-medium text-sm text-gray-900 truncate">{m.title}</p>

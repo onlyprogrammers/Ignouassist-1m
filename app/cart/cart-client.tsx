@@ -18,6 +18,7 @@ type DbMaterial = {
   price_paise: number
   file_url: string
   preview_url: string | null
+  thumbnail_url?: string | null
 }
 
 export default function CartClient() {
@@ -61,6 +62,7 @@ export default function CartClient() {
         materialType: dbItem?.material_type ?? item.materialType,
         pricePaise: dbItem?.price_paise ?? item.pricePaise,
         fileUrl: dbItem?.file_url,
+        image: dbItem?.thumbnail_url ?? dbItem?.preview_url ?? item.image,
       }
     })
   }, [items, resolved])
@@ -116,7 +118,15 @@ export default function CartClient() {
           displayItems.map((item) => (
             <article key={item.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
+                <div className="flex gap-3">
+                  <Link href={`/materials/${item.id}`} className="block h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+                    <img
+                      src={item.image || "/placeholder.svg"}
+                      alt={`${item.title} thumbnail`}
+                      className="h-full w-full object-cover"
+                    />
+                  </Link>
+                  <div className="min-w-0">
                   <div className="mb-2 flex flex-wrap gap-2 text-xs text-gray-500">
                     {item.materialType && <span className="rounded-md bg-blue-50 px-2 py-1 text-blue-700">{item.materialType}</span>}
                     {item.programme && <span>{item.programme}</span>}
@@ -129,11 +139,12 @@ export default function CartClient() {
                   <p className="mt-2 text-sm font-bold text-gray-900">
                     {item.pricePaise > 0 ? `Rs ${item.pricePaise / 100}` : "Free"}
                   </p>
+                  </div>
                 </div>
                 <div className="flex gap-2">
                   {item.pricePaise === 0 && item.fileUrl && (
                     <Button asChild size="sm" variant="outline">
-                      <a href={item.fileUrl} target="_blank" rel="noopener noreferrer">
+                      <a href={`/api/materials/${item.id}/download`} target="_blank" rel="noopener noreferrer">
                         <Download className="h-4 w-4" />
                         Download
                       </a>

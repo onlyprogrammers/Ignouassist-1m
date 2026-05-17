@@ -264,7 +264,7 @@ function MaterialGrid({
           reviews={0}
           downloads={0}
           description={item.description || ""}
-          image={item.preview_url || "/placeholder.svg?height=200&width=300"}
+          image={item.thumbnail_url || item.preview_url || "/placeholder.svg?height=200&width=300"}
           category={category}
           fileUrl={item.file_url}
         />

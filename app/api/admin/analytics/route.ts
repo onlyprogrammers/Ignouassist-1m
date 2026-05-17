@@ -18,12 +18,15 @@ export async function GET(request: NextRequest) {
   const result = await queryOptional<{
     id: string
     path: string
+    page_group: string | null
     user_agent: string | null
     ip_address: string | null
     created_at: string
   }>(
-    `select id, path, user_agent, ip_address, created_at
-     from admin_visits order by created_at desc limit 500`
+    `select id, path, page_group, user_agent, ip_address, created_at
+     from page_visits
+     order by created_at desc
+     limit 1000`
   )
 
   return NextResponse.json({ visits: result?.rows || [] })

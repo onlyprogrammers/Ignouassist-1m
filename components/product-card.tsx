@@ -148,7 +148,7 @@ export default function ProductCard({
           <div className="flex gap-0.5 pt-0.5">
             {type === "free" ? (
               fileUrl ? (
-                <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
+                <a href={`/api/materials/${id}/download`} target="_blank" rel="noopener noreferrer" className="flex-1">
                   <Button size="sm" className="w-full text-[10px] h-5">
                     <Download className="mr-0.5 h-2 w-2" />
                     Download

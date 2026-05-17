@@ -16,6 +16,8 @@ type Material = {
   course_code: string | null
   price_paise: number
   file_url: string
+  preview_url?: string | null
+  thumbnail_url?: string | null
   seller_name: string | null
 }
 
@@ -66,6 +68,13 @@ export function ProgrammeContent({ materialType, heading }: Props) {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {materials.map((m) => (
             <div key={m.id} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2">
+              <Link href={`/materials/${m.id}`} className="block overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+                <img
+                  src={m.thumbnail_url || m.preview_url || "/placeholder.svg"}
+                  alt={`${m.title} thumbnail`}
+                  className="h-28 w-full object-cover"
+                />
+              </Link>
               <div className="flex items-start justify-between gap-2">
                 <p className="font-medium text-gray-900 text-sm leading-snug line-clamp-2">{m.title}</p>
                 {m.course_code && (
@@ -87,7 +96,7 @@ export function ProgrammeContent({ materialType, heading }: Props) {
                   )}
                 </span>
                 <Button asChild size="sm" variant="outline" className="text-xs h-7">
-                  <a href={m.file_url} target="_blank" rel="noopener noreferrer">
+                  <a href={`/api/materials/${m.id}/download`} target="_blank" rel="noopener noreferrer">
                     <Download className="h-3 w-3 mr-1" /> Download
                   </a>
                 </Button>

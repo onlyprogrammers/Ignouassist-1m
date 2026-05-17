@@ -1,8 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { queryOptional } from '@/lib/db'
 import { getMaterialsByIds } from '@/lib/materials'
+import { getCurrentSession } from '@/lib/auth-server'
 
 export const runtime = 'nodejs'
+
+type PaidMaterialDownload = {
+  id: string
+  title: string
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -37,6 +43,10 @@ export async function GET(request: NextRequest) {
       .filter(Boolean)
 
     const materials = await getMaterialsByIds(materialIds)
+    const authSession = await getCurrentSession(request)
+    const userId = authSession?.userId && authSession.userId !== 'demo-admin'
+      ? authSession.userId
+      : String(session.metadata?.userId || '')
 
     await queryOptional(
       `update payments
@@ -45,11 +55,21 @@ export async function GET(request: NextRequest) {
       [sessionId, session.payment_intent || null]
     )
 
+    if (userId) {
+      await Promise.all(materials.map((material: PaidMaterialDownload) => queryOptional(
+        `insert into material_entitlements (user_id, material_id, source, stripe_checkout_session_id)
+         values ($1, $2, 'purchase', $3)
+         on conflict (user_id, material_id)
+         do update set stripe_checkout_session_id = excluded.stripe_checkout_session_id`,
+        [userId, material.id, sessionId]
+      )))
+    }
+
     return NextResponse.json({
-      downloads: materials.map((material) => ({
+      downloads: materials.map((material: PaidMaterialDownload) => ({
         id: material.id,
         title: material.title,
-        fileUrl: material.file_url,
+        fileUrl: `/api/materials/${material.id}/download`,
       })),
     })
   } catch (error) {

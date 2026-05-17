@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge'
 type Visit = {
   id: string
   path: string
+  page_group?: string | null
   user_agent: string | null
   ip_address: string | null
   created_at: string
@@ -75,7 +76,7 @@ export default function AdminAnalyticsPage() {
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <Activity className="h-6 w-6 text-blue-400" /> Visitor Analytics
         </h1>
-        <p className="text-slate-400 text-sm mt-1">Track admin panel visits and page activity</p>
+        <p className="text-slate-400 text-sm mt-1">Track public page visits across the main site</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -95,7 +96,7 @@ export default function AdminAnalyticsPage() {
             <h2 className="font-semibold">Top Pages</h2>
           </div>
           {pageStats.length === 0 ? (
-            <p className="text-slate-500 text-sm">No visit data yet. Admin visits are recorded automatically.</p>
+            <p className="text-slate-500 text-sm">No visit data yet. Public page visits are recorded automatically.</p>
           ) : (
             <div className="space-y-2">
               {pageStats.map((p) => (
@@ -114,7 +115,7 @@ export default function AdminAnalyticsPage() {
             <h2 className="font-semibold">Recent Visits</h2>
           </div>
           {visits.length === 0 ? (
-            <p className="text-slate-500 text-sm">No recent admin visits recorded.</p>
+            <p className="text-slate-500 text-sm">No recent public visits recorded.</p>
           ) : (
             <div className="space-y-2 max-h-72 overflow-y-auto">
               {visits.slice(0, 20).map((v) => (

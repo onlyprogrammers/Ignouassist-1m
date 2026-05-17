@@ -115,17 +115,27 @@ create table if not exists marketplace_materials (
   user_id uuid references users(id) on delete set null,
   title text not null,
   description text,
-  material_type text not null check (material_type in ('assignment', 'notes', 'book', 'paper', 'other')),
+  material_type text not null check (material_type in ('assignment', 'notes', 'pdf', 'book', 'paper', 'course', 'other')),
   programme text,
   course_code text,
+  subject text,
   semester text,
+  assignment_code text,
+  session text,
+  exam_year text,
+  exam_type text,
+  access_type text not null default 'free' check (access_type in ('free', 'paid', 'subscription', 'premium')),
   price_paise integer not null default 0,
   currency text not null default 'INR',
   file_url text not null,
   preview_url text,
+  thumbnail_url text,
+  tags jsonb not null default '[]'::jsonb,
   seller_name text,
   seller_email text,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  view_count integer not null default 0,
+  download_count integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -143,6 +153,20 @@ create table if not exists download_history (
   file_url text,
   downloaded_at timestamptz not null default now()
 );
+
+create table if not exists material_entitlements (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references users(id) on delete cascade,
+  material_id uuid not null references marketplace_materials(id) on delete cascade,
+  source text not null default 'purchase',
+  stripe_checkout_session_id text,
+  expires_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (user_id, material_id)
+);
+
+create index if not exists material_entitlements_user_idx
+  on material_entitlements (user_id, material_id);
 
 create table if not exists payments (
   id uuid primary key default gen_random_uuid(),
@@ -166,3 +190,37 @@ create table if not exists admin_visits (
 );
 
 alter table marketplace_materials add column if not exists semester text;
+alter table marketplace_materials add column if not exists subject text;
+alter table marketplace_materials add column if not exists assignment_code text;
+alter table marketplace_materials add column if not exists session text;
+alter table marketplace_materials add column if not exists exam_year text;
+alter table marketplace_materials add column if not exists exam_type text;
+alter table marketplace_materials add column if not exists access_type text not null default 'free';
+alter table marketplace_materials add column if not exists thumbnail_url text;
+alter table marketplace_materials add column if not exists tags jsonb not null default '[]'::jsonb;
+alter table marketplace_materials add column if not exists view_count integer not null default 0;
+alter table marketplace_materials add column if not exists download_count integer not null default 0;
+update marketplace_materials set material_type = 'notes' where material_type = 'note';
+update marketplace_materials set material_type = 'paper' where material_type = 'question_paper';
+alter table marketplace_materials drop constraint if exists marketplace_materials_material_type_check;
+alter table marketplace_materials add constraint marketplace_materials_material_type_check
+  check (material_type in ('assignment', 'notes', 'pdf', 'book', 'paper', 'course', 'other'));
+alter table marketplace_materials drop constraint if exists marketplace_materials_access_type_check;
+alter table marketplace_materials add constraint marketplace_materials_access_type_check
+  check (access_type in ('free', 'paid', 'subscription', 'premium'));
+update marketplace_materials
+set access_type = case when price_paise > 0 then 'paid' else 'free' end
+where access_type is null or access_type = '';
+
+create table if not exists page_visits (
+  id uuid primary key default gen_random_uuid(),
+  path text not null,
+  page_group text,
+  referrer text,
+  user_agent text,
+  ip_address text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists page_visits_path_created_idx
+  on page_visits (path, created_at desc);

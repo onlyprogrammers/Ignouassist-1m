@@ -199,7 +199,7 @@ export default async function SemesterNotesPage({
                 reviews={0}
                 downloads={0}
                 description={note.description || ''}
-                image="/placeholder.svg?height=200&width=300"
+                image={note.thumbnail_url || note.preview_url || "/placeholder.svg?height=200&width=300"}
                 category="note"
                 fileUrl={note.file_url}
               />

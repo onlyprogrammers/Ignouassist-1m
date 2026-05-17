@@ -41,7 +41,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
     semester: material.semester,
     materialType: material.material_type,
     pricePaise: material.price_paise,
-    image: material.preview_url,
+    image: material.thumbnail_url || material.preview_url,
   }
 
   return (
@@ -69,10 +69,10 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
             </div>
           )}
 
-          {material.preview_url && (
+          {(material.thumbnail_url || material.preview_url) && (
             <div className="overflow-hidden rounded-xl border bg-gray-50">
               <img
-                src={material.preview_url}
+                src={material.thumbnail_url || material.preview_url || ''}
                 alt={`${material.title} thumbnail`}
                 className="w-full max-h-56 object-cover"
               />
@@ -86,7 +86,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
                   <Eye className="h-3.5 w-3.5" /> PDF Preview
                 </span>
                 <a
-                  href={material.file_url}
+                href={`/api/materials/${material.id}/download`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs text-blue-600 hover:underline flex items-center gap-1"
@@ -110,7 +110,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
             </div>
           )}
 
-          {!material.preview_url && !isFree && (
+          {!material.thumbnail_url && !material.preview_url && !isFree && (
             <div className="aspect-video overflow-hidden rounded-xl border bg-gray-100 flex items-center justify-center">
               <BookOpen className="h-16 w-16 text-gray-300" />
             </div>
@@ -147,7 +147,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
                 <div className="mt-5 space-y-3">
                   {isFree ? (
                     <Button asChild className="w-full bg-green-600 hover:bg-green-700">
-                      <a href={material.file_url} target="_blank" rel="noopener noreferrer">
+                      <a href={`/api/materials/${material.id}/download`} target="_blank" rel="noopener noreferrer">
                         <Download className="h-4 w-4" />
                         Download Free
                       </a>
@@ -161,9 +161,9 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
                     </>
                   )}
 
-                  {material.preview_url && (
+                  {(material.thumbnail_url || material.preview_url) && (
                     <Button asChild variant="outline" className="w-full bg-transparent">
-                      <a href={material.preview_url} target="_blank" rel="noopener noreferrer">
+                      <a href={material.thumbnail_url || material.preview_url || ''} target="_blank" rel="noopener noreferrer">
                         <Eye className="h-4 w-4" />
                         Preview
                       </a>

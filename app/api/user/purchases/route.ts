@@ -12,13 +12,17 @@ export async function GET(request: NextRequest) {
 
   const result = await queryOptional<{
     id: string
+    material_id: string | null
     amount_paise: number
     created_at: string
     status: string
     title: string | null
     file_url: string | null
+    preview_url: string | null
+    thumbnail_url: string | null
   }>(
-    `select p.id, p.amount_paise, p.created_at, p.status, m.title, m.file_url
+    `select p.id, m.id as material_id, p.amount_paise, p.created_at, p.status, m.title, m.file_url,
+            m.preview_url, coalesce(m.thumbnail_url, m.preview_url) as thumbnail_url
      from payments p
      left join marketplace_materials m on m.id = p.material_id
      where p.user_id = $1 and p.status = 'paid'

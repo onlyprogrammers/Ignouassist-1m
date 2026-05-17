@@ -127,7 +127,9 @@ interface DbAssignment {
   programme: string | null
   course_code: string | null
   price_paise: number
-    file_url: string
+  file_url: string
+  preview_url?: string | null
+  thumbnail_url?: string | null
   seller_name: string | null
 }
 
@@ -144,7 +146,7 @@ function dbToAssignment(item: DbAssignment): Assignment {
     reviews: 0,
     downloads: 0,
     description: item.description || "",
-    image: "/placeholder.svg",
+    image: item.thumbnail_url || item.preview_url || "/placeholder.svg",
     category: "assignment",
     fileUrl: item.file_url,
   }

@@ -50,6 +50,13 @@ export default async function ProgramPage({ params }: { params: Promise<{ progra
               {dbAssignments.map((a) => (
                 <article key={a.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition">
                   <div className="flex flex-col gap-3">
+                    <Link href={`/materials/${a.id}`} className="block overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+                      <img
+                        src={a.thumbnail_url || a.preview_url || "/placeholder.svg"}
+                        alt={`${a.title} thumbnail`}
+                        className="h-32 w-full object-cover"
+                      />
+                    </Link>
                     <div>
                       <div className="mb-2 flex flex-wrap gap-2 text-xs text-gray-500">
                         <span className="rounded-md bg-blue-50 px-2 py-1 text-blue-700 font-medium">{a.material_type}</span>
@@ -74,7 +81,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ progra
                         </Link>
                       ) : (
                         <a
-                          href={a.file_url}
+                          href={`/api/materials/${a.id}/download`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"

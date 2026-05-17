@@ -204,7 +204,7 @@ export default async function SemesterAssignmentsPage({
                 reviews={0}
                 downloads={0}
                 description={assignment.description ?? ''}
-                image={assignment.preview_url ?? '/placeholder.svg'}
+                image={assignment.thumbnail_url || assignment.preview_url || '/placeholder.svg'}
                 category="assignment"
                 fileUrl={assignment.file_url}
               />

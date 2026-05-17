@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { queryOptional } from '@/lib/db'
+import { getCurrentSession } from '@/lib/auth-server'
 
 export const runtime = 'nodejs'
+
+type CheckoutMaterial = {
+  id: string
+  title: string
+  price_paise: number
+  currency: string
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -20,26 +28,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Stripe is not configured' }, { status: 503 })
     }
 
-    const materialResult = await queryOptional<{
-      id: string
-      title: string
-      price_paise: number
-      currency: string
-    }>(
+    const materialResult = await queryOptional<CheckoutMaterial>(
       `select id, title, price_paise, currency
        from marketplace_materials
        where id = any($1::uuid[]) and status = 'approved'`,
       [checkoutIds]
     )
 
-    const materials = materialResult?.rows ?? []
+    const materials: CheckoutMaterial[] = materialResult?.rows ?? []
     if (materials.length === 0) {
       return NextResponse.json({ error: 'Material not found' }, { status: 404 })
     }
 
-    const paidMaterials = materials.filter((material) => material.price_paise > 0)
+    const paidMaterials = materials.filter((material: CheckoutMaterial) => material.price_paise > 0)
     if (paidMaterials.length === 0) {
       return NextResponse.json({ free: true, url: '/cart?checkout=free' })
+    }
+
+    const authSession = await getCurrentSession(request)
+    if (!authSession || authSession.userId === 'demo-admin') {
+      return NextResponse.json({ error: 'Please sign in before purchasing paid material' }, { status: 401 })
     }
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin
@@ -49,7 +57,7 @@ export async function POST(request: NextRequest) {
 
     const stripeBody = new URLSearchParams()
     stripeBody.set('mode', 'payment')
-    paidMaterials.forEach((material, index) => {
+    paidMaterials.forEach((material: CheckoutMaterial, index: number) => {
       stripeBody.set(`line_items[${index}][price_data][currency]`, material.currency.toLowerCase())
       stripeBody.set(`line_items[${index}][price_data][product_data][name]`, material.title)
       stripeBody.set(`line_items[${index}][price_data][unit_amount]`, String(material.price_paise))
@@ -57,7 +65,8 @@ export async function POST(request: NextRequest) {
     })
     stripeBody.set('success_url', `${siteUrl}${returnPath}${separator}payment=success&session_id={CHECKOUT_SESSION_ID}`)
     stripeBody.set('cancel_url', `${siteUrl}${returnPath}${separator}payment=cancelled`)
-    stripeBody.set('metadata[materialIds]', paidMaterials.map((material) => material.id).join(','))
+    stripeBody.set('metadata[materialIds]', paidMaterials.map((material: CheckoutMaterial) => material.id).join(','))
+    stripeBody.set('metadata[userId]', authSession.userId)
 
     const stripeResponse = await fetch('https://api.stripe.com/v1/checkout/sessions', {
       method: 'POST',
@@ -75,12 +84,13 @@ export async function POST(request: NextRequest) {
 
     await queryOptional(
       `insert into payments
-        (material_id, stripe_checkout_session_id, amount_paise, currency, status)
-       values ($1, $2, $3, $4, 'created')`,
+        (user_id, material_id, stripe_checkout_session_id, amount_paise, currency, status)
+       values ($1, $2, $3, $4, $5, 'created')`,
       [
+        authSession.userId,
         paidMaterials.length === 1 ? paidMaterials[0].id : null,
         session.id,
-        paidMaterials.reduce((total, material) => total + material.price_paise, 0),
+        paidMaterials.reduce((total: number, material: CheckoutMaterial) => total + material.price_paise, 0),
         paidMaterials[0].currency,
       ]
     )
