@@ -122,7 +122,19 @@ async function runMigrations(client: PoolClient) {
     `alter table users add column if not exists last_login_ip text`,
     `alter table users add column if not exists last_login_user_agent text`,
     `update users set account_status = 'active' where account_status is null`,
-    `create unique index if not exists users_phone_unique_idx on users (phone) where phone is not null and phone <> ''`,
+    `do $$
+    begin
+      if not exists (
+        select 1
+        from users
+        where phone is not null and phone <> ''
+        group by phone
+        having count(*) > 1
+      ) then
+        execute $create_index$create unique index if not exists users_phone_unique_idx on users (phone) where phone is not null and phone <> ''$create_index$;
+      end if;
+    end
+    $$`,
     `create table if not exists auth_verifications (
       id uuid primary key default gen_random_uuid(),
       user_id uuid references users(id) on delete cascade,

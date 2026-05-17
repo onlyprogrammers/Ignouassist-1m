@@ -195,8 +195,8 @@ export default function HeroSlider() {
       {/* Progress Bar */}
       <div className="absolute bottom-0 left-0 w-full h-0.5 bg-slate-700">
         <div
-          className="h-full bg-gradient-to-r from-blue-600 to-blue-400 transition-all duration-[5000ms] ease-linear"
-          style={{ width: `${((currentSlide + 1) / slides.length) * 100}%` }}
+          className="h-full bg-gradient-to-r from-blue-600 to-blue-400 transition-all ease-linear"
+          style={{ width: `${((currentSlide + 1) / slides.length) * 100}%`, transitionDuration: '5000ms' }}
         />
       </div>
     </div>

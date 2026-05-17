@@ -90,6 +90,21 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'First name is required' }, { status: 400 })
   }
 
+  const existing = await queryOptional<{ id: string }>(
+    `select id from users
+     where id <> $1
+       and (
+         ($2 <> '' and phone = $2)
+         or ($3 <> '' and lower(coalesce(enrollment_number, '')) = lower($3))
+       )
+     limit 1`,
+    [session.userId, phone, enrollmentNumber]
+  )
+
+  if (existing?.rows[0]) {
+    return NextResponse.json({ error: 'Another account already uses this mobile or enrollment number' }, { status: 409 })
+  }
+
   const updated = await queryOptional<{ id: string }>(
     `update users
      set first_name = $1,

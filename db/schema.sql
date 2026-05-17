@@ -22,9 +22,19 @@ create table if not exists users (
   updated_at timestamptz not null default now()
 );
 
-create unique index if not exists users_phone_unique_idx
-  on users (phone)
-  where phone is not null and phone <> '';
+do $$
+begin
+  if not exists (
+    select 1
+    from users
+    where phone is not null and phone <> ''
+    group by phone
+    having count(*) > 1
+  ) then
+    execute $create_index$create unique index if not exists users_phone_unique_idx on users (phone) where phone is not null and phone <> ''$create_index$;
+  end if;
+end
+$$;
 
 create table if not exists auth_verifications (
   id uuid primary key default gen_random_uuid(),

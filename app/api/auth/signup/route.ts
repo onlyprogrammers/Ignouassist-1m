@@ -90,7 +90,7 @@ export async function POST(request: NextRequest) {
     })
   } catch (error: any) {
     if (error?.code === '23505') {
-      return NextResponse.json({ error: 'Account already exists for this email or enrollment number' }, { status: 409 })
+      return NextResponse.json({ error: 'Account already exists for this email, mobile, or enrollment number' }, { status: 409 })
     }
 
     console.error('Signup failed:', error)
