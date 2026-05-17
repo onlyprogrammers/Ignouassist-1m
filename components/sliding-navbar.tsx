@@ -10,6 +10,7 @@ import Image from "next/image"
 import fulllogo from '@/components/images/logos/fulllogo.png'
 import shortlogo from '@/components/images/logos/shortlogo.png'
 import { readCart } from "@/components/material-actions"
+import { useAuth } from "@/components/auth-provider"
 
 import {
   DropdownMenu,
@@ -37,13 +38,6 @@ import {
   Settings,
 } from "lucide-react"
 
-type SessionUser = {
-  userId: string
-  email: string
-  role: string
-  exp: number
-}
-
 type NavItem = {
   href: string
   label: string
@@ -53,16 +47,9 @@ type NavItem = {
 
 export function SlidingNavbar() {
   const [isOpen, setIsOpen] = useState(false)
-  const [user, setUser] = useState<SessionUser | null>(null)
+  const { user, setUser } = useAuth()
   const [cartCount, setCartCount] = useState(0)
   const router = useRouter()
-
-  useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => r.json())
-      .then((data) => setUser(data.user ?? null))
-      .catch(() => setUser(null))
-  }, [])
 
   useEffect(() => {
     const updateCartCount = () => setCartCount(readCart().length)

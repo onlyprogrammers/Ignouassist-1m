@@ -11,6 +11,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { pdfFileToThumbnailFile } from '@/lib/pdf-thumbnail-client'
+import { useAuth } from '@/components/auth-provider'
 
 type Material = {
   id: string
@@ -197,7 +199,8 @@ export function MaterialsClient() {
   const [message, setMessage] = useState<{ text: string; type: 'info' | 'error' | 'success' }>({ text: '', type: 'info' })
 
   // ── auth + my materials ──
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean | null>(null)
+  const { user, loading: authLoading } = useAuth()
+  const isLoggedIn = authLoading ? null : Boolean(user)
   const [myMaterials, setMyMaterials] = useState<Material[]>([])
   const [myMaterialsLoading, setMyMaterialsLoading] = useState(false)
 
@@ -206,14 +209,8 @@ export function MaterialsClient() {
   const effectiveThumbnail = thumbnailUrl
 
   useEffect(() => {
-    fetch('/api/auth/me')
-      .then((r) => r.json())
-      .then((data) => {
-        setIsLoggedIn(!!data.user)
-        if (data.user) loadMyMaterials()
-      })
-      .catch(() => setIsLoggedIn(false))
-  }, [])
+    if (user) loadMyMaterials()
+  }, [user])
 
   async function loadMyMaterials() {
     setMyMaterialsLoading(true)
@@ -276,6 +273,18 @@ export function MaterialsClient() {
     return String(presignData.fileUrl)
   }
 
+  async function generateThumbnailFromPdfFile(file: File) {
+    setGeneratingThumb(true)
+    try {
+      const thumbFile = await pdfFileToThumbnailFile(file)
+      const url = await uploadToStorage(thumbFile)
+      setThumbnailUrl(url)
+      return url
+    } finally {
+      setGeneratingThumb(false)
+    }
+  }
+
   async function generateThumbnailFromUrl(pdfUrl: string) {
     setGeneratingThumb(true)
     try {
@@ -285,25 +294,87 @@ export function MaterialsClient() {
         body: JSON.stringify({ pdfUrl }),
       })
       const data = await res.json()
-      if (res.ok && data.thumbnailUrl) setThumbnailUrl(data.thumbnailUrl)
+      if (res.ok && data.thumbnailUrl) {
+        setThumbnailUrl(data.thumbnailUrl)
+        return data.thumbnailUrl as string
+      }
     } catch {
     } finally {
       setGeneratingThumb(false)
     }
+    return null
+  }
+
+  async function uploadPdfWithThumbnail(
+    file: File,
+    onProgress?: (pct: number) => void,
+  ): Promise<{ fileUrl: string; thumbnailUrl: string | null }> {
+    const formData = new FormData()
+    formData.append('file', file)
+
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest()
+      xhr.open('POST', '/api/uploads/direct')
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable && onProgress) {
+          onProgress(Math.round((event.loaded / event.total) * 100))
+        }
+      }
+      xhr.onload = () => {
+        try {
+          const data = JSON.parse(xhr.responseText)
+          if (xhr.status >= 200 && xhr.status < 300) {
+            resolve({
+              fileUrl: String(data.fileUrl),
+              thumbnailUrl: data.thumbnailUrl ? String(data.thumbnailUrl) : null,
+            })
+            return
+          }
+          reject(new Error(data.error || 'Upload failed'))
+        } catch {
+          reject(new Error('Upload failed'))
+        }
+      }
+      xhr.onerror = () => reject(new Error('Network error during file upload.'))
+      xhr.send(formData)
+    })
   }
 
   async function handleFileChange(file: File) {
     try {
       setUploading(true)
       setUploadProgress(0)
+      setThumbnailUrl('')
       setMessage({ text: 'Uploading file…', type: 'info' })
+
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        setMessage({ text: 'Uploading PDF and generating thumbnail from first page…', type: 'info' })
+        const { fileUrl, thumbnailUrl } = await uploadPdfWithThumbnail(file, setUploadProgress)
+        setFileUrl(fileUrl)
+        setUploadProgress(100)
+
+        if (thumbnailUrl) {
+          setThumbnailUrl(thumbnailUrl)
+          setMessage({ text: 'PDF and thumbnail uploaded successfully.', type: 'success' })
+        } else {
+          setMessage({ text: 'PDF uploaded. Creating thumbnail…', type: 'info' })
+          let thumb = await generateThumbnailFromPdfFile(file).catch(() => null)
+          if (!thumb) {
+            thumb = await generateThumbnailFromUrl(fileUrl)
+          }
+          setMessage({
+            text: thumb
+              ? 'PDF and thumbnail ready.'
+              : 'PDF uploaded (add a thumbnail manually if needed).',
+            type: thumb ? 'success' : 'info',
+          })
+        }
+        return
+      }
+
       const uploadedUrl = await uploadToStorage(file, setUploadProgress)
       setFileUrl(uploadedUrl)
       setUploadProgress(100)
-      if (file.type === 'application/pdf') {
-        setMessage({ text: 'File uploaded. Generating thumbnail…', type: 'info' })
-        await generateThumbnailFromUrl(uploadedUrl)
-      }
       setMessage({ text: 'File uploaded successfully.', type: 'success' })
     } catch (err: any) {
       setMessage({ text: err?.message || 'Upload failed. Please try again.', type: 'error' })
@@ -384,8 +455,13 @@ export function MaterialsClient() {
       setResolvedFileUrl(data.fileUrl)
       setPreviewEmbedUrl(null)
       setIsGoogleDrive(false)
-      if (!thumbnailUrl && data.thumbnailUrl) setThumbnailUrl(data.thumbnailUrl)
-      setMessage({ text: 'PDF uploaded to our storage successfully.', type: 'success' })
+      if (data.thumbnailUrl) setThumbnailUrl(data.thumbnailUrl)
+      setMessage({
+        text: data.thumbnailUrl
+          ? 'PDF uploaded with thumbnail preview.'
+          : 'PDF uploaded to our storage successfully.',
+        type: 'success',
+      })
     } catch {
       setMessage({ text: 'Failed to upload PDF from link', type: 'error' })
     } finally {
@@ -649,7 +725,7 @@ export function MaterialsClient() {
 
                 <div className="space-y-2">
                   <Label htmlFor="thumbnailFile" className="inline-flex items-center gap-1.5">
-                    <ImageIcon className="h-4 w-4" /> Thumbnail image
+                    <ImageIcon className="h-4 w-4" /> Thumbnail image <span className="text-xs font-normal text-gray-500">(auto-created from PDF page 1)</span>
                     <span className="text-xs font-normal text-gray-400">(optional — auto-generated if empty)</span>
                   </Label>
                   <input

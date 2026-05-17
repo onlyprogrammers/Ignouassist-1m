@@ -15,6 +15,33 @@ export function isGoogleOAuthConfigured() {
   return true
 }
 
-export function getGoogleOAuthRedirectUri(origin: string) {
-  return `${origin.replace(/\/$/, '')}/api/auth/google/callback`
+function isLocalOrigin(origin: string) {
+  try {
+    const { hostname } = new URL(origin)
+    return hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.localhost')
+  } catch {
+    return false
+  }
+}
+
+/** Canonical origin for Google OAuth redirect_uri (must match Google Cloud Console exactly). */
+export function getGoogleOAuthRedirectOrigin(requestOrigin: string) {
+  if (isLocalOrigin(requestOrigin)) {
+    return requestOrigin.replace(/\/$/, '')
+  }
+
+  const configured =
+    process.env.GOOGLE_OAUTH_REDIRECT_ORIGIN?.trim() ||
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    process.env.APP_URL?.trim()
+
+  if (configured) {
+    return configured.replace(/\/$/, '')
+  }
+
+  return requestOrigin.replace(/\/$/, '')
+}
+
+export function getGoogleOAuthRedirectUri(requestOrigin: string) {
+  return `${getGoogleOAuthRedirectOrigin(requestOrigin)}/api/auth/google/callback`
 }

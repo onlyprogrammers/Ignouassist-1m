@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createSessionToken, verifyPassword } from '@/lib/auth'
-import { createAuthSession, recordAccountActivity, setSessionCookie } from '@/lib/auth-server'
+import { createAuthSession, setSessionCookie } from '@/lib/auth-server'
 import { queryOptional } from '@/lib/db'
+import { userRowToAuthUser, type UserRow } from '@/lib/users'
 
 export const runtime = 'nodejs'
 
@@ -26,26 +27,20 @@ export async function POST(request: NextRequest) {
       setSessionCookie(
         response,
         createSessionToken({ userId: 'demo-admin', email: demoEmail, role: 'admin', verified: true }, 60 * 60 * 24),
-        60 * 60 * 24
+        60 * 60 * 24,
       )
       return response
     }
 
-    const result = await queryOptional<{
-      id: string
-      email: string
-      role: string
-      password_hash: string | null
-      account_status: string
-      email_verified_at: string | null
-    }>(
-      `select id, email, role, password_hash, account_status, email_verified_at
+    const result = await queryOptional<UserRow & { password_hash: string | null }>(
+      `select id, first_name, last_name, email, phone, enrollment_number, programme, role,
+              password_hash, account_status, email_verified_at, auth_provider
        from users
        where lower(email) = $1
           or lower(coalesce(enrollment_number, '')) = $1
           or coalesce(phone, '') = $1
        limit 1`,
-      [login]
+      [login],
     )
 
     const user = result?.rows[0]
@@ -53,24 +48,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid login details' }, { status: 401 })
     }
 
-    if (user.account_status !== 'active' || !user.email_verified_at) {
-      await recordAccountActivity(user.id, 'login_blocked_unverified', request)
-      return NextResponse.json(
-        {
-          error: 'Please verify your email before signing in.',
-          verificationRequired: true,
-          email: user.email,
-        },
-        { status: 403 }
-      )
+    if (user.account_status === 'suspended') {
+      return NextResponse.json({ error: 'This account has been suspended. Contact support.' }, { status: 403 })
     }
 
+    const authUser = userRowToAuthUser(user)
     const response = NextResponse.json({
       success: true,
-      user: { id: user.id, email: user.email, role: user.role, verified: true },
+      user: {
+        id: authUser.id,
+        email: authUser.email,
+        role: authUser.role,
+        verified: authUser.verified,
+      },
     })
 
-    const { token } = await createAuthSession({ id: user.id, email: user.email, role: user.role, verified: true }, request)
+    const { token } = await createAuthSession(authUser, request)
     setSessionCookie(response, token)
 
     return response

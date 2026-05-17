@@ -15,6 +15,7 @@
     "@aws-sdk/client-s3": "^3.948.0",
     "@aws-sdk/rds-signer": "^3.948.0",
     "@aws-sdk/s3-request-presigner": "^3.948.0",
+    "@napi-rs/canvas": "^0.1.68",
     "@hookform/resolvers": "^3.9.1",
     "@radix-ui/react-accordion": "1.2.2",
     "@radix-ui/react-alert-dialog": "1.1.4",

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { uploadPdfThumbnail } from '@/lib/s3-storage'
 
 export const runtime = 'nodejs'
 export const maxDuration = 30
@@ -181,25 +182,7 @@ export async function POST(request: NextRequest) {
     }))
 
     const fileUrl = `https://${bucket}.s3.${region}.amazonaws.com/${key}`
-
-    // Generate thumbnail from the uploaded PDF
-    let thumbnailUrl: string | null = null
-    try {
-      const thumbRes = await fetch(
-        `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/api/uploads/thumbnail`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pdfUrl: fileUrl }),
-        }
-      )
-      const thumbData = await thumbRes.json()
-      if (thumbRes.ok && thumbData.thumbnailUrl) {
-        thumbnailUrl = thumbData.thumbnailUrl
-      }
-    } catch {
-      // thumbnail generation is best-effort
-    }
+    const thumbnailUrl = await uploadPdfThumbnail(pdfBuffer)
 
     return NextResponse.json({ fileUrl, thumbnailUrl })
   } catch (error) {

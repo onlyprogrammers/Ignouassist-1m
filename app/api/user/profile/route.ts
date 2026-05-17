@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getCurrentSession } from '@/lib/auth-server'
+import { createSessionToken, hashToken } from '@/lib/auth'
+import {
+  authUserToSessionPayload,
+  getCurrentSession,
+  SESSION_MAX_AGE_SECONDS,
+  setSessionCookie,
+} from '@/lib/auth-server'
 import { queryOptional } from '@/lib/db'
+import { getUserById, userRowToAuthUser } from '@/lib/users'
 
 export const runtime = 'nodejs'
 
@@ -107,5 +114,22 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: 'Profile update failed' }, { status: 500 })
   }
 
-  return NextResponse.json({ success: true })
+  const row = await getUserById(session.userId)
+  const response = NextResponse.json({ success: true })
+
+  if (row && session.sessionId) {
+    const token = createSessionToken(
+      authUserToSessionPayload(userRowToAuthUser(row), session.sessionId),
+      SESSION_MAX_AGE_SECONDS,
+    )
+    await queryOptional(
+      `update user_sessions
+       set token_hash = $2, last_seen_at = now()
+       where id = $1 and revoked_at is null`,
+      [session.sessionId, hashToken(token)],
+    )
+    setSessionCookie(response, token)
+  }
+
+  return response
 }

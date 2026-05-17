@@ -11,34 +11,20 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { GoogleAuthButton } from '@/components/google-auth-button'
+import { useAuth } from '@/components/auth-provider'
 
 export default function SignUpPage() {
   const router = useRouter()
+  const { user, loading: authLoading } = useAuth()
   const [programme, setProgramme] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
-  const [checkingSession, setCheckingSession] = useState(true)
 
   useEffect(() => {
-    let active = true
-    fetch('/api/auth/me')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!active) return
-        if (data.user) {
-          router.replace('/')
-          return
-        }
-        setCheckingSession(false)
-      })
-      .catch(() => {
-        if (active) setCheckingSession(false)
-      })
-
-    return () => {
-      active = false
+    if (!authLoading && user) {
+      router.replace('/')
     }
-  }, [router])
+  }, [authLoading, user, router])
 
   async function submit(formData: FormData) {
     const password = String(formData.get('password') || '')
@@ -81,7 +67,7 @@ export default function SignUpPage() {
     router.push(target)
   }
 
-  if (checkingSession) {
+  if (authLoading || user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-50 to-white p-4 text-gray-600">
         <Loader2 className="mr-2 h-5 w-5 animate-spin" />

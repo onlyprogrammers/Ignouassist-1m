@@ -32,8 +32,9 @@ function VerifyEmailContent() {
 
     fetch(`/api/auth/verify-email?token=${encodeURIComponent(token)}`)
       .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
-      .then(({ ok, data }) => {
+      .then(async ({ ok, data }) => {
         if (ok) {
+          await fetch('/api/auth/refresh', { method: 'POST' })
           router.replace('/profile')
           return
         }
@@ -56,6 +57,7 @@ function VerifyEmailContent() {
       setMessage(data.error || 'Verification failed')
       return
     }
+    await fetch('/api/auth/refresh', { method: 'POST' })
     router.push('/profile')
   }
 

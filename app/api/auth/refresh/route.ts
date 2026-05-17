@@ -1,7 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createSessionToken, hashToken } from '@/lib/auth'
-import { getCurrentSession, SESSION_MAX_AGE_SECONDS, setSessionCookie } from '@/lib/auth-server'
+import { createSessionToken, hashToken, readSessionToken } from '@/lib/auth'
+import {
+  authUserToSessionPayload,
+  getCurrentSession,
+  SESSION_MAX_AGE_SECONDS,
+  sessionPayloadToPublicUser,
+  setSessionCookie,
+} from '@/lib/auth-server'
 import { queryOptional } from '@/lib/db'
+import { getUserById, userRowToAuthUser } from '@/lib/users'
 
 export const runtime = 'nodejs'
 
@@ -11,16 +18,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const token = createSessionToken(
-    {
-      userId: session.userId,
-      email: session.email,
-      role: session.role,
-      sessionId: session.sessionId,
-      verified: session.verified,
-    },
-    SESSION_MAX_AGE_SECONDS
-  )
+  const row = session.userId === 'demo-admin' ? null : await getUserById(session.userId)
+  const payload = row
+    ? authUserToSessionPayload(userRowToAuthUser(row), session.sessionId || '')
+    : {
+        userId: session.userId,
+        email: session.email,
+        role: session.role,
+        sessionId: session.sessionId,
+        verified: session.verified,
+        firstName: session.firstName,
+        lastName: session.lastName,
+        programme: session.programme,
+        enrollmentNumber: session.enrollmentNumber,
+        authProvider: session.authProvider,
+      }
+
+  const token = createSessionToken(payload, SESSION_MAX_AGE_SECONDS)
 
   if (session.sessionId) {
     await queryOptional(
@@ -31,7 +45,11 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const response = NextResponse.json({ success: true })
+  const refreshed = readSessionToken(token)
+  const response = NextResponse.json({
+    success: true,
+    user: refreshed ? sessionPayloadToPublicUser(refreshed) : null,
+  })
   setSessionCookie(response, token)
   return response
 }

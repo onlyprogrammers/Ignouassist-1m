@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Loader2, Mail, Phone, Hash, BookOpen, CreditCard, Download, ShieldCheck } from "lucide-react"
+import { EmailVerificationCard } from "@/components/email-verification-card"
 
 type UserProfile = {
   id: string

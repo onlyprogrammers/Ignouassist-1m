@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { GoogleAuthButton } from '@/components/google-auth-button'
+import { useAuth } from '@/components/auth-provider'
 
 export default function SignInPage() {
   return (
@@ -22,32 +23,15 @@ export default function SignInPage() {
 function SignInContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
+  const { user, loading: authLoading, refresh } = useAuth()
   const [message, setMessage] = useState('')
-  const [verificationEmail, setVerificationEmail] = useState('')
   const [loading, setLoading] = useState(false)
-  const [resending, setResending] = useState(false)
-  const [checkingSession, setCheckingSession] = useState(true)
 
   useEffect(() => {
-    let active = true
-    fetch('/api/auth/me')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!active) return
-        if (data.user) {
-          router.replace('/')
-          return
-        }
-        setCheckingSession(false)
-      })
-      .catch(() => {
-        if (active) setCheckingSession(false)
-      })
-
-    return () => {
-      active = false
+    if (!authLoading && user) {
+      router.replace(user.role === 'admin' ? '/admin' : '/')
     }
-  }, [router])
+  }, [authLoading, user, router])
 
   useEffect(() => {
     const error = searchParams.get('error')
@@ -75,30 +59,20 @@ function SignInContent() {
 
     if (!response.ok) {
       setMessage(data.error || 'Sign in failed')
-      setVerificationEmail(data.verificationRequired ? data.email || String(formData.get('login') || '') : '')
       return
     }
 
+    await fetch('/api/auth/refresh', { method: 'POST' })
+    await refresh()
     router.push(data.user?.role === 'admin' ? '/admin' : '/')
+    router.refresh()
   }
 
-  async function resendVerification() {
-    setResending(true)
-    const response = await fetch('/api/auth/resend-verification', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: verificationEmail }),
-    })
-    const data = await response.json()
-    setResending(false)
-    setMessage(data.devVerificationUrl || data.message || data.error || 'Verification email sent.')
-  }
-
-  if (checkingSession) {
+  if (authLoading || user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-blue-50 to-white p-4 text-gray-600">
         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-        Checking your account...
+        Signing you in...
       </div>
     )
   }
@@ -146,11 +120,6 @@ function SignInContent() {
             <GoogleAuthButton />
 
             {message && <p className="break-words text-sm text-red-600">{message}</p>}
-            {verificationEmail && (
-              <Button type="button" variant="ghost" disabled={resending} onClick={resendVerification} className="w-full">
-                {resending ? 'Sending...' : 'Resend verification'}
-              </Button>
-            )}
           </form>
 
           <div className="mt-4 text-center text-sm">

@@ -8,6 +8,11 @@ export type SessionPayload = {
   role: string
   sessionId?: string
   verified?: boolean
+  firstName?: string
+  lastName?: string
+  programme?: string
+  enrollmentNumber?: string
+  authProvider?: string
   exp: number
 }
 

@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { readTemporaryToken } from '@/lib/auth'
-import { createAuthSession, recordAccountActivity, setSessionCookie } from '@/lib/auth-server'
-import { queryOptional } from '@/lib/db'
+import { createAuthSession, setSessionCookie } from '@/lib/auth-server'
 import { getGoogleOAuthRedirectUri, isGoogleOAuthConfigured } from '@/lib/google-auth'
+import { upsertGoogleUser, userRowToAuthUser } from '@/lib/users'
 
 export const runtime = 'nodejs'
 
@@ -76,58 +76,15 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL('/signin?error=google_email_unverified', request.url))
     }
 
-    const email = identity.email.toLowerCase()
-    const existing = await queryOptional<{
-      id: string
-      email: string
-      role: string
-      account_status: string
-    }>(
-      `select id, email, role, account_status
-       from users
-       where google_sub = $1 or lower(email) = $2
-       limit 1`,
-      [identity.sub, email]
-    )
-
-    let user = existing?.rows[0]
-    if (user) {
-      await queryOptional(
-        `update users
-         set google_sub = coalesce(google_sub, $2),
-             auth_provider = case when auth_provider = 'credentials' then 'credentials_google' else auth_provider end,
-             account_status = 'active',
-             email_verified_at = coalesce(email_verified_at, now()),
-             updated_at = now()
-         where id = $1`,
-        [user.id, identity.sub]
-      )
-      user = { ...user, account_status: 'active' }
-    } else {
-      const created = await queryOptional<{ id: string; email: string; role: string; account_status: string }>(
-        `insert into users
-          (first_name, last_name, email, password_hash, role, account_status, email_verified_at, auth_provider, google_sub)
-         values ($1, $2, $3, null, 'student', 'active', now(), 'google', $4)
-         returning id, email, role, account_status`,
-        [
-          identity.given_name || identity.name?.split(' ')[0] || 'Student',
-          identity.family_name || null,
-          email,
-          identity.sub,
-        ]
-      )
-      user = created?.rows[0]
-    }
-
+    const user = await upsertGoogleUser(identity)
     if (!user) {
-      throw new Error('Google account could not be created')
+      throw new Error('Google account could not be saved')
     }
 
     const returnTo = state.returnTo?.startsWith('/') && !state.returnTo.startsWith('//') ? state.returnTo : '/'
     const response = NextResponse.redirect(new URL(returnTo, request.url))
-    const { token } = await createAuthSession({ id: user.id, email: user.email, role: user.role, verified: true }, request)
+    const { token } = await createAuthSession(userRowToAuthUser(user), request)
     setSessionCookie(response, token)
-    await recordAccountActivity(user.id, 'google_login', request)
     return response
   } catch (error) {
     console.error('Google login failed:', error)

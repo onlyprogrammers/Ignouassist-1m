@@ -10,6 +10,23 @@ export type AuthenticatedUser = {
   email: string
   role: string
   verified?: boolean
+  firstName?: string
+  lastName?: string | null
+  programme?: string | null
+  enrollmentNumber?: string | null
+  authProvider?: string
+}
+
+export type PublicSessionUser = {
+  userId: string
+  email: string
+  role: string
+  verified: boolean
+  firstName?: string
+  lastName?: string | null
+  programme?: string | null
+  enrollmentNumber?: string | null
+  authProvider?: string
 }
 
 function getClientIp(request: NextRequest) {
@@ -22,6 +39,35 @@ function getClientIp(request: NextRequest) {
 
 function getUserAgent(request: NextRequest) {
   return request.headers.get('user-agent') || null
+}
+
+export function sessionPayloadToPublicUser(session: SessionPayload): PublicSessionUser {
+  return {
+    userId: session.userId,
+    email: session.email,
+    role: session.role,
+    verified: session.verified ?? true,
+    firstName: session.firstName,
+    lastName: session.lastName,
+    programme: session.programme,
+    enrollmentNumber: session.enrollmentNumber,
+    authProvider: session.authProvider,
+  }
+}
+
+export function authUserToSessionPayload(user: AuthenticatedUser, sessionId: string): Omit<SessionPayload, 'exp'> {
+  return {
+    userId: user.id,
+    email: user.email,
+    role: user.role,
+    sessionId,
+    verified: user.verified ?? true,
+    firstName: user.firstName,
+    lastName: user.lastName ?? undefined,
+    programme: user.programme ?? undefined,
+    enrollmentNumber: user.enrollmentNumber ?? undefined,
+    authProvider: user.authProvider,
+  }
 }
 
 export function setSessionCookie(response: NextResponse, token: string, maxAge = SESSION_MAX_AGE_SECONDS) {
@@ -38,60 +84,60 @@ export async function recordAccountActivity(
   userId: string,
   eventType: string,
   request: NextRequest,
-  metadata: Record<string, unknown> = {}
+  metadata: Record<string, unknown> = {},
 ) {
   await queryOptional(
     `insert into account_activity (user_id, event_type, ip_address, user_agent, metadata)
      values ($1, $2, $3, $4, $5)`,
-    [userId, eventType, getClientIp(request), getUserAgent(request), metadata]
+    [userId, eventType, getClientIp(request), getUserAgent(request), metadata],
   )
+}
+
+function scheduleLoginSideEffects(userId: string, request: NextRequest, sessionId: string) {
+  void Promise.all([
+    queryOptional(
+      `update users
+       set last_login_at = now(),
+           last_login_ip = $2,
+           last_login_user_agent = $3,
+           updated_at = now()
+       where id = $1`,
+      [userId, getClientIp(request), getUserAgent(request)],
+    ),
+    recordAccountActivity(userId, 'login', request, { sessionId }),
+  ]).catch((error) => {
+    console.error('Login side effects failed:', error)
+  })
 }
 
 export async function createAuthSession(user: AuthenticatedUser, request: NextRequest, maxAge = SESSION_MAX_AGE_SECONDS) {
   const sessionId = crypto.randomUUID()
   const expiresAt = new Date(Date.now() + maxAge * 1000)
-  const token = createSessionToken(
-    {
-      userId: user.id,
-      email: user.email,
-      role: user.role,
-      sessionId,
-      verified: user.verified ?? true,
-    },
-    maxAge
-  )
+  const token = createSessionToken(authUserToSessionPayload(user, sessionId), maxAge)
 
   await queryOptional(
     `insert into user_sessions
       (id, user_id, token_hash, ip_address, user_agent, expires_at)
      values ($1, $2, $3, $4, $5, $6)`,
-    [sessionId, user.id, hashToken(token), getClientIp(request), getUserAgent(request), expiresAt]
+    [sessionId, user.id, hashToken(token), getClientIp(request), getUserAgent(request), expiresAt],
   )
 
-  await queryOptional(
-    `update users
-     set last_login_at = now(),
-         last_login_ip = $2,
-         last_login_user_agent = $3,
-         updated_at = now()
-     where id = $1`,
-    [user.id, getClientIp(request), getUserAgent(request)]
-  )
-
-  await recordAccountActivity(user.id, 'login', request, { sessionId })
+  scheduleLoginSideEffects(user.id, request, sessionId)
   return { token, sessionId, expiresAt }
 }
 
+/** Fast path: signed session cookie only (no DB round-trip). */
 export async function getCurrentSession(request: NextRequest): Promise<SessionPayload | null> {
+  return readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
+}
+
+/** Validates session row in DB — use for logout / sensitive actions only. */
+export async function getValidatedSession(request: NextRequest): Promise<SessionPayload | null> {
   const token = request.cookies.get(SESSION_COOKIE)?.value
   const session = readSessionToken(token)
   if (!session) return null
 
-  if (session.userId === 'demo-admin') {
-    return session
-  }
-
-  if (!session.sessionId) {
+  if (session.userId === 'demo-admin' || !session.sessionId) {
     return session
   }
 
@@ -103,14 +149,21 @@ export async function getCurrentSession(request: NextRequest): Promise<SessionPa
        and revoked_at is null
        and expires_at > now()
      limit 1`,
-    [session.sessionId, hashToken(token || '')]
+    [session.sessionId, hashToken(token || '')],
   )
 
   if (!result?.rows[0]) {
     return null
   }
 
-  await queryOptional(`update user_sessions set last_seen_at = now() where id = $1`, [session.sessionId])
+  void queryOptional(
+    `update user_sessions
+     set last_seen_at = now()
+     where id = $1
+       and last_seen_at < now() - interval '15 minutes'`,
+    [session.sessionId],
+  )
+
   return session
 }
 
@@ -119,7 +172,7 @@ export async function revokeSession(sessionId: string, userId: string, reason = 
     `update user_sessions
      set revoked_at = now(), revoked_reason = $3
      where id = $1 and user_id = $2 and revoked_at is null`,
-    [sessionId, userId, reason]
+    [sessionId, userId, reason],
   )
 }
 
@@ -128,6 +181,6 @@ export async function revokeAllUserSessions(userId: string, reason = 'security')
     `update user_sessions
      set revoked_at = now(), revoked_reason = $2
      where user_id = $1 and revoked_at is null`,
-    [userId, reason]
+    [userId, reason],
   )
 }
