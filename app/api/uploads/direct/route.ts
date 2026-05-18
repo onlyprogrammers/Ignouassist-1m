@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     const folder = contentType.startsWith('image/') ? 'thumbnails' : 'materials'
     const key = `${folder}/${Date.now()}-${safeName}`
 
-    const fileUrl = await uploadBufferToS3(config, key, buffer, contentType)
+    const fileUrl = await uploadBufferToS3(config, key, buffer, contentType, { publicUrl: folder !== 'thumbnails' })
 
     let thumbnailUrl: string | null = null
     if (contentType === 'application/pdf') {

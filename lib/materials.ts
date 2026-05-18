@@ -1,4 +1,14 @@
 import { DbMaterial, QueryValue, queryOptional } from '@/lib/db'
+import { thumbnailProxyUrl } from '@/lib/s3-storage'
+
+function normalizeThumbnailUrl<T extends { thumbnail_url?: string | null; preview_url?: string | null }>(row: T): T {
+  const thumbnailUrl = thumbnailProxyUrl(row.thumbnail_url || row.preview_url)
+  return thumbnailUrl && thumbnailUrl !== row.thumbnail_url ? { ...row, thumbnail_url: thumbnailUrl } : row
+}
+
+function normalizeThumbnailRows<T extends { thumbnail_url?: string | null; preview_url?: string | null }>(rows: T[]) {
+  return rows.map(normalizeThumbnailUrl)
+}
 
 export type MaterialInput = {
   title: string
@@ -65,7 +75,7 @@ export async function getMaterialListings(
     params
   )
 
-  return result?.rows ?? []
+  return normalizeThumbnailRows<DbMaterial>(result?.rows ?? [])
 }
 
 export async function getMaterialById(id: string, status = 'approved') {
@@ -83,7 +93,7 @@ export async function getMaterialById(id: string, status = 'approved') {
     params
   )
 
-  return result?.rows[0] ?? null
+  return result?.rows[0] ? normalizeThumbnailUrl(result.rows[0]) : null
 }
 
 export async function getMaterialsByIds(ids: string[], status = 'approved') {
@@ -104,7 +114,7 @@ export async function getMaterialsByIds(ids: string[], status = 'approved') {
     params
   )
 
-  return result?.rows ?? []
+  return normalizeThumbnailRows<DbMaterial>(result?.rows ?? [])
 }
 
 export async function getMaterialCountsByProgramme(programme: string, materialType?: string) {
@@ -229,7 +239,7 @@ export async function searchMaterialListings(query: string, options: MaterialSea
     new Promise<null>(resolve => setTimeout(() => resolve(null), options.timeoutMs ?? 3500)),
   ])
 
-  return result?.rows ?? []
+  return normalizeThumbnailRows<DbMaterial>(result?.rows ?? [])
 }
 
 export async function getDistinctDbSemesters(programme: string, materialType?: string) {
