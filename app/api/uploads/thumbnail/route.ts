@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
 
     const jpegBuffer = await renderPdfFirstPageJpeg(pdfBuffer)
     const key = `thumbnails/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
-    const thumbnailUrl = await uploadBufferToS3(config, key, jpegBuffer, 'image/jpeg')
+    const thumbnailUrl = await uploadBufferToS3(config, key, jpegBuffer, 'image/jpeg', { publicUrl: false })
 
     return NextResponse.json({ thumbnailUrl })
   } catch (error) {
