@@ -32,16 +32,39 @@ export function storedFileUrl(key: string) {
   return `/api/uploads/file?key=${encodeURIComponent(key)}`
 }
 
-export function thumbnailProxyUrl(source: string | null | undefined) {
-  if (!source) return source ?? null
+function extractThumbnailKeyFromOwnedUrl(source: string, config: S3StorageConfig | null) {
+  if (!config) return null
 
   try {
     const url = new URL(source)
-    const key = url.pathname.replace(/^\/+/, '')
-    if (key.startsWith('thumbnails/')) return storedFileUrl(key)
+    const pathKey = url.pathname.replace(/^\/+/, '')
+
+    const virtualHost = `${config.bucket}.s3.${config.region}.amazonaws.com`
+    if (url.hostname === virtualHost && pathKey.startsWith('thumbnails/')) return pathKey
+
+    const genericHost = `${config.bucket}.s3.amazonaws.com`
+    if (url.hostname === genericHost && pathKey.startsWith('thumbnails/')) return pathKey
+
+    const pathStyleHosts = new Set([`s3.${config.region}.amazonaws.com`, 's3.amazonaws.com'])
+    if (pathStyleHosts.has(url.hostname) && pathKey.startsWith(`${config.bucket}/thumbnails/`)) {
+      return pathKey.slice(config.bucket.length + 1)
+    }
   } catch {
-    // Already a relative URL or data URL.
+    return null
   }
+
+  return null
+}
+
+export function thumbnailProxyUrl(source: string | null | undefined) {
+  if (!source) return source ?? null
+  if (source.startsWith('/api/uploads/file?')) return source
+
+  if (source.startsWith('thumbnails/')) return storedFileUrl(source)
+
+  const config = getS3StorageConfig()
+  const ownedKey = extractThumbnailKeyFromOwnedUrl(source, config)
+  if (ownedKey) return storedFileUrl(ownedKey)
 
   return source
 }
