@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
 import { queryOptional } from '@/lib/db'
-import { hydrateMissingThumbnails } from '@/lib/materials'
 import { thumbnailProxyUrl } from '@/lib/s3-storage'
 
 export const runtime = 'nodejs'
@@ -47,10 +46,8 @@ export async function GET(request: NextRequest) {
      from marketplace_materials order by created_at desc limit 200`
   )
 
-  const hydrated = await hydrateMissingThumbnails(result?.rows || [])
-
   return NextResponse.json({
-    materials: hydrated.map((material: { thumbnail_url: string | null; preview_url: string | null }) => ({
+    materials: (result?.rows || []).map((material: { thumbnail_url: string | null; preview_url: string | null }) => ({
       ...material,
       thumbnail_url: thumbnailProxyUrl(material.thumbnail_url || material.preview_url),
     })),
