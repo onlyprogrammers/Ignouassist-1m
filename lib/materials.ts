@@ -1,6 +1,5 @@
 import { DbMaterial, QueryValue, queryOptional } from '@/lib/db'
-import { thumbnailProxyUrl } from '@/lib/s3-storage'
-import { uploadPdfThumbnail } from '@/lib/s3-storage'
+import { thumbnailProxyUrl, uploadPdfThumbnail } from '@/lib/s3-storage'
 
 type ThumbnailHydrationRow = {
   id: string
@@ -45,7 +44,6 @@ export async function hydrateMissingThumbnails<T extends ThumbnailHydrationRow>(
 
   return rows
 }
-
 
 function normalizeThumbnailUrl<T extends { thumbnail_url?: string | null; preview_url?: string | null }>(row: T): T {
   const thumbnailUrl = thumbnailProxyUrl(row.thumbnail_url || row.preview_url)
