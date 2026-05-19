@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { publicS3Url, storedFileUrl } from '@/lib/s3-storage'
 
 export const runtime = 'nodejs'
 
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({
       uploadUrl,
-      fileUrl: `https://${bucket}.s3.${region}.amazonaws.com/${key}`,
+      fileUrl: folder === 'thumbnails' ? storedFileUrl(key) : publicS3Url({ bucket, region, accessKeyId, secretAccessKey }, key),
     })
   } catch (error) {
     console.error('Presign failed:', error)

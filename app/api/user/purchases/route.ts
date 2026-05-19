@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getCurrentSession } from "@/lib/auth-server"
 import { queryOptional } from "@/lib/db"
+import { thumbnailProxyUrl } from "@/lib/s3-storage"
 
 export const runtime = "nodejs"
 
@@ -31,5 +32,10 @@ export async function GET(request: NextRequest) {
     [session.userId]
   )
 
-  return NextResponse.json({ purchases: result?.rows || [] })
+  return NextResponse.json({
+    purchases: (result?.rows || []).map((purchase: { thumbnail_url: string | null; preview_url: string | null }) => ({
+      ...purchase,
+      thumbnail_url: thumbnailProxyUrl(purchase.thumbnail_url || purchase.preview_url),
+    })),
+  })
 }

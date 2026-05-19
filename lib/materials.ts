@@ -1,4 +1,60 @@
 import { DbMaterial, QueryValue, queryOptional } from '@/lib/db'
+import { thumbnailProxyUrl } from '@/lib/s3-storage'
+import { uploadPdfThumbnail } from '@/lib/s3-storage'
+
+type ThumbnailHydrationRow = {
+  id: string
+  file_url?: string | null
+  preview_url?: string | null
+  thumbnail_url?: string | null
+}
+
+function looksLikePdfUrl(url: string) {
+  return /\.pdf($|\?)/i.test(url) || url.includes('application/pdf')
+}
+
+async function createThumbnailFromPdfUrl(pdfUrl: string) {
+  const response = await fetch(pdfUrl, { headers: { 'User-Agent': 'Mozilla/5.0' }, redirect: 'follow' })
+  if (!response.ok) return null
+
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.includes('pdf') && !looksLikePdfUrl(pdfUrl)) return null
+
+  const buffer = Buffer.from(await response.arrayBuffer())
+  return uploadPdfThumbnail(buffer)
+}
+
+export async function hydrateMissingThumbnails<T extends ThumbnailHydrationRow>(rows: T[]): Promise<T[]> {
+  const candidates = rows.filter((row) => !row.thumbnail_url && !!row.file_url && looksLikePdfUrl(String(row.file_url))).slice(0, 10)
+  if (candidates.length === 0) return rows
+
+  for (const row of candidates) {
+    try {
+      const generated = await createThumbnailFromPdfUrl(String(row.file_url))
+      if (!generated) continue
+
+      row.thumbnail_url = generated
+      await queryOptional(
+        `update marketplace_materials set thumbnail_url = $1, updated_at = now() where id = $2 and (thumbnail_url is null or trim(thumbnail_url) = '')`,
+        [generated, row.id],
+      )
+    } catch (error) {
+      console.error('Auto thumbnail generation failed for material:', row.id, error)
+    }
+  }
+
+  return rows
+}
+
+
+function normalizeThumbnailUrl<T extends { thumbnail_url?: string | null; preview_url?: string | null }>(row: T): T {
+  const thumbnailUrl = thumbnailProxyUrl(row.thumbnail_url || row.preview_url)
+  return thumbnailUrl && thumbnailUrl !== row.thumbnail_url ? { ...row, thumbnail_url: thumbnailUrl } : row
+}
+
+function normalizeThumbnailRows<T extends { thumbnail_url?: string | null; preview_url?: string | null }>(rows: T[]) {
+  return rows.map(normalizeThumbnailUrl)
+}
 
 export type MaterialInput = {
   title: string
@@ -65,7 +121,8 @@ export async function getMaterialListings(
     params
   )
 
-  return result?.rows ?? []
+  const rows = await hydrateMissingThumbnails<DbMaterial>(result?.rows ?? [])
+  return normalizeThumbnailRows<DbMaterial>(rows)
 }
 
 export async function getMaterialById(id: string, status = 'approved') {
@@ -83,7 +140,10 @@ export async function getMaterialById(id: string, status = 'approved') {
     params
   )
 
-  return result?.rows[0] ?? null
+  const row = result?.rows[0] || null
+  if (!row) return null
+  const hydrated = await hydrateMissingThumbnails<DbMaterial>([row])
+  return normalizeThumbnailUrl(hydrated[0])
 }
 
 export async function getMaterialsByIds(ids: string[], status = 'approved') {
@@ -104,7 +164,8 @@ export async function getMaterialsByIds(ids: string[], status = 'approved') {
     params
   )
 
-  return result?.rows ?? []
+  const rows = await hydrateMissingThumbnails<DbMaterial>(result?.rows ?? [])
+  return normalizeThumbnailRows<DbMaterial>(rows)
 }
 
 export async function getMaterialCountsByProgramme(programme: string, materialType?: string) {
@@ -229,7 +290,8 @@ export async function searchMaterialListings(query: string, options: MaterialSea
     new Promise<null>(resolve => setTimeout(() => resolve(null), options.timeoutMs ?? 3500)),
   ])
 
-  return result?.rows ?? []
+  const rows = await hydrateMissingThumbnails<DbMaterial>(result?.rows ?? [])
+  return normalizeThumbnailRows<DbMaterial>(rows)
 }
 
 export async function getDistinctDbSemesters(programme: string, materialType?: string) {
