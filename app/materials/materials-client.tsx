@@ -358,7 +358,20 @@ export function MaterialsClient() {
 
       if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
         setMessage({ text: 'Uploading PDF and generating thumbnail from first page…', type: 'info' })
-        const { fileUrl, thumbnailUrl } = await uploadPdfWithThumbnail(file, setUploadProgress)
+
+        let fileUrl = ''
+        let thumbnailUrl: string | null = null
+
+        try {
+          const uploaded = await uploadPdfWithThumbnail(file, setUploadProgress)
+          fileUrl = uploaded.fileUrl
+          thumbnailUrl = uploaded.thumbnailUrl
+        } catch {
+          // Fallback to legacy upload flow if direct PDF+thumbnail endpoint fails.
+          setMessage({ text: 'Using previous upload version due to an error in the latest uploader…', type: 'info' })
+          fileUrl = await uploadToStorage(file, setUploadProgress)
+        }
+
         setFileUrl(fileUrl)
         setUploadProgress(100)
 
