@@ -86,6 +86,10 @@ export default function ProductCard({
             <Star className="h-3 w-3 text-amber-500" />
             {rating.toFixed(1)}
           </div>
+          <div className="absolute bottom-0.5 right-0.5 flex items-center gap-1 rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 shadow-sm">
+            <Download className="h-3 w-3" />
+            <span>{downloads.toLocaleString()} downloads</span>
+          </div>
         </div>
 
         {/* Content Section */}
@@ -98,17 +102,14 @@ export default function ProductCard({
           </Link>
 
           {/* Course and semester */}
-          <p className="text-[10px] text-gray-500 leading-tight">
+          {/* <p className="text-[10px] text-gray-500 leading-tight">
             {semester ? `${semester} Semester` : 'Study material'}
-          </p>
+          </p> */}
 
           {/* Small description */}
           <p className="text-[10px] text-gray-600 line-clamp-2">{description || 'IGNOU study material with quick answers and solved problems.'}</p>
 
-          <div className="flex flex-wrap items-center gap-1 text-[10px] text-gray-500">
-            <Download className="h-3 w-3" />
-            <span>{downloads.toLocaleString()} downloads</span>
-          </div>
+          
 
           <div className="flex items-center gap-1 text-[11px] font-bold text-gray-900">
             {price === 0 ? 'FREE' : `₹${price}`}
