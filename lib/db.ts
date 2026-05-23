@@ -26,6 +26,11 @@ export type DbMaterial = {
   thumbnail_url: string | null
   seller_name: string | null
   status: string
+  view_count: number
+  download_count: number
+  likes_count: number
+  rating: number
+  review_count: number
   created_at: string
 }
 
@@ -202,6 +207,9 @@ async function runMigrations(client: PoolClient) {
     `alter table marketplace_materials add column if not exists tags jsonb not null default '[]'::jsonb`,
     `alter table marketplace_materials add column if not exists view_count integer not null default 0`,
     `alter table marketplace_materials add column if not exists download_count integer not null default 0`,
+    `alter table marketplace_materials add column if not exists likes_count integer not null default 0`,
+    `alter table marketplace_materials add column if not exists rating real not null default 0`,
+    `alter table marketplace_materials add column if not exists review_count integer not null default 0`,
     `update marketplace_materials set material_type = 'notes' where material_type = 'note'`,
     `update marketplace_materials set material_type = 'paper' where material_type = 'question_paper'`,
     `alter table marketplace_materials drop constraint if exists marketplace_materials_material_type_check`,

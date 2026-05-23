@@ -29,6 +29,9 @@ export async function getMaterialListings(
   programme?: string,
   userId?: string,
   courseCode?: string,
+  sortBy: 'created_at' | 'popular' = 'created_at',
+  limit = 60,
+  summary = false,
 ) {
   const params: QueryValue[] = []
   let where = status === 'all' ? 'where 1=1' : `where status = $${params.push(status)}`
@@ -53,15 +56,26 @@ export async function getMaterialListings(
     where += ` and upper(course_code) = $${params.length}`
   }
 
+  const safeLimit = Math.min(Math.max(limit, 1), 200)
+  const selectColumns = summary
+    ? `id, title, material_type, programme, course_code, semester, access_type, price_paise, currency,
+       file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
+       seller_name, status, created_at, view_count, download_count, likes_count, rating, review_count`
+    : `id, title, description, material_type, programme, course_code, subject, semester,
+       assignment_code, session, exam_year, exam_type, access_type, price_paise, currency,
+       file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
+       seller_name, status, created_at, view_count, download_count, likes_count, rating, review_count`
+
+  const orderBy = sortBy === 'popular'
+    ? 'order by download_count desc, view_count desc, rating desc, likes_count desc, created_at desc'
+    : 'order by created_at desc'
+
   const result = await queryOptional<DbMaterial>(
-    `select id, title, description, material_type, programme, course_code, subject, semester,
-            assignment_code, session, exam_year, exam_type, access_type, price_paise,
-            currency, file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
-            seller_name, status, created_at
+    `select ${selectColumns}
      from marketplace_materials
      ${where}
-     order by created_at desc
-     limit 60`,
+     ${orderBy}
+     limit ${safeLimit}`,
     params
   )
 
@@ -76,7 +90,7 @@ export async function getMaterialById(id: string, status = 'approved') {
     `select id, title, description, material_type, programme, course_code, subject, semester,
             assignment_code, session, exam_year, exam_type, access_type, price_paise,
             currency, file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
-            seller_name, status, created_at
+            seller_name, status, view_count, download_count, likes_count, rating, review_count, created_at
      from marketplace_materials
      where id = $1${statusFilter}
      limit 1`,
@@ -97,7 +111,7 @@ export async function getMaterialsByIds(ids: string[], status = 'approved') {
     `select id, title, description, material_type, programme, course_code, subject, semester,
             assignment_code, session, exam_year, exam_type, access_type, price_paise,
             currency, file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
-            seller_name, status, created_at
+            seller_name, status, view_count, download_count, likes_count, rating, review_count, created_at
      from marketplace_materials
      where id = any($1::uuid[])${statusFilter}
      order by created_at desc`,

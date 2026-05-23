@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, BookOpen, CheckCircle, Download, Eye, Shield, ShoppingCart, Star } from "lucide-react"
+import { ArrowLeft, BookOpen, CheckCircle, Download, Eye, Heart, Shield, ShoppingCart, Star } from "lucide-react"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { AddToCartButton, CheckoutButton } from "@/components/material-actions"
 import { PaymentDownloads } from "@/components/payment-downloads"
+import SuggestedMaterials from "@/components/suggested-materials"
 import { getMaterialById } from "@/lib/materials"
 
 type PageProps = {
@@ -49,7 +50,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
       <SlidingNavbar />
 
       <section className="bg-white border-b">
-        <div className="container mx-auto px-4 py-6">
+        <div className="container mx-auto px-4 py-5">
           <Link href="/materials" className="inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-800">
             <ArrowLeft className="h-4 w-4" />
             Back to marketplace
@@ -57,8 +58,8 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-8">
-        <div className="grid gap-8 rounded-2xl border border-gray-200 bg-white p-5 shadow-xl lg:grid-cols-[1fr_1.1fr]">
+      <section className="container mx-auto px-4 py-6">
+        <div className="grid gap-6 rounded-2xl border border-gray-200 bg-white p-4 shadow-xl lg:grid-cols-[1fr_1.1fr]">
           <div className="space-y-4">
           {payment === "success" && (
             <PaymentDownloads sessionId={sessionId} />
@@ -74,7 +75,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
               <img
                 src={material.thumbnail_url || material.preview_url || ''}
                 alt={`${material.title} thumbnail`}
-                className="w-full max-h-56 object-cover"
+                className="w-full max-h-44 object-cover"
               />
             </div>
           )}
@@ -118,33 +119,55 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
           </div>
 
           <div className="space-y-5">
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 text-[10px]">
               <Badge className="bg-blue-100 text-blue-700">{material.material_type}</Badge>
-              {material.programme && <Badge variant="outline">{material.programme.toUpperCase()}</Badge>}
               {material.course_code && <Badge variant="outline">{material.course_code}</Badge>}
               {material.semester && <Badge variant="outline">{material.semester}</Badge>}
             </div>
-            <h1 className="text-3xl font-bold text-gray-900">{material.title}</h1>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <div className="flex text-amber-500">
+            <h1 className="text-2xl font-bold text-gray-900 leading-tight">{material.title}</h1>
+            <div className="grid gap-2 sm:grid-cols-2 text-sm text-gray-500">
+              <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+                <span className="inline-flex items-center gap-1">
+                  <Star className="h-4 w-4 text-amber-500" />
+                  {material.rating ? material.rating.toFixed(1) : 'New'}
+                </span>
+                <span className="inline-flex items-center gap-1">({material.review_count ?? 0} reviews)</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+                <span className="inline-flex items-center gap-1">
+                  <Download className="h-4 w-4" />
+                  {material.download_count ?? 0} downloads
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Eye className="h-4 w-4" />
+                  {material.view_count ?? 0} views
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Heart className="h-4 w-4" />
+                  {material.likes_count ?? 0} likes
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
+              <div className="inline-flex items-center gap-1 text-[11px] text-amber-500">
                 {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-current" />
+                  <Star key={i} className="h-3 w-3 fill-current" />
                 ))}
               </div>
-              Trusted by IGNOU students
+              <span>Trusted by IGNOU students</span>
             </div>
             {material.description && (
-              <p className="leading-relaxed text-gray-600">{material.description}</p>
+              <p className="text-sm leading-relaxed text-gray-600">{material.description}</p>
             )}
 
             <Card className="border-blue-100 bg-blue-50/60">
-              <CardContent className="p-5">
-                <p className="text-sm text-gray-500">Price</p>
-                <div className="mt-1 text-4xl font-bold text-gray-900">
+              <CardContent className="p-4">
+                <p className="text-xs text-gray-500">Price</p>
+                <div className="mt-1 text-3xl font-bold text-gray-900">
                   {isFree ? "Free" : `Rs ${price}`}
                 </div>
 
-                <div className="mt-5 space-y-3">
+                <div className="mt-4 space-y-2">
                   {isFree ? (
                     <Button asChild className="w-full bg-green-600 hover:bg-green-700">
                       <a href={`/api/materials/${material.id}/download`} target="_blank" rel="noopener noreferrer">
@@ -162,7 +185,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
                   )}
 
                   {(material.thumbnail_url || material.preview_url) && (
-                    <Button asChild variant="outline" className="w-full bg-transparent">
+                    <Button asChild variant="outline" className="w-full bg-transparent text-[12px] h-10">
                       <a href={material.thumbnail_url || material.preview_url || ''} target="_blank" rel="noopener noreferrer">
                         <Eye className="h-4 w-4" />
                         Preview
@@ -173,18 +196,18 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
               </CardContent>
             </Card>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg bg-blue-50 p-4">
-                <BookOpen className="mb-2 h-5 w-5 text-blue-600" />
-                <p className="text-sm font-medium text-gray-900">Approved material</p>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <div className="rounded-lg bg-blue-50 p-3">
+                <BookOpen className="mb-1.5 h-4 w-4 text-blue-600" />
+                <p className="text-xs font-medium text-gray-900">Approved material</p>
               </div>
-              <div className="rounded-lg bg-green-50 p-4">
-                <Shield className="mb-2 h-5 w-5 text-green-600" />
-                <p className="text-sm font-medium text-gray-900">Secure checkout</p>
+              <div className="rounded-lg bg-green-50 p-3">
+                <Shield className="mb-1.5 h-4 w-4 text-green-600" />
+                <p className="text-xs font-medium text-gray-900">Secure checkout</p>
               </div>
-              <div className="rounded-lg bg-purple-50 p-4">
-                <CheckCircle className="mb-2 h-5 w-5 text-purple-600" />
-                <p className="text-sm font-medium text-gray-900">Instant access</p>
+              <div className="rounded-lg bg-purple-50 p-3">
+                <CheckCircle className="mb-1.5 h-4 w-4 text-purple-600" />
+                <p className="text-xs font-medium text-gray-900">Instant access</p>
               </div>
             </div>
             <p className="flex items-center gap-2 text-xs text-gray-500">
@@ -193,6 +216,10 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
             </p>
           </div>
         </div>
+      </section>
+
+      <section className="container mx-auto px-4 pb-12">
+        <SuggestedMaterials />
       </section>
     </main>
   )

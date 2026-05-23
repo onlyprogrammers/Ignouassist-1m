@@ -15,6 +15,10 @@ export async function GET(request: NextRequest) {
   const programme = request.nextUrl.searchParams.get('programme') || undefined
   const mine = request.nextUrl.searchParams.get('mine') === 'true'
   const ids = request.nextUrl.searchParams.get('ids')
+  const sortBy = request.nextUrl.searchParams.get('sort') === 'popular' ? 'popular' : 'created_at'
+  const limit = Math.min(Math.max(Number(request.nextUrl.searchParams.get('limit') || '20'), 1), 100)
+  const light = request.nextUrl.searchParams.get('light') === 'true'
+  const recommended = request.nextUrl.searchParams.get('recommended') === 'true'
 
   if (ids) {
     const materials = await getMaterialsByIds(ids.split(','), status)
@@ -26,11 +30,16 @@ export async function GET(request: NextRequest) {
     if (!session?.userId) {
       return NextResponse.json({ materials: [] })
     }
-    const materials = await getMaterialListings(materialType, status, programme, session.userId)
+    const materials = await getMaterialListings(materialType, status, programme, session.userId, undefined, sortBy, limit, light)
     return NextResponse.json({ materials })
   }
 
-  const materials = await getMaterialListings(materialType, status, programme)
+  if (recommended && programme) {
+    const materials = await getMaterialListings(materialType, status, programme, undefined, undefined, 'popular', limit, light)
+    return NextResponse.json({ materials })
+  }
+
+  const materials = await getMaterialListings(materialType, status, programme, undefined, undefined, sortBy, limit, light)
   return NextResponse.json({ materials })
 }
 

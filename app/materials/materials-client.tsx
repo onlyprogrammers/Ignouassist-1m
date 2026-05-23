@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, type ClipboardEvent } from 'react'
 import {
   Loader2, Upload, Lock, CheckCircle, Clock, XCircle,
   Link2, ImageIcon, FileText, Eye, EyeOff, AlertCircle,
@@ -88,7 +88,8 @@ function PreviewPanel({ fileUrl, previewEmbedUrl, isGoogleDrive, thumbnailUrl }:
       // S3 or direct PDF — use Google Docs viewer
       setMode('embed')
     } else if (fileUrl) {
-      setMode('thumbnail')
+      // Fallback to embed any direct file URL rather than rendering an empty image src.
+      setMode('embed')
     } else {
       setErrorMsg('No file available to preview.')
       setMode('error')
@@ -202,6 +203,8 @@ export function MaterialsClient() {
   const [linkIsPdf, setLinkIsPdf] = useState(false)
   const [resolvingLink, setResolvingLink] = useState(false)
   const [uploadingFromUrl, setUploadingFromUrl] = useState(false)
+  const [linkUploaded, setLinkUploaded] = useState(false)
+  const autoFetchTimer = useRef<number | null>(null)
 
   // ── submission ──
   const [loading, setLoading] = useState(false)
@@ -406,24 +409,34 @@ export function MaterialsClient() {
     }
   }
 
-  async function resolveLink() {
-    if (!linkInput.trim()) return
+  function clearAutoFetchTimer() {
+    if (autoFetchTimer.current) {
+      window.clearTimeout(autoFetchTimer.current)
+      autoFetchTimer.current = null
+    }
+  }
+
+  async function resolveLink(url?: string) {
+    const link = String(url ?? linkInput).trim()
+    if (!link) return false
+
     setResolvingLink(true)
     setMessage({ text: '', type: 'info' })
     setResolvedFileUrl('')
     setPreviewEmbedUrl(null)
     setIsGoogleDrive(false)
     setLinkIsPdf(false)
+
     try {
       const res = await fetch('/api/materials/resolve-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: linkInput.trim() }),
+        body: JSON.stringify({ url: link }),
       })
       const data: ResolveResult & { error?: string } = await res.json()
       if (!res.ok) {
         setMessage({ text: data.error || 'Could not fetch data from link', type: 'error' })
-        return
+        return false
       }
       setResolvedFileUrl(data.resolvedFileUrl)
       setPreviewEmbedUrl(data.previewEmbedUrl || null)
@@ -434,15 +447,44 @@ export function MaterialsClient() {
       }
       setMessage({
         text: data.isGoogleDrive
-          ? 'Google Drive link detected. You can preview or upload the PDF to our storage.'
-          : 'Link resolved. Preview or upload the PDF to our storage.',
+          ? 'Google Drive link detected. We will upload the PDF to storage automatically.'
+          : 'Link resolved. We will upload the PDF and create a thumbnail automatically.',
         type: 'success',
       })
+      return true
     } catch {
       setMessage({ text: 'Could not fetch data from link', type: 'error' })
+      return false
     } finally {
       setResolvingLink(false)
     }
+  }
+
+  async function autoResolveAndUploadLink(url?: string) {
+    const link = String(url ?? linkInput).trim()
+    if (!link || resolvingLink || uploadingFromUrl || linkUploaded) return
+
+    setMessage({ text: 'Auto-fetching and uploading your link…', type: 'info' })
+    const resolved = await resolveLink(link)
+    if (!resolved) return
+    await uploadPdfFromUrl()
+    setLinkUploaded(true)
+  }
+
+  function handleLinkPaste(e: ClipboardEvent<HTMLInputElement>) {
+    const pasted = e.clipboardData.getData('text').trim()
+    if (!pasted) return
+
+    setLinkInput(pasted)
+    setLinkUploaded(false)
+    setResolvedFileUrl('')
+    setPreviewEmbedUrl(null)
+    setIsGoogleDrive(false)
+    setLinkIsPdf(false)
+    clearAutoFetchTimer()
+    autoFetchTimer.current = window.setTimeout(() => {
+      void autoResolveAndUploadLink(pasted)
+    }, 700)
   }
 
   async function uploadPdfFromUrl() {
@@ -464,6 +506,7 @@ export function MaterialsClient() {
       setResolvedFileUrl(data.fileUrl)
       setPreviewEmbedUrl(null)
       setIsGoogleDrive(false)
+      setLinkUploaded(true)
       if (data.thumbnailUrl) setThumbnailUrl(data.thumbnailUrl)
       setMessage({
         text: data.thumbnailUrl
@@ -479,6 +522,7 @@ export function MaterialsClient() {
   }
 
   function switchMode(mode: 'upload' | 'link') {
+    clearAutoFetchTimer()
     setFileMode(mode)
     setFileUrl('')
     setThumbnailUrl('')
@@ -487,6 +531,7 @@ export function MaterialsClient() {
     setPreviewEmbedUrl(null)
     setIsGoogleDrive(false)
     setLinkIsPdf(false)
+    setLinkUploaded(false)
     setMessage({ text: '', type: 'info' })
   }
 
@@ -826,25 +871,28 @@ export function MaterialsClient() {
                       value={linkInput}
                       onChange={(e) => {
                         setLinkInput(e.target.value)
-                        // Reset resolved state when user edits the link
+                        setLinkUploaded(false)
+                        clearAutoFetchTimer()
                         setResolvedFileUrl('')
                         setPreviewEmbedUrl(null)
                         setIsGoogleDrive(false)
                         setLinkIsPdf(false)
                       }}
+                      onPaste={handleLinkPaste}
                       placeholder="https://drive.google.com/... or direct PDF URL"
                       className="flex-1"
                     />
                     <Button
                       type="button" variant="outline" size="sm"
-                      onClick={resolveLink}
-                      disabled={resolvingLink || !linkInput.trim()}
+                      onClick={() => void resolveLink()}
+                      disabled={resolvingLink || !linkInput.trim() || linkUploaded}
                       className="shrink-0"
                     >
                       {resolvingLink ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
-                      Fetch link
+                      {linkUploaded ? 'Link uploaded' : 'Fetch link'}
                     </Button>
                   </div>
+                  <p className="text-xs text-gray-500">Paste a material link and we will automatically fetch it, upload it to our database, and generate a thumbnail.</p>
 
                   {/* Status after resolving */}
                   {resolvedFileUrl && (
@@ -858,7 +906,7 @@ export function MaterialsClient() {
                   )}
 
                   {/* Upload to storage button — shown after resolving */}
-                  {(resolvedFileUrl || linkIsPdf) && (
+                  {(resolvedFileUrl || linkIsPdf) && !linkUploaded && (
                     <Button
                       type="button" variant="outline" size="sm"
                       onClick={uploadPdfFromUrl}
@@ -978,7 +1026,7 @@ export function MaterialsClient() {
           <ul className="text-xs text-indigo-700 space-y-1 list-disc list-inside">
             <li>Use <strong>Upload a file</strong> to upload a PDF directly from your device.</li>
             <li>Use <strong>Paste a link</strong> for Google Drive, Dropbox, or any public PDF URL.</li>
-            <li>After pasting a Google Drive link, click <strong>Fetch link</strong> to enable preview and storage upload.</li>
+            <li>After pasting a link, we will automatically fetch it and upload the material for you. Use <strong>Fetch link</strong> only if you want to retry or refresh.</li>
             <li>Uploading to our storage ensures the file is always accessible to buyers.</li>
             <li>Only one source is needed — file OR link, not both.</li>
           </ul>

@@ -71,7 +71,6 @@ export function SlidingNavbar() {
   const navItems: NavItem[] = [
     { href: "/assignments", label: "Assignments", icon: FileText, badge: "Popular" },
     { href: "/previouspapers", label: "Question Papers", icon: Calendar, badge: "New" },
-    { href: "/resources", label: "Resources", icon: BookOpen },
     { href: "/blog", label: "Blog", icon: Star },
     { href: "/materials", label: "Sell Materials", icon: Gift },
     { href: "/about", label: "About Us", icon: Users },
@@ -84,6 +83,8 @@ export function SlidingNavbar() {
     { href: "/notes", label: "Study Notes", icon: BookOpen },
     { href: "/gradecard", label: "Grade Card", icon: Trophy },
     { href: "/career-guidance", label: "Career Guidance", icon: GraduationCap },
+    { href: "/resources", label: "Resources", icon: BookOpen },
+
   ]
 
   return (

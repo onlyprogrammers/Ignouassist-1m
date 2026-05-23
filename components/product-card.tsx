@@ -60,123 +60,94 @@ export default function ProductCard({
 
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 border border-gray-200 hover:border-gray-300 bg-white">
-      <CardContent className="p-1.5">
+      <CardContent className="p-2">
         {/* Image Section */}
         <div className="relative mb-1.5">
             <img
               src={image || "/placeholder.svg"}
               alt={title}
-              className="w-full h-20 object-cover rounded-md group-hover:scale-105 transition-transform duration-300"
+              className="w-full h-16 sm:h-18 object-cover rounded-md group-hover:scale-105 transition-transform duration-300"
             />
 
           {/* Badges */}
           <div className="absolute top-0.5 left-0.5 flex flex-col gap-0.5">
             {type === "free" ? (
-              <Badge className="bg-green-500 text-white text-[10px] px-0.5 py-0">FREE</Badge>
+              <Badge className="bg-green-500 text-white text-[10px] px-1 py-0.5">FREE</Badge>
             ) : (
-              <Badge className="bg-blue-500 text-white text-[10px] px-0.5 py-0">PREMIUM</Badge>
+              <Badge className="bg-blue-500 text-white text-[10px] px-1 py-0.5">PREMIUM</Badge>
             )}
             {discount > 0 && (
-              <Badge className="bg-red-500 text-white text-[10px] px-0.5 py-0">-{discount}%</Badge>
+              <Badge className="bg-red-500 text-white text-[10px] px-1 py-0.5">-{discount}%</Badge>
             )}
           </div>
 
-          {/* Programme Tag - Right Corner */}
-          <div className="absolute top-0.5 right-0.5">
-            <Badge className="bg-slate-800 text-white text-[10px] px-0.5 py-0 font-bold">
-              {program}
-            </Badge>
+          {/* Rating Tag */}
+          <div className="absolute top-0.5 right-0.5 flex items-center gap-1 rounded-md bg-white/90 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 shadow-sm">
+            <Star className="h-3 w-3 text-amber-500" />
+            {rating.toFixed(1)}
           </div>
-
-          {/* Wishlist - Moved to below programme */}
-          <button className="absolute top-5 right-0.5 p-0.5 bg-white/80 rounded-full hover:bg-white transition-colors">
-            <Heart className="h-2.5 w-2.5 text-gray-600 hover:text-red-500" />
-          </button>
         </div>
 
         {/* Content Section */}
-        <div className="space-y-0.5">
+        <div className="space-y-1">
           {/* Title */}
           <Link href={itemLink}>
-            <h3 className="text-[10px] font-medium text-gray-900 line-clamp-2 group-hover:text-blue-600 transition-colors leading-tight">
+            <h3 className="text-[11px] font-semibold text-gray-900 line-clamp-2 group-hover:text-blue-600 transition-colors leading-tight">
               {code} - {title}
             </h3>
           </Link>
 
-          {/* Program & Semester */}
+          {/* Course and semester */}
           <p className="text-[10px] text-gray-500 leading-tight">
-            {program} • {semester} Semester
+            {semester ? `${semester} Semester` : 'Study material'}
           </p>
 
-          {/* Rating */}
-          <div className="flex items-center gap-0.5">
-            <div className="flex items-center">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className={`h-2 w-2 ${
-                    i < Math.floor(rating) ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
-                  }`}
-                />
-              ))}
-            </div>
-            <span className="text-[10px] text-gray-600">({reviews})</span>
+          {/* Small description */}
+          <p className="text-[10px] text-gray-600 line-clamp-2">{description || 'IGNOU study material with quick answers and solved problems.'}</p>
+
+          <div className="flex flex-wrap items-center gap-1 text-[10px] text-gray-500">
+            <Download className="h-3 w-3" />
+            <span>{downloads.toLocaleString()} downloads</span>
           </div>
 
-          {/* Downloads */}
-          <div className="flex items-center gap-0.5 text-[10px] text-gray-500">
-            <Download className="h-2 w-2" />
-            <span>{downloads.toLocaleString()}</span>
+          <div className="flex items-center gap-1 text-[11px] font-bold text-gray-900">
+            {price === 0 ? 'FREE' : `₹${price}`}
+            {originalPrice && <span className="text-[9px] text-gray-500 line-through">₹{originalPrice}</span>}
           </div>
-
-          {/* Price */}
-          <div className="flex items-center gap-1">
-            {price === 0 ? (
-              <span className="text-sm font-bold text-green-600">FREE</span>
-            ) : (
-              <div className="flex items-center gap-0.5">
-                <span className="text-sm font-bold text-gray-900">₹{price}</span>
-                {originalPrice && <span className="text-[10px] text-gray-500 line-through">₹{originalPrice}</span>}
-              </div>
-            )}
-          </div>
-
-          {/* Description - Hidden on mobile */}
-          <p className="text-[10px] text-gray-600 line-clamp-1 hidden lg:block">{description}</p>
 
           {/* Action Buttons */}
-          <div className="flex gap-0.5 pt-0.5">
+          <div className="flex flex-wrap items-center gap-1 pt-1">
             {type === "free" ? (
               fileUrl ? (
                 <a href={`/api/materials/${id}/download`} target="_blank" rel="noopener noreferrer" className="flex-1">
-                  <Button size="sm" className="w-full text-[10px] h-5">
-                    <Download className="mr-0.5 h-2 w-2" />
+                  <Button size="sm" className="w-full text-[10px] h-6">
+                    <Download className="mr-1 h-3 w-3" />
                     Download
                   </Button>
                 </a>
               ) : (
-                <Button size="sm" className="flex-1 text-[10px] h-5">
-                  <Download className="mr-0.5 h-2 w-2" />
+                <Button size="sm" className="flex-1 text-[10px] h-6">
+                  <Download className="mr-1 h-3 w-3" />
                   Download
                 </Button>
               )
             ) : (
               <>
-                <Button asChild size="sm" className="flex-1 text-[10px] h-5">
+                <Button asChild size="sm" className="flex-1 text-[10px] h-6">
                   <Link href={itemLink}>
-                    <ShoppingCart className="mr-0.5 h-2 w-2" />
-                    Buy Now
+                    <ShoppingCart className="mr-1 h-3 w-3" />
+                    Buy
                   </Link>
                 </Button>
-                <AddToCartButton item={cartItem} size="sm" label="" className="h-5 w-7 px-0 bg-transparent" />
+                <AddToCartButton item={cartItem} size="sm" label="" className="h-6 w-7 px-0 bg-transparent" />
                 <Button
                   asChild
                   size="sm"
                   variant="outline"
-                  className="text-[10px] h-5 px-1 bg-transparent"
+                  className="text-[10px] h-6 px-2 bg-transparent"
                 >
                   <Link href={itemLink}>
-                    <Eye className="h-2 w-2" />
+                    <Eye className="h-3 w-3" />
                   </Link>
                 </Button>
               </>

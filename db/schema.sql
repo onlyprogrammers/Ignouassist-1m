@@ -136,6 +136,9 @@ create table if not exists marketplace_materials (
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   view_count integer not null default 0,
   download_count integer not null default 0,
+  likes_count integer not null default 0,
+  rating real not null default 0,
+  review_count integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -200,6 +203,9 @@ alter table marketplace_materials add column if not exists thumbnail_url text;
 alter table marketplace_materials add column if not exists tags jsonb not null default '[]'::jsonb;
 alter table marketplace_materials add column if not exists view_count integer not null default 0;
 alter table marketplace_materials add column if not exists download_count integer not null default 0;
+alter table marketplace_materials add column if not exists likes_count integer not null default 0;
+alter table marketplace_materials add column if not exists rating real not null default 0;
+alter table marketplace_materials add column if not exists review_count integer not null default 0;
 update marketplace_materials set material_type = 'notes' where material_type = 'note';
 update marketplace_materials set material_type = 'paper' where material_type = 'question_paper';
 alter table marketplace_materials drop constraint if exists marketplace_materials_material_type_check;

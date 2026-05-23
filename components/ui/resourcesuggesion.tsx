@@ -31,6 +31,13 @@ interface DbMaterialItem {
     price_paise: number;
     file_url: string;
     seller_name: string | null;
+    thumbnail_url?: string | null;
+    preview_url?: string | null;
+    view_count?: number;
+    download_count?: number;
+    likes_count?: number;
+    rating?: number;
+    review_count?: number;
 }
 
 interface Programme {
@@ -137,7 +144,9 @@ export default function ResourceSuggestion() {
         const fetchMaterials = async () => {
             setLoading(true);
             try {
-                const res = await fetch(`/api/materials?programme=${encodeURIComponent(programmeCode)}&status=approved`);
+                const res = await fetch(
+                  `/api/materials?programme=${encodeURIComponent(programmeCode)}&status=approved&sort=popular&recommended=true&limit=20&light=true`
+                );
                 const json = await res.json();
                 const items: DbMaterialItem[] = json.materials || [];
                 setAllResources(items);
@@ -164,6 +173,33 @@ export default function ResourceSuggestion() {
 
         return () => window.clearInterval(timer);
     }, []);
+
+    const [detailedResources, setDetailedResources] = useState<Record<string, DbMaterialItem>>({});
+
+    useEffect(() => {
+        if (!programmeCode || allResources.length === 0) return;
+
+        let cancelled = false;
+
+        const loadDetailsSequentially = async () => {
+            for (const item of allResources) {
+                if (cancelled) return;
+                try {
+                    const res = await fetch(`/api/materials?ids=${encodeURIComponent(item.id)}&status=approved`);
+                    const json = await res.json();
+                    const detail: DbMaterialItem | undefined = json.materials?.[0];
+                    if (detail && !cancelled) {
+                        setDetailedResources((current) => ({ ...current, [item.id]: detail }));
+                    }
+                } catch {
+                    // ignore individual material failures
+                }
+            }
+        };
+
+        loadDetailsSequentially();
+        return () => { cancelled = true; };
+    }, [programmeCode, allResources]);
 
     const handleSelectProgramme = (prog: Programme) => {
         const code = extractProgrammeCode(prog.title);
@@ -248,6 +284,8 @@ export default function ResourceSuggestion() {
         { label: 'Free picks', value: freeResources.length || 'Soon', icon: Gift },
         { label: 'Starting price', value: lowestPrice ? `Rs. ${lowestPrice}` : 'Free', icon: Tag },
     ];
+
+    const displayedResourceDetails = displayedResources.map((resource) => detailedResources[resource.id] ?? resource);
 
     return (
         <section className="relative overflow-hidden bg-[#f7fbff] px-2 py-4">
@@ -478,7 +516,7 @@ export default function ResourceSuggestion() {
                     </div>
 
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                        {displayedResources.map((resource) => (
+                        {displayedResourceDetails.map((resource) => (
                             <div
                                 key={resource.id}
                                 className={`group cursor-pointer rounded-2xl border bg-white p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${getCardClass(resource.material_type)}`}
@@ -490,7 +528,7 @@ export default function ResourceSuggestion() {
                                         </span>
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <div className="mb-1 flex items-start justify-between">
+                                        <div className="mb-1 flex items-start justify-between gap-2">
                                             <h3 className="truncate text-xs font-semibold text-slate-900">{resource.title}</h3>
                                             <span className={`ml-1 flex-shrink-0 rounded-full px-1.5 py-0.5 text-xs font-medium ${getTypeBadgeClass(resource.material_type)}`}>
                                                 {resource.material_type}
@@ -508,6 +546,15 @@ export default function ResourceSuggestion() {
                                             <span className="text-xs font-semibold text-blue-600">
                                                 {formatPrice(resource.price_paise)}
                                             </span>
+                                        </div>
+                                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
+                                            <span className="inline-flex items-center gap-1">
+                                                <Star className="h-3.5 w-3.5 text-amber-500" />
+                                                {(resource.rating ?? 0).toFixed(1)}
+                                                <span className="text-slate-400">({resource.review_count ?? 0})</span>
+                                            </span>
+                                            <span>{(resource.download_count ?? 0).toLocaleString()} downloads</span>
+                                            <span>{(resource.likes_count ?? 0).toLocaleString()} likes</span>
                                         </div>
                                     </div>
                                 </div>
