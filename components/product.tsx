@@ -272,7 +272,7 @@ export default function ProductSlider() {
             onClick={() => scroll("left")}
             className="absolute left-0 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white shadow-lg rounded-full p-2 z-10 transition-all duration-200"
           >
-            <ChevronRight className="h-5 w-5 text-gray-600 rotate-180" />
+            <ChevronRight className="h-5 w-5 text-gray-600 rotate-180 " />
           </button>
         )}
         {canScrollRight && (
