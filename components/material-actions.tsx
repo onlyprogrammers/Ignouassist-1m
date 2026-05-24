@@ -92,6 +92,7 @@ export function CheckoutButton({
 }) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const [paymentLink, setPaymentLink] = useState<{ url: string } | null>(null)
 
   async function checkout() {
     setLoading(true)
@@ -106,7 +107,7 @@ export function CheckoutButton({
       const data = await response.json()
 
       if (data.url) {
-        window.location.href = data.url
+        setPaymentLink({ url: data.url })
         return
       }
 
@@ -124,6 +125,20 @@ export function CheckoutButton({
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
         {loading ? "Starting payment..." : children}
       </Button>
+
+      {paymentLink ? (
+        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700">
+          <p className="font-semibold">Razorpay payment ready</p>
+          <p className="mt-2">Open the Razorpay payment page to complete checkout; Razorpay may display its own QR there.</p>
+          <Button asChild variant="outline" className="mt-2 w-full">
+            <a href={paymentLink.url} target="_blank" rel="noopener noreferrer">
+              Open Razorpay payment link
+            </a>
+          </Button>
+          <p className="mt-2 text-xs text-gray-500">After payment, you will be redirected back to confirm access.</p>
+        </div>
+      ) : null}
+
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
     </div>
   )

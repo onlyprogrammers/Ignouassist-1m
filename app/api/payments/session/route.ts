@@ -12,32 +12,35 @@ type PaidMaterialDownload = {
 
 export async function GET(request: NextRequest) {
   try {
-    const sessionId = request.nextUrl.searchParams.get('session_id') || ''
+    const sessionId = request.nextUrl.searchParams.get('session_id')
+      || request.nextUrl.searchParams.get('razorpay_payment_link_id')
+      || ''
 
     if (!sessionId) {
       return NextResponse.json({ error: 'session_id is required' }, { status: 400 })
     }
 
-    if (!process.env.STRIPE_SECRET_KEY) {
-      return NextResponse.json({ error: 'Stripe is not configured' }, { status: 503 })
+    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+      return NextResponse.json({ error: 'Razorpay is not configured' }, { status: 503 })
     }
 
-    const stripeResponse = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
+    const authHeader = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64')
+    const razorpayResponse = await fetch(`https://api.razorpay.com/v1/payment_links/${encodeURIComponent(sessionId)}`, {
       headers: {
-        Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+        Authorization: `Basic ${authHeader}`,
       },
     })
-    const session = await stripeResponse.json()
+    const session = await razorpayResponse.json()
 
-    if (!stripeResponse.ok) {
-      return NextResponse.json({ error: session.error?.message || 'Payment session not found' }, { status: 404 })
+    if (!razorpayResponse.ok) {
+      return NextResponse.json({ error: session.error?.description || 'Payment session not found' }, { status: 404 })
     }
 
-    if (session.payment_status !== 'paid') {
+    if (session.status !== 'paid') {
       return NextResponse.json({ error: 'Payment is not complete yet' }, { status: 402 })
     }
 
-    const materialIds = String(session.metadata?.materialIds || '')
+    const materialIds = String(session.notes?.materialIds || '')
       .split(',')
       .map((id) => id.trim())
       .filter(Boolean)
@@ -46,13 +49,17 @@ export async function GET(request: NextRequest) {
     const authSession = await getCurrentSession(request)
     const userId = authSession?.userId && authSession.userId !== 'demo-admin'
       ? authSession.userId
-      : String(session.metadata?.userId || '')
+      : String(session.notes?.userId || '')
+
+    const paymentId = Array.isArray(session.payments) && session.payments.length > 0
+      ? String(session.payments[0]?.id || '')
+      : null
 
     await queryOptional(
       `update payments
        set status = 'paid', stripe_payment_intent_id = $2, updated_at = now()
        where stripe_checkout_session_id = $1`,
-      [sessionId, session.payment_intent || null]
+      [sessionId, paymentId]
     )
 
     if (userId) {

@@ -24,8 +24,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Select at least one material' }, { status: 400 })
     }
 
-    if (!process.env.STRIPE_SECRET_KEY) {
-      return NextResponse.json({ error: 'Stripe is not configured' }, { status: 503 })
+    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+      return NextResponse.json({ error: 'Razorpay is not configured' }, { status: 503 })
     }
 
     const materialResult = await queryOptional<CheckoutMaterial>(
@@ -55,32 +55,42 @@ export async function POST(request: NextRequest) {
     const returnPath = rawReturnPath.startsWith('/') ? rawReturnPath : '/cart'
     const separator = returnPath.includes('?') ? '&' : '?'
 
-    const stripeBody = new URLSearchParams()
-    stripeBody.set('mode', 'payment')
-    paidMaterials.forEach((material: CheckoutMaterial, index: number) => {
-      stripeBody.set(`line_items[${index}][price_data][currency]`, material.currency.toLowerCase())
-      stripeBody.set(`line_items[${index}][price_data][product_data][name]`, material.title)
-      stripeBody.set(`line_items[${index}][price_data][unit_amount]`, String(material.price_paise))
-      stripeBody.set(`line_items[${index}][quantity]`, '1')
-    })
-    stripeBody.set('success_url', `${siteUrl}${returnPath}${separator}payment=success&session_id={CHECKOUT_SESSION_ID}`)
-    stripeBody.set('cancel_url', `${siteUrl}${returnPath}${separator}payment=cancelled`)
-    stripeBody.set('metadata[materialIds]', paidMaterials.map((material: CheckoutMaterial) => material.id).join(','))
-    stripeBody.set('metadata[userId]', authSession.userId)
+    const linkPayload: Record<string, unknown> = {
+      amount: paidMaterials.reduce((total: number, material: CheckoutMaterial) => total + material.price_paise, 0),
+      currency: paidMaterials[0].currency.toUpperCase(),
+      accept_partial: false,
+      description: paidMaterials.length === 1 ? paidMaterials[0].title : `${paidMaterials.length} study materials`,
+      callback_url: `${siteUrl}${returnPath}${separator}payment=success`,
+      callback_method: 'get',
+      reference_id: authSession.userId,
+      notes: {
+        materialIds: paidMaterials.map((material: CheckoutMaterial) => material.id).join(','),
+        userId: authSession.userId,
+      },
+    }
 
-    const stripeResponse = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+    if (authSession.email) {
+      linkPayload.customer = { email: authSession.email }
+    }
+    if (authSession.name) {
+      linkPayload.customer = { ...(linkPayload.customer as object), name: authSession.name }
+    }
+
+    const authHeader = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64')
+    const razorpayResponse = await fetch('https://api.razorpay.com/v1/payment_links', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
+        Authorization: `Basic ${authHeader}`,
+        'Content-Type': 'application/json',
       },
-      body: stripeBody,
+      body: JSON.stringify(linkPayload),
     })
 
-    const session = await stripeResponse.json()
-    if (!stripeResponse.ok) {
-      return NextResponse.json({ error: session.error?.message || 'Stripe checkout failed' }, { status: 502 })
+    const paymentLink = await razorpayResponse.json()
+    if (!razorpayResponse.ok) {
+      return NextResponse.json({ error: paymentLink.error?.description || 'Razorpay checkout failed' }, { status: 502 })
     }
+
 
     await queryOptional(
       `insert into payments
@@ -89,13 +99,13 @@ export async function POST(request: NextRequest) {
       [
         authSession.userId,
         paidMaterials.length === 1 ? paidMaterials[0].id : null,
-        session.id,
+        paymentLink.id,
         paidMaterials.reduce((total: number, material: CheckoutMaterial) => total + material.price_paise, 0),
         paidMaterials[0].currency,
       ]
     )
 
-    return NextResponse.json({ url: session.url })
+    return NextResponse.json({ url: paymentLink.short_url, linkId: paymentLink.id })
   } catch (error) {
     console.error('Checkout failed:', error)
     return NextResponse.json({ error: 'Checkout failed' }, { status: 500 })

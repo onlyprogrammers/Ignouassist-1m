@@ -13,7 +13,7 @@ import { getMaterialById } from "@/lib/materials"
 
 type PageProps = {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ payment?: string; session_id?: string }>
+  searchParams: Promise<{ payment?: string; session_id?: string; razorpay_payment_link_id?: string }>
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -27,7 +27,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function MaterialDetailPage({ params, searchParams }: PageProps) {
   const { id } = await params
-  const { payment, session_id: sessionId } = await searchParams
+  const { payment, session_id: rawSessionId, razorpay_payment_link_id } = await searchParams
+  const sessionId = rawSessionId || razorpay_payment_link_id
   const material = await getMaterialById(id)
 
   if (!material) notFound()

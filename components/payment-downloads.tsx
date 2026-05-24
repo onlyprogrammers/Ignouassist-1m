@@ -16,22 +16,31 @@ export function PaymentDownloads({ sessionId }: { sessionId?: string }) {
   const [error, setError] = useState("")
 
   useEffect(() => {
-    if (!sessionId) return
+    const resolveSessionId = async () => {
+      const url = typeof window !== 'undefined' ? window.location.href : ''
+      const params = new URL(url).searchParams
+      const fallbackSessionId = params.get('razorpay_payment_link_id') || params.get('session_id') || params.get('payment_link_id') || ''
+      const effectiveSessionId = sessionId || fallbackSessionId
 
-    setLoading(true)
-    setError("")
+      if (!effectiveSessionId) return
 
-    fetch(`/api/payments/session?session_id=${encodeURIComponent(sessionId)}`)
-      .then((response) => response.json().then((data) => ({ response, data })))
-      .then(({ response, data }) => {
-        if (!response.ok) {
-          setError(data.error || "Payment could not be verified")
-          return
-        }
-        setDownloads(data.downloads || [])
-      })
-      .catch(() => setError("Payment could not be verified"))
-      .finally(() => setLoading(false))
+      setLoading(true)
+      setError("")
+
+      fetch(`/api/payments/session?session_id=${encodeURIComponent(effectiveSessionId)}`)
+        .then((response) => response.json().then((data) => ({ response, data })))
+        .then(({ response, data }) => {
+          if (!response.ok) {
+            setError(data.error || "Payment could not be verified")
+            return
+          }
+          setDownloads(data.downloads || [])
+        })
+        .catch(() => setError("Payment could not be verified"))
+        .finally(() => setLoading(false))
+    }
+
+    resolveSessionId()
   }, [sessionId])
 
   if (!sessionId) return null

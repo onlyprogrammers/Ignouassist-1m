@@ -72,7 +72,7 @@ npm run db:diagnose  # Diagnose DB issues
 > Package manager: **pnpm** (lockfile is `pnpm-lock.yaml`). Use `pnpm` for installing dependencies.
 
 ## Environment Variables
-Key vars required (see `env.sample`):
+Key vars required (see `.env`):
 - `IGNOU_DB_ENABLED` – enable/disable DB
 - `RDS_HOST`, `RDS_USER`, `RDS_PASSWORD`, `RDS_DATABASE` – PostgreSQL connection
 - `AUTH_SECRET` – HMAC secret for session tokens

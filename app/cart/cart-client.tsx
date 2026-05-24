@@ -98,7 +98,13 @@ export default function CartClient() {
     <section className="container mx-auto grid gap-6 px-4 py-8 lg:grid-cols-[1fr_340px]">
       <div className="space-y-4">
         {searchParams.get("payment") === "success" && (
-          <PaymentDownloads sessionId={searchParams.get("session_id") || undefined} />
+          <PaymentDownloads
+            sessionId={
+              searchParams.get("session_id")
+              || searchParams.get("razorpay_payment_link_id")
+              || undefined
+            }
+          />
         )}
         {searchParams.get("payment") === "cancelled" && (
           <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800">
@@ -180,7 +186,7 @@ export default function CartClient() {
               returnPath="/cart"
               className="mt-5"
             >
-              Pay with Stripe
+              Pay with Razorpay
             </CheckoutButton>
           ) : (
             <p className="mt-5 rounded-lg bg-green-50 p-3 text-sm text-green-700">
