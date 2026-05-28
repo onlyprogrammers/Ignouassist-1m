@@ -91,7 +91,7 @@ export function SlidingNavbar() {
     <>
       {/* Desktop Navigation */}
       <nav className="hidden lg:block border-b bg-white/95 backdrop-blur-sm sticky top-0 z-50 shadow-sm">
-        <div className="container mx-auto px-2 py-4">
+        <div className="container mx-auto px-1 py-2">
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center space-x-3 group">
               
@@ -105,7 +105,6 @@ export function SlidingNavbar() {
                     className="object-contain"
                   />
                 
-                <div className="text-[8px] text-gray-500 font-medium">Your Success Partner</div>
               </div>
             </Link>
 
@@ -150,7 +149,7 @@ export function SlidingNavbar() {
               <Link href="/cart">
                 <Button variant="outline" className="relative hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent">
                   <ShoppingCart className="mr-0 h-4 w-4" />
-                  Cart
+                  
                   {cartCount > 0 && (
                     <span className="absolute px-1 -right-2 -top-2 rounded-full bg-blue-600 px-1.5 text-[10px] font-bold text-white">
                       {cartCount}
@@ -173,13 +172,13 @@ export function SlidingNavbar() {
                   <Link href="/signin">
                     <Button
                       variant="outline"
-                      className="hover:bg-blue-50 hover:border-blue-300 transition-all duration-300 bg-transparent"
+                      className="hover:bg-blue-50 text-xs hover:border-blue-300 transition-all duration-300 bg-transparent"
                     >
                       Sign In
                     </Button>
                   </Link>
                   <Link href="/signup">
-                    <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl">
+                    <Button className="bg-gradient-to-r from-blue-600 to-purple-600 text-xs hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl">
                       <Zap className="mr-1 h-1 w-1" />
                       Get Started
                     </Button>
@@ -238,7 +237,6 @@ export function SlidingNavbar() {
                       <GraduationCap className="h-8 w-8" />
                       <div>
                         <h2 className="text-lg font-bold">Ignou Study Guide</h2>
-                        <p className="text-blue-100 text-xs">Your Success Partner</p>
                       </div>
                     </div>
                   </div>

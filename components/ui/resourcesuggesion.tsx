@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock3,
-  Download,
   FileText,
   RefreshCw,
   Search,
@@ -19,6 +18,7 @@ import {
   Timer,
 } from 'lucide-react'
 import { getMaterialPath } from '@/lib/seo'
+import MaterialShowcase from '@/components/material-showcase'
 
 interface DbMaterialItem {
   id: string
@@ -458,73 +458,14 @@ export default function ResourceSuggestion() {
       )}
 
       {!loading && displayedResources.length > 0 && (
-        <div className="mx-auto mt-6 max-w-7xl">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <div>
-              <h3 className="text-lg font-black text-slate-950">Handpicked resources</h3>
-              <p className="text-xs text-slate-500">Fresh picks based on your selected programme.</p>
-            </div>
-            <div className="hidden items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-600 shadow-sm md:flex">
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-              {programmeCode || 'IGNOU'}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            {displayedResourceDetails.map((resource) => (
-              <Link
-                href={materialHref(resource)}
-                key={resource.id}
-                className="group rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl"
-              >
-                <div className="flex items-center space-x-3">
-                  <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl bg-slate-100">
-                    {resource.thumbnail_url || resource.preview_url ? (
-                      <img
-                        src={resource.thumbnail_url || resource.preview_url || ''}
-                        alt={resource.title}
-                        className="h-full w-full object-cover transition group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-blue-600">
-                        <FileText className="h-6 w-6" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex items-start justify-between gap-2">
-                      <h3 className="truncate text-sm font-semibold text-slate-900">{resource.title}</h3>
-                      <span className={`ml-1 flex-shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${getTypeBadgeClass(resource.material_type)}`}>
-                        {getTypeLabel(resource.material_type)}
-                      </span>
-                    </div>
-                    {resource.description && (
-                      <p className="mb-1 line-clamp-2 text-xs text-slate-600">{resource.description}</p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-2">
-                      {resource.course_code && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-500">
-                          {resource.course_code}
-                        </span>
-                      )}
-                      <span className="text-xs font-semibold text-blue-600">{formatPrice(resource.price_paise)}</span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
-                      <span className="inline-flex items-center gap-1">
-                        <Star className="h-3.5 w-3.5 text-amber-500" />
-                        {(resource.rating ?? 0).toFixed(1)}
-                        <span className="text-slate-400">({resource.review_count ?? 0})</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Download className="h-3 w-3" />
-                        {(resource.download_count ?? 0).toLocaleString()} downloads
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+        <div>
+          <MaterialShowcase
+            title="Handpicked resources"
+            subtitle="Swipe to explore notes, assignments, books and papers selected for your programme."
+            materials={displayedResourceDetails}
+            getHref={(resource) => getMaterialPath(resource)}
+            compact
+          />
 
           {itemsToShow < allResources.length && (
             <div className="mb-6 mt-5 flex justify-center">

@@ -183,6 +183,8 @@ export function MaterialsClient() {
   const [detectedSemester, setDetectedSemester] = useState('')
   const [manualSemester, setManualSemester] = useState('')
   const [accessType, setAccessType] = useState('free')
+  const [programmesList, setProgrammesList] = useState<any[]>([])
+  const [courseSuggestions, setCourseSuggestions] = useState<Array<{course_code:string,course_title:string,programme_code:string,semester?:string}>>([])
 
   // ── file source mode: 'upload' | 'link' ──
   const [fileMode, setFileMode] = useState<'upload' | 'link'>('upload')
@@ -224,6 +226,13 @@ export function MaterialsClient() {
     if (user) loadMyMaterials()
   }, [user])
 
+  useEffect(() => {
+    fetch('/programmes_with_courses.json')
+      .then((r) => r.json())
+      .then((data) => Array.isArray(data) ? setProgrammesList(data) : setProgrammesList([]))
+      .catch(() => setProgrammesList([]))
+  }, [])
+
   async function loadMyMaterials() {
     setMyMaterialsLoading(true)
     try {
@@ -248,6 +257,25 @@ export function MaterialsClient() {
       if (data.programmeCode) setProgrammeInput(String(data.programmeCode).toUpperCase())
     } catch {
       setDetectedSemester('')
+    }
+
+    // local suggestions from programmes JSON
+    try {
+      const q = value.trim().toLowerCase()
+      const matches: Array<any> = []
+      for (const p of programmesList) {
+        for (const c of p.courses || []) {
+          const text = `${c.course_code} ${c.course_title} ${p.programme_code}`.toLowerCase()
+          if (text.includes(q)) {
+            matches.push({ course_code: c.course_code, course_title: c.course_title, programme_code: p.programme_code, semester: c.semester })
+            if (matches.length >= 8) break
+          }
+        }
+        if (matches.length >= 8) break
+      }
+      setCourseSuggestions(matches)
+    } catch {
+      setCourseSuggestions([])
     }
   }
 
@@ -653,15 +681,9 @@ export function MaterialsClient() {
             </div>
 
             {/* Seller info */}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="sellerName">Your name</Label>
-                <Input id="sellerName" name="sellerName" placeholder="Seller name" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="sellerEmail">Email</Label>
-                <Input id="sellerEmail" name="sellerEmail" type="email" placeholder="you@example.com" />
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="sellerName">Your name</Label>
+              <Input id="sellerName" name="sellerName" placeholder="Seller name" />
             </div>
 
             {/* Title */}
@@ -707,11 +729,37 @@ export function MaterialsClient() {
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 relative">
               <Label htmlFor="courseCode">Course code</Label>
               <Input id="courseCode" name="courseCode" placeholder="BCS-011"
-                value={courseCodeInput} onChange={(e) => handleCourseCodeChange(e.target.value)} />
+                value={courseCodeInput} onChange={(e) => handleCourseCodeChange(e.target.value)} autoComplete="off" />
               {detectedSemester && <p className="text-xs text-green-600">Semester auto-detected from code</p>}
+
+              {courseSuggestions.length > 0 && (
+                <div className="absolute left-0 right-0 z-40 mt-1 rounded-md border bg-white shadow-lg">
+                  {courseSuggestions.map((s) => (
+                    <button
+                      key={`${s.programme_code}-${s.course_code}`}
+                      type="button"
+                      onClick={() => {
+                        setCourseCodeInput(s.course_code)
+                        setProgrammeInput(String(s.programme_code).toUpperCase())
+                        if (s.semester) setDetectedSemester(s.semester)
+                        setCourseSuggestions([])
+                      }}
+                      className="w-full text-left px-3 py-2 hover:bg-blue-50 text-xs"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="font-medium text-sm">{s.course_code}</div>
+                          <div className="text-[12px] text-gray-500">{s.course_title} • {s.programme_code}</div>
+                        </div>
+                        {s.semester && <div className="text-[11px] text-green-600">{s.semester}</div>}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -727,15 +775,7 @@ export function MaterialsClient() {
               </div>
               <div className="space-y-2">
                 <Label>Access</Label>
-                <Select value={accessType} onValueChange={setAccessType}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="free">Free</SelectItem>
-                    <SelectItem value="paid">Paid</SelectItem>
-                    <SelectItem value="subscription">Subscription</SelectItem>
-                    <SelectItem value="premium">Premium</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="text-xs text-gray-500 py-2">Default: Free</div>
               </div>
             </div>
 

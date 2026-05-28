@@ -1,9 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { ChevronDown, ChevronRight, BookOpen, Database } from "lucide-react"
+import { BookOpen, CalendarDays, ChevronRight, Database, ShieldCheck } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 interface Subject {
@@ -30,120 +28,98 @@ interface Props {
 }
 
 export default function NotesProgramClient({ programmeData, dbCounts, programSlug }: Props) {
-  const [activeSemester, setActiveSemester] = useState<string | null>(null)
+  const [activeSemester, setActiveSemester] = useState<string>(programmeData.semesters[0]?.id || "")
   const router = useRouter()
 
   const getSemesterCount = (semester: Semester) =>
-    semester.subjects.reduce((sum, s) => sum + (dbCounts[s.code] || 0), 0)
+    semester.subjects.reduce((sum, subject) => sum + (dbCounts[subject.code] || 0), 0)
+
+  const selectedSemester = programmeData.semesters.find((semester) => semester.id === activeSemester) || programmeData.semesters[0]
 
   const handleSubjectClick = (semesterId: string, subjectCode: string) => {
     router.push(`/notes/${programSlug}/${programSlug}-${semesterId}-${subjectCode.toLowerCase()}`)
   }
 
   return (
-    <div className="container mx-auto px-4 py-6 lg:py-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-6">
-          <h2 className="text-lg lg:text-xl font-semibold text-gray-900 mb-4">Choose Semester</h2>
+    <div className="container mx-auto px-3 py-5 lg:py-8">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-4 flex items-center gap-2">
+          <BookOpen className="h-5 w-5 text-violet-600" />
+          <h2 className="text-lg font-black text-slate-950 lg:text-xl">Browse by Semester</h2>
         </div>
 
-        <div className="space-y-3">
+        <div className="-mx-3 mb-5 flex snap-x gap-3 overflow-x-auto px-3 pb-1">
           {programmeData.semesters.map((semester) => {
-            const semCount = getSemesterCount(semester)
+            const active = activeSemester === semester.id
+            const count = getSemesterCount(semester)
             return (
-              <Card key={semester.id} className="overflow-hidden border-0 shadow-md">
-                <CardContent className="p-0">
-                  <Button
-                    variant="ghost"
-                    className="w-full h-12 lg:h-14 px-4 lg:px-6 justify-between text-left font-medium hover:bg-blue-50 rounded-none"
-                    onClick={() => setActiveSemester(activeSemester === semester.id ? null : semester.id)}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-blue-100 rounded-full">
-                        <BookOpen className="h-4 w-4 text-blue-600" />
-                      </div>
-                      <span className="text-base lg:text-lg text-gray-900">{semester.name}</span>
-                      {semCount > 0 && (
-                        <span className="inline-flex items-center gap-1 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
-                          <Database className="h-3 w-3" />
-                          {semCount} in DB
-                        </span>
-                      )}
-                    </div>
-                    {activeSemester === semester.id ? (
-                      <ChevronDown className="h-5 w-5 text-gray-500" />
-                    ) : (
-                      <ChevronRight className="h-5 w-5 text-gray-500" />
-                    )}
-                  </Button>
-
-                  {activeSemester === semester.id && (
-                    <div className="px-4 lg:px-6 pb-4 bg-gray-50">
-                      <div className="pt-4 border-t border-gray-200">
-                        <p className="text-sm text-gray-600 mb-3">Select a subject to view notes:</p>
-                        <div className="grid grid-cols-1 gap-2">
-                          {semester.subjects.map((subject, index) => {
-                            const count = dbCounts[subject.code] || 0
-                            return (
-                              <Button
-                                key={`${semester.id}-${subject.code}-${index}`}
-                                variant="outline"
-                                className="h-auto p-3 justify-between text-left hover:bg-white hover:border-blue-300 hover:text-blue-700 bg-white"
-                                onClick={() => handleSubjectClick(semester.id, subject.code)}
-                              >
-                                <div>
-                                  <div className="font-medium text-sm">{subject.code}</div>
-                                  <div className="text-xs text-gray-500 mt-1">{subject.name}</div>
-                                </div>
-                                {count > 0 ? (
-                                  <span className="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full ml-2 flex-shrink-0 font-medium">
-                                    {count} available
-                                  </span>
-                                ) : (
-                                  <span className="text-xs text-gray-400 ml-2 flex-shrink-0">No DB entries</span>
-                                )}
-                              </Button>
-                            )
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+              <button
+                key={semester.id}
+                onClick={() => setActiveSemester(semester.id)}
+                className={`flex min-w-[150px] snap-start items-center gap-3 rounded-2xl border px-4 py-3 text-left shadow-sm transition sm:min-w-[180px] ${
+                  active
+                    ? "border-violet-300 bg-gradient-to-br from-violet-500 to-indigo-500 text-white shadow-violet-200"
+                    : "border-slate-200 bg-white text-slate-900 hover:border-violet-200 hover:shadow-md"
+                }`}
+              >
+                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${active ? "bg-white/20" : "bg-violet-50 text-violet-600"}`}>
+                  <CalendarDays className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block text-sm font-black">{semester.name}</span>
+                  <span className={`block text-xs ${active ? "text-white/85" : "text-slate-500"}`}>
+                    {count || semester.subjects.length} Materials
+                  </span>
+                </span>
+              </button>
             )
           })}
         </div>
 
-        <div className="mt-12 bg-white rounded-xl shadow-lg p-6">
-          <div className="text-center mb-6">
-            <h3 className="text-lg lg:text-xl font-bold text-gray-900 mb-2">Program Statistics</h3>
-          </div>
-          <div className="grid grid-rows-2 lg:grid-cols-4 gap-4 text-center mobflex">
-            <div>
-              <div className="text-2xl lg:text-3xl font-bold text-blue-600 mb-1">
-                {programmeData.semesters.length}
-              </div>
-              <div className="text-sm text-gray-600">Semesters</div>
+        {selectedSemester && (
+          <section className="rounded-[22px] border border-slate-200 bg-white/95 p-3 shadow-[0_18px_50px_rgba(15,23,42,0.07)] sm:p-5">
+            <div className="mb-4">
+              <h3 className="text-lg font-black text-slate-950">{selectedSemester.name} - Notes</h3>
+              <p className="mt-1 text-xs text-slate-500 sm:text-sm">Swipe to explore handwritten notes and study material subjects.</p>
             </div>
-            <div>
-              <div className="text-2xl lg:text-3xl font-bold text-green-600 mb-1">
-                {programmeData.semesters.reduce((total, sem) => total + sem.subjects.length, 0)}
-              </div>
-              <div className="text-sm text-gray-600">Subjects</div>
+
+            <div className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-2 sm:gap-4">
+              {selectedSemester.subjects.map((subject, index) => {
+                const count = dbCounts[subject.code] || 0
+                return (
+                  <button
+                    key={`${selectedSemester.id}-${subject.code}-${index}`}
+                    onClick={() => handleSubjectClick(selectedSemester.id, subject.code)}
+                    className="group min-w-[210px] snap-start rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl sm:min-w-[240px]"
+                  >
+                    <div className="mb-4 flex h-16 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-50 to-violet-50">
+                      <BookOpen className="h-9 w-9 text-violet-500" />
+                    </div>
+                    <div className="mb-2 flex justify-end">
+                      <span className="rounded-full bg-violet-50 px-2.5 py-1 text-[10px] font-black text-violet-700">
+                        Notes
+                      </span>
+                    </div>
+                    <h4 className="text-center text-sm font-black lowercase text-slate-950">{subject.code}</h4>
+                    <p className="mt-1 line-clamp-2 text-center text-xs text-slate-600">{subject.name}</p>
+                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-500">
+                        <Database className="h-3 w-3" />
+                        {count ? `${count} available` : "View"}
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-1 group-hover:text-blue-600" />
+                    </div>
+                  </button>
+                )
+              })}
             </div>
-            <div>
-              <div className="text-2xl lg:text-3xl font-bold text-purple-600 mb-1">
-                {Object.values(dbCounts).reduce((a, b) => a + b, 0) || "—"}
-              </div>
-              <div className="text-sm text-gray-600">Notes in DB</div>
+
+            <div className="mt-4 flex items-center justify-center rounded-2xl bg-slate-50 px-3 py-3 text-center text-xs font-medium text-slate-500">
+              <ShieldCheck className="mr-2 h-5 w-5 text-blue-600" />
+              Verified note resources <span className="mx-2">•</span> Organized by semester <span className="mx-2">•</span> Updated regularly
             </div>
-            <div>
-              <div className="text-2xl lg:text-3xl font-bold text-orange-600 mb-1">25K+</div>
-              <div className="text-sm text-gray-600">Students</div>
-            </div>
-          </div>
-        </div>
+          </section>
+        )}
       </div>
     </div>
   )

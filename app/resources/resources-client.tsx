@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { getMaterialPath } from '@/lib/seo'
+import MaterialShowcase from '@/components/material-showcase'
 
 type Material = {
   id: string
@@ -361,6 +362,24 @@ export default function ResourcesClient() {
         )}
 
         {!loading && semesterEntries.length > 0 && (
+          <MaterialShowcase
+            title={semesterFilter === 'all' ? `${programme} Materials` : `${semesterFilter} - Materials`}
+            subtitle="Swipe to explore notes, assignments and more."
+            materials={filtered}
+            getHref={getMaterialPath}
+            semesterTabs={availableSemesters.map((sem) => ({
+              label: sem,
+              count: materials.filter((m) => (m.semester || 'Other') === sem).length,
+            }))}
+            activeSemester={semesterFilter}
+            onSemesterSelect={setSemesterFilter}
+            showFilter
+            onFilterClick={() => setShowFilters((value) => !value)}
+            viewAllHref="/resources"
+          />
+        )}
+
+        {false && !loading && semesterEntries.length > 0 && (
           <div className="space-y-8">
             {semesterEntries.map(([sem, items]) => (
               <div key={sem}>
