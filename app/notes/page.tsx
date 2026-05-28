@@ -1,8 +1,32 @@
+import type { Metadata } from "next"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import { GraduationCap } from "lucide-react"
 import { getDistinctProgrammes } from "@/lib/materials"
 import { getAllProgrammes, getProgrammeFullName } from "@/lib/programmes"
 import { ProgramDirectorySearch } from "@/components/program-directory-search"
+
+type ProgrammeCountRow = { programme: string; count: string }
+
+export const metadata: Metadata = {
+  title: "IGNOU Notes - Programme Wise Study Notes PDF",
+  description:
+    "Browse IGNOU notes by programme, semester and course code. Download study notes, summaries and exam preparation material for BCA, MCA, BA, BCOM and more.",
+  keywords: [
+    "IGNOU notes",
+    "IGNOU study notes",
+    "IGNOU notes PDF",
+    "IGNOU BCA notes",
+    "IGNOU MCA notes",
+    "IGNOU programme notes",
+  ],
+  alternates: { canonical: "/notes" },
+  openGraph: {
+    title: "IGNOU Notes - Programme Wise Study Notes PDF",
+    description: "Browse IGNOU notes by programme, semester and course code.",
+    type: "website",
+    url: "/notes",
+  },
+}
 
 const CARD_COLORS = [
   { color: "bg-blue-500" },
@@ -43,10 +67,10 @@ export default async function NotesPage() {
     const [dbRows, allProgrammes] = await Promise.all([
       getDistinctProgrammes('notes'),
       Promise.resolve(getAllProgrammes()),
-    ])
+    ]) as [ProgrammeCountRow[], ReturnType<typeof getAllProgrammes>]
 
     if (dbRows.length >= 1) {
-      popularPrograms = dbRows.slice(0, 5).map(row => ({
+      popularPrograms = dbRows.slice(0, 5).map((row: ProgrammeCountRow) => ({
         code: row.programme,
         name: getProgrammeFullName(allProgrammes, row.programme),
         slug: row.programme.toLowerCase(),
@@ -54,7 +78,7 @@ export default async function NotesPage() {
       }))
 
       const popularCodes = new Set(popularPrograms.map(p => p.code))
-      const restFromDb = dbRows.slice(5).map(row => ({
+      const restFromDb = dbRows.slice(5).map((row: ProgrammeCountRow) => ({
         code: row.programme,
         name: getProgrammeFullName(allProgrammes, row.programme),
         slug: row.programme.toLowerCase(),
@@ -63,7 +87,7 @@ export default async function NotesPage() {
       const fallbackFiltered = FALLBACK_OTHER.filter(p => !popularCodes.has(p.code))
       otherPrograms = [
         ...restFromDb,
-        ...fallbackFiltered.filter(f => !restFromDb.some(r => r.code === f.code)),
+        ...fallbackFiltered.filter(f => !restFromDb.some((r: { code: string }) => r.code === f.code)),
       ]
     }
   } catch {

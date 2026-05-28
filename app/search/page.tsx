@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import { BookOpen, FileText, GraduationCap, PenTool, Search } from "lucide-react"
 import { SlidingNavbar } from "@/components/sliding-navbar"
@@ -9,11 +10,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { searchMaterialListings } from "@/lib/materials"
 import { getAllProgrammes } from "@/lib/programmes"
 
+export const metadata: Metadata = {
+  title: "Search IGNOU Materials - Notes, Assignments & Papers",
+  description:
+    "Search IGNOU Study Guide for assignments, notes, previous papers, programmes and course codes.",
+  alternates: { canonical: "/search" },
+  robots: { index: true, follow: true },
+}
+
 type SearchPageProps = {
   searchParams: Promise<{ q?: string; type?: string }>
 }
 
 type SearchType = "all" | "assignment" | "notes"
+type SearchMaterial = Awaited<ReturnType<typeof searchMaterialListings>>[number]
 
 type CourseMatch = {
   programmeCode: string
@@ -86,8 +96,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     Promise.resolve(getCourseMatches(query)),
   ])
 
-  const assignments = materials.filter(item => item.material_type === "assignment")
-  const notes = materials.filter(item => item.material_type === "notes")
+  const assignments = materials.filter((item: SearchMaterial) => item.material_type === "assignment")
+  const notes = materials.filter((item: SearchMaterial) => item.material_type === "notes")
   const totalResults = materials.length + programmes.length + courses.length
 
   const typeLinks = [
@@ -250,7 +260,7 @@ function MaterialGrid({
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-6">
-      {items.map(item => (
+      {items.map((item: SearchMaterial) => (
         <ProductCard
           key={item.id}
           id={item.id}

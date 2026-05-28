@@ -1,8 +1,32 @@
+import type { Metadata } from "next"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import { GraduationCap } from "lucide-react"
 import { getDistinctProgrammes } from "@/lib/materials"
 import { getAllProgrammes, getProgrammeFullName } from "@/lib/programmes"
 import { ProgramDirectorySearch } from "@/components/program-directory-search"
+
+type ProgrammeCountRow = { programme: string; count: string }
+
+export const metadata: Metadata = {
+  title: "IGNOU Assignments - Solved Assignments by Programme",
+  description:
+    "Find IGNOU solved assignments by programme, semester and course code. Browse BCA, MCA, BA, BCOM and other IGNOU assignment PDFs.",
+  keywords: [
+    "IGNOU assignments",
+    "IGNOU solved assignments",
+    "IGNOU assignment PDF",
+    "IGNOU BCA assignment",
+    "IGNOU MCA assignment",
+    "IGNOU assignment answers",
+  ],
+  alternates: { canonical: "/assignments" },
+  openGraph: {
+    title: "IGNOU Assignments - Solved Assignments by Programme",
+    description: "Find IGNOU solved assignments by programme, semester and course code.",
+    type: "website",
+    url: "/assignments",
+  },
+}
 
 const CARD_COLORS = [
   { color: "bg-blue-500" },
@@ -43,10 +67,10 @@ export default async function AssignmentsPage() {
     const [dbRows, allProgrammes] = await Promise.all([
       getDistinctProgrammes('assignment'),
       Promise.resolve(getAllProgrammes()),
-    ])
+    ]) as [ProgrammeCountRow[], ReturnType<typeof getAllProgrammes>]
 
     if (dbRows.length >= 1) {
-      popularPrograms = dbRows.slice(0, 5).map(row => ({
+      popularPrograms = dbRows.slice(0, 5).map((row: ProgrammeCountRow) => ({
         code: row.programme,
         name: getProgrammeFullName(allProgrammes, row.programme),
         slug: row.programme.toLowerCase(),
@@ -54,7 +78,7 @@ export default async function AssignmentsPage() {
       }))
 
       const popularCodes = new Set(popularPrograms.map(p => p.code))
-      const restFromDb = dbRows.slice(5).map(row => ({
+      const restFromDb = dbRows.slice(5).map((row: ProgrammeCountRow) => ({
         code: row.programme,
         name: getProgrammeFullName(allProgrammes, row.programme),
         slug: row.programme.toLowerCase(),
@@ -63,7 +87,7 @@ export default async function AssignmentsPage() {
       const fallbackFiltered = FALLBACK_OTHER.filter(p => !popularCodes.has(p.code))
       otherPrograms = [
         ...restFromDb,
-        ...fallbackFiltered.filter(f => !restFromDb.some(r => r.code === f.code)),
+        ...fallbackFiltered.filter(f => !restFromDb.some((r: { code: string }) => r.code === f.code)),
       ]
     }
   } catch {

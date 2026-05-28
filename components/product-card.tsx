@@ -6,6 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star, Download, Eye, ShoppingCart, Heart } from "lucide-react";
 import { AddToCartButton } from "@/components/material-actions";
+import { getMaterialPath } from "@/lib/seo";
 
 interface ProductCardProps {
   id: string;
@@ -48,7 +49,14 @@ export default function ProductCard({
     ? Math.round(((originalPrice - price) / originalPrice) * 100)
     : 0;
 
-  const itemLink = `/materials/${id}`;
+  const itemLink = getMaterialPath({
+    id,
+    title,
+    material_type: category,
+    programme: program,
+    course_code: code,
+    semester,
+  });
   const cartItem = {
     id,
     title: `${code} - ${title}`,

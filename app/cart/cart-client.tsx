@@ -7,6 +7,7 @@ import { Download, Loader2, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CheckoutButton, CartMaterial, clearCart, readCart, removeFromCart, writeCart } from "@/components/material-actions"
 import { PaymentDownloads } from "@/components/payment-downloads"
+import { getMaterialPath } from "@/lib/seo"
 
 type DbMaterial = {
   id: string
@@ -125,7 +126,14 @@ export default function CartClient() {
             <article key={item.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex gap-3">
-                  <Link href={`/materials/${item.id}`} className="block h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+                  <Link href={getMaterialPath({
+                    id: item.id,
+                    title: item.title,
+                    material_type: item.materialType,
+                    programme: item.programme,
+                    course_code: item.courseCode,
+                    semester: item.semester,
+                  })} className="block h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
                     <img
                       src={item.image || "/placeholder.svg"}
                       alt={`${item.title} thumbnail`}
@@ -139,7 +147,14 @@ export default function CartClient() {
                     {item.courseCode && <span>{item.courseCode}</span>}
                     {item.semester && <span>{item.semester}</span>}
                   </div>
-                  <Link href={`/materials/${item.id}`} className="font-semibold text-gray-900 hover:text-blue-600">
+                  <Link href={getMaterialPath({
+                    id: item.id,
+                    title: item.title,
+                    material_type: item.materialType,
+                    programme: item.programme,
+                    course_code: item.courseCode,
+                    semester: item.semester,
+                  })} className="font-semibold text-gray-900 hover:text-blue-600">
                     {item.title}
                   </Link>
                   <p className="mt-2 text-sm font-bold text-gray-900">

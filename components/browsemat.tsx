@@ -1,129 +1,162 @@
-'use client';
-import React, { useState } from 'react';
+'use client'
+
+import Link from 'next/link'
+import {
+  ArrowRight,
+  BookOpen,
+  BriefcaseBusiness,
+  GraduationCap,
+  Laptop,
+  Layers3,
+  Microscope,
+  Wrench,
+  Zap,
+} from 'lucide-react'
+
+const programs = [
+  {
+    name: 'B.Tech',
+    slug: 'btech',
+    subtitle: 'Engineering',
+    icon: Zap,
+    color: 'from-blue-500 to-cyan-500',
+    soft: 'bg-blue-50 text-blue-700 ring-blue-100',
+  },
+  {
+    name: 'MBA',
+    slug: 'mba',
+    subtitle: 'Management',
+    icon: BriefcaseBusiness,
+    color: 'from-emerald-500 to-green-500',
+    soft: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
+  },
+  {
+    name: 'BCA',
+    slug: 'bca',
+    subtitle: 'Computer apps',
+    icon: Laptop,
+    color: 'from-violet-500 to-purple-500',
+    soft: 'bg-violet-50 text-violet-700 ring-violet-100',
+  },
+  {
+    name: 'BA',
+    slug: 'ba',
+    subtitle: 'Arts',
+    icon: BookOpen,
+    color: 'from-pink-500 to-rose-500',
+    soft: 'bg-pink-50 text-pink-700 ring-pink-100',
+  },
+  {
+    name: 'B.Sc',
+    slug: 'bsc',
+    subtitle: 'Science',
+    icon: Microscope,
+    color: 'from-orange-500 to-amber-500',
+    soft: 'bg-orange-50 text-orange-700 ring-orange-100',
+  },
+  {
+    name: 'M.Tech',
+    slug: 'mtech',
+    subtitle: 'Advanced tech',
+    icon: Wrench,
+    color: 'from-red-500 to-rose-500',
+    soft: 'bg-red-50 text-red-700 ring-red-100',
+  },
+  {
+    name: 'MA',
+    slug: 'ma',
+    subtitle: 'Postgraduate',
+    icon: GraduationCap,
+    color: 'from-indigo-500 to-blue-500',
+    soft: 'bg-indigo-50 text-indigo-700 ring-indigo-100',
+  },
+]
 
 export default function BrowseMaterials() {
-    const [hoveredProgram, setHoveredProgram] = useState<number | null>(null);
-
-    const programs = [
-        { id: 1, name: 'B.Tech', color: 'bg-gradient-to-br from-blue-500 to-blue-700', stroke: 'border-2 border-blue-300', icon: '⚡', glow: 'shadow-blue-500/50' },
-        { id: 2, name: 'MBA', color: 'bg-gradient-to-br from-green-500 to-green-700', stroke: 'border-2 border-green-300', icon: '💼', glow: 'shadow-green-500/50' },
-        { id: 3, name: 'BCA', color: 'bg-gradient-to-br from-purple-500 to-purple-700', stroke: 'border-2 border-purple-300', icon: '💻', glow: 'shadow-purple-500/50' },
-        { id: 4, name: 'BA', color: 'bg-gradient-to-br from-pink-500 to-pink-700', stroke: 'border-2 border-pink-300', icon: '📚', glow: 'shadow-pink-500/50' },
-        { id: 5, name: 'B.Sc', color: 'bg-gradient-to-br from-orange-500 to-orange-700', stroke: 'border-2 border-orange-300', icon: '🔬', glow: 'shadow-orange-500/50' },
-        { id: 6, name: 'M.Tech', color: 'bg-gradient-to-br from-red-500 to-red-700', stroke: 'border-2 border-red-300', icon: '🔧', glow: 'shadow-red-500/50' },
-        { id: 7, name: 'MA', color: 'bg-gradient-to-br from-indigo-500 to-indigo-700', stroke: 'border-2 border-indigo-300', icon: '🎓', glow: 'shadow-indigo-500/50' },
-    ];
-
-    return (
-        <div className="w-full py-4 px-2 sm:px-4 relative overflow-hidden">
-            {/* Background Pattern */}
-            <div className="absolute inset-0 opacity-5">
-                <div className="absolute inset-0" style={{
-                    backgroundImage: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23000000" fill-opacity="0.1"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")'
-                }} />
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-blue-50/40 px-2 py-3 sm:px-4 sm:py-5 lg:py-8">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-2.5 flex items-end justify-between gap-3 sm:mb-4">
+          <div>
+            <div className="mb-1 inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold text-blue-700 ring-1 ring-blue-100 sm:px-2.5 sm:py-1 sm:text-[11px]">
+              Program library
             </div>
+            <h2 className="text-lg font-black tracking-tight text-slate-950 sm:text-3xl">
+              Browse <span className="text-blue-600">Resources</span>
+            </h2>
+            <p className="mt-0.5 max-w-xl text-xs leading-5 text-slate-600 sm:mt-1 sm:text-base sm:leading-6">
+              Pick your IGNOU program and open assignments, notes, books, and papers in one place.
+            </p>
+          </div>
 
-            {/* Floating Elements */}
-            <div className="absolute top-16 left-4 w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce opacity-60"></div>
-            <div className="absolute top-20 right-8 w-1 h-1 bg-purple-400 rounded-full animate-ping opacity-40"></div>
-            <div className="absolute bottom-16 left-8 w-1 h-1 bg-green-400 rounded-full animate-pulse opacity-50"></div>
-
-            <div className="max-w-7xl mx-auto relative z-10">
-                {/* Header */}
-                <div className="text-left mb-4 pr-4">
-                    <h1 className="text-xl sm:text-3xl md:text-4xl font-bold mb-2 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-                        Browse Resources
-                    </h1>
-                    <p className="text-sm sm:text-base text-gray-600 max-w-xl mx-auto leading-relaxed px-2">
-                        Discover comprehensive study materials for your IGNOU program
-                    </p>
-                    <div className="w-16 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500 mx-auto mt-3 rounded-full"></div>
-                </div>
-
-                {/* Programs Scrollable */}
-                <div className="relative mb-1">
-                    <div className="flex gap-0 sm:gap-px overflow-x-auto pb-1 px-0.5 scrollbar-hide scroll-smooth">
-                        {programs.map((program, index) => (
-                            <div key={program.id} className="flex flex-col items-center group flex-shrink-0 w-20 sm:w-32">
-                                {/* Circle Button */}
-                                <div className="relative mb-0.5">
-                                    <button
-                                        className={`w-16 h-16 sm:w-20 sm:h-20 rounded-full ${program.color} ${program.stroke} text-white font-bold flex items-center justify-center transition-all duration-500 shadow-lg hover:shadow-2xl hover:scale-125 hover:rotate-180 relative z-10`}
-                                        onMouseEnter={() => setHoveredProgram(program.id)}
-                                        onMouseLeave={() => setHoveredProgram(null)}
-                                        style={{
-                                            animationDelay: `${index * 0.1}s`,
-                                            transform: hoveredProgram === program.id ? 'scale(1.25) rotate(180deg)' : 'scale(1) rotate(0deg)',
-                                            boxShadow: hoveredProgram === program.id ? `0 0 20px ${program.glow.replace('shadow-', '').replace('/50', '')}50` : ''
-                                        }}
-                                    >
-                                        <span className="text-lg sm:text-2xl transform group-hover:scale-110 transition-transform duration-300">
-                                            {program.icon}
-                                        </span>
-                                    </button>
-
-                                    {/* Glow Effect */}
-                                    <div className={`absolute inset-0 rounded-full ${program.color} opacity-0 group-hover:opacity-30 blur-md transition-opacity duration-500 -z-10`}></div>
-
-                                    {/* Ripple Effect */}
-                                    <div className="absolute inset-0 rounded-full border-2 border-white opacity-0 group-hover:opacity-100 group-hover:animate-ping transition-opacity duration-500"></div>
-                                </div>
-
-                                {/* Program Name */}
-                                <div className="text-center">
-                                    <h3 className="text-xs sm:text-sm font-semibold text-gray-800 group-hover:text-blue-600 transition-colors duration-300 leading-tight">
-                                        {program.name}
-                                    </h3>
-                                    <div className="w-0 group-hover:w-full h-0.5 bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-500 mx-auto mt-px"></div>
-                                </div>
-                            </div>
-                        ))}
-
-                        {/* Other Programs */}
-                        <div className="flex flex-col items-center group flex-shrink-0 w-28 sm:w-32">
-                            <div className="relative mb-0.5">
-                                <button className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-gray-500 to-gray-700 border-2 border-gray-300 text-white font-bold flex items-center justify-center transition-all duration-500 shadow-lg hover:shadow-2xl hover:scale-125 hover:rotate-180 relative z-10"
-                                    onMouseEnter={() => setHoveredProgram(8)}
-                                    onMouseLeave={() => setHoveredProgram(null)}
-                                    style={{
-                                        transform: hoveredProgram === 8 ? 'scale(1.25) rotate(180deg)' : 'scale(1) rotate(0deg)',
-                                        boxShadow: hoveredProgram === 8 ? '0 0 20px rgba(107, 114, 128, 0.5)' : ''
-                                    }}
-                                >
-                                    <span className="text-lg sm:text-2xl transform group-hover:scale-110 transition-transform duration-300">🎯</span>
-                                </button>
-                                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-gray-500 to-gray-700 opacity-0 group-hover:opacity-30 blur-md transition-opacity duration-500 -z-10"></div>
-                                <div className="absolute inset-0 rounded-full border-2 border-white opacity-0 group-hover:opacity-100 group-hover:animate-ping transition-opacity duration-500"></div>
-                            </div>
-                            <div className="text-center">
-                                <h3 className="text-xs sm:text-sm font-semibold text-gray-800 group-hover:text-blue-600 transition-colors duration-300 leading-tight">
-                                    Other Programs
-                                </h3>
-                                <div className="w-0 group-hover:w-full h-0.5 bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-500 mx-auto mt-0.5"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Scroll Indicators */}
-                    <div className="flex justify-center mt-1">
-                        <div className="flex gap-0.5">
-                            {Array.from({ length: programs.length + 1 }, (_, index) => (
-                                <div key={index} className="w-1.5 h-1.5 bg-gray-300 rounded-full"></div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Call to Action */}
-                <div className="flex justify-center mb-6">
-                    <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg border border-gray-200">
-                        <span className="text-lg animate-bounce">👆</span>
-                        <p className="text-xs sm:text-sm text-gray-700 font-medium">Hover over any program to explore materials</p>
-                    </div>
-                </div>
-
-             
-            </div>
+          <Link
+            href="/browse"
+            className="hidden items-center gap-1.5 rounded-full border border-blue-100 bg-white px-4 py-2 text-sm font-bold text-blue-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:inline-flex"
+          >
+            View all
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
-    );
+
+        <div className="-mx-2 flex snap-x gap-2 overflow-x-auto px-2 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+          {programs.map((program) => (
+            <Link
+              key={program.slug}
+              href={`/browse/${program.slug}`}
+              className="group w-[132px] shrink-0 snap-start rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl sm:w-auto sm:rounded-2xl sm:p-3"
+            >
+              <div className="flex items-center gap-2 sm:gap-3">
+                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${program.color} text-white shadow-md shadow-slate-200 transition group-hover:scale-105 sm:h-12 sm:w-12 sm:rounded-2xl sm:shadow-lg`}>
+                  <program.icon className="h-[18px] w-[18px] sm:h-6 sm:w-6" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="truncate text-xs font-black text-slate-950 sm:text-base">{program.name}</h3>
+                  <p className="truncate text-[10px] font-medium text-slate-500 sm:text-xs">{program.subtitle}</p>
+                </div>
+              </div>
+
+              <div className="mt-2 flex items-center justify-between sm:mt-3">
+                <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ring-1 sm:px-2.5 sm:py-1 sm:text-[11px] ${program.soft}`}>
+                  Browse program
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600 sm:h-4 sm:w-4" />
+              </div>
+            </Link>
+          ))}
+
+          <Link
+            href="/browse"
+            className="group w-[132px] shrink-0 snap-start rounded-xl border border-dashed border-slate-300 bg-white/80 p-2 shadow-sm transition hover:-translate-y-1 hover:border-blue-300 hover:bg-white hover:shadow-xl sm:w-auto sm:rounded-2xl sm:p-3"
+          >
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-md shadow-slate-200 transition group-hover:scale-105 sm:h-12 sm:w-12 sm:rounded-2xl sm:shadow-lg">
+                <Layers3 className="h-[18px] w-[18px] sm:h-6 sm:w-6" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="truncate text-xs font-black text-slate-950 sm:text-base">Other Programs</h3>
+                <p className="truncate text-[10px] font-medium text-slate-500 sm:text-xs">All IGNOU courses</p>
+              </div>
+            </div>
+            <div className="mt-2 flex items-center justify-between sm:mt-3">
+              <span className="rounded-full bg-slate-50 px-2 py-0.5 text-[9px] font-bold text-slate-700 ring-1 ring-slate-100 sm:px-2.5 sm:py-1 sm:text-[11px]">
+                Explore all
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600 sm:h-4 sm:w-4" />
+            </div>
+          </Link>
+        </div>
+
+        <div className="mt-1.5 flex items-center justify-between px-1 sm:hidden">
+          <span className="text-[10px] font-semibold text-slate-400">Swipe programs</span>
+          <Link
+            href="/browse"
+            className="inline-flex items-center gap-1 rounded-full bg-blue-600 px-3 py-1.5 text-[10px] font-bold text-white shadow-md shadow-blue-200"
+          >
+            View all
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
 }

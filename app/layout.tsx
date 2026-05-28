@@ -7,9 +7,10 @@ import { Suspense } from 'react'
 import { TopLoadingBar } from '@/components/top-loading-bar'
 import { AuthProvider } from '@/components/auth-provider'
 import { PageAnalytics } from '@/components/page-analytics'
+import { siteUrl } from '@/lib/seo'
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://ignoustudyguide.com'),
+  metadataBase: new URL(siteUrl),
   title: {
     default: 'IGNOU Study Guide – Assignments, Notes & Grade Cards',
     template: '%s | IGNOU Study Guide',
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/',
   },
-  authors: [{ name: 'IGNOU Study Guide', url: 'https://ignoustudyguide.com' }],
+  authors: [{ name: 'IGNOU Study Guide', url: siteUrl }],
   openGraph: {
     title: 'IGNOU Study Guide – Assignments, Notes & Grade Cards',
     description:
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'IGNOU Study Guide',
     locale: 'en_IN',
-    url: 'https://ignoustudyguide.com',
+    url: siteUrl,
   },
   twitter: {
     card: 'summary_large_image',

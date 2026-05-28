@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { ArrowLeft, BookOpen, CheckCircle, Download, Eye, Heart, Shield, ShoppingCart, Star } from "lucide-react"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import { Badge } from "@/components/ui/badge"
@@ -10,28 +10,77 @@ import { AddToCartButton, CheckoutButton } from "@/components/material-actions"
 import { PaymentDownloads } from "@/components/payment-downloads"
 import SuggestedMaterials from "@/components/suggested-materials"
 import { getMaterialById } from "@/lib/materials"
+import { absoluteUrl, getMaterialCanonicalPath, getMaterialDescription, getMaterialPath, getMaterialSlug } from "@/lib/seo"
 
 type PageProps = {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ payment?: string; session_id?: string; razorpay_payment_link_id?: string }>
+  searchParams: Promise<{ uid?: string; payment?: string; session_id?: string; razorpay_payment_link_id?: string }>
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { id } = await params
-  const material = await getMaterialById(id)
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  const { id: routeValue } = await params
+  const { uid } = await searchParams
+  const material = await getMaterialById(uid || routeValue)
+
+  if (!material) {
+    return {
+      title: "IGNOU Material",
+      robots: { index: false, follow: true },
+    }
+  }
+
+  const description = getMaterialDescription(material)
+  const canonical = getMaterialCanonicalPath(material)
 
   return {
-    title: material ? `${material.title} Checkout` : "Material Checkout",
+    title: `${material.title} | IGNOU ${material.material_type}`,
+    description,
+    keywords: [
+      material.title,
+      material.course_code,
+      material.programme,
+      material.semester,
+      material.material_type,
+      'IGNOU study material',
+      'IGNOU solved assignment',
+      'IGNOU notes',
+    ].filter(Boolean) as string[],
+    alternates: {
+      canonical,
+    },
+    openGraph: {
+      title: material.title,
+      description,
+      type: 'article',
+      url: absoluteUrl(canonical),
+      images: material.thumbnail_url || material.preview_url
+        ? [{ url: material.thumbnail_url || material.preview_url || '', alt: material.title }]
+        : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: material.title,
+      description,
+      images: material.thumbnail_url || material.preview_url ? [material.thumbnail_url || material.preview_url || ''] : undefined,
+    },
   }
 }
 
 export default async function MaterialDetailPage({ params, searchParams }: PageProps) {
-  const { id } = await params
-  const { payment, session_id: rawSessionId, razorpay_payment_link_id } = await searchParams
+  const { id: routeValue } = await params
+  const { uid, payment, session_id: rawSessionId, razorpay_payment_link_id } = await searchParams
   const sessionId = rawSessionId || razorpay_payment_link_id
-  const material = await getMaterialById(id)
+  const lookupId = uid || routeValue
+  const material = await getMaterialById(lookupId)
 
   if (!material) notFound()
+
+  const canonicalPath = getMaterialPath(material)
+  if (!uid || routeValue !== getMaterialSlug(material)) {
+    const paymentQuery = payment ? `&payment=${encodeURIComponent(payment)}` : ''
+    const sessionQuery = sessionId ? `&session_id=${encodeURIComponent(sessionId)}` : ''
+    redirect(`${canonicalPath}${paymentQuery}${sessionQuery}`)
+  }
 
   const price = material.price_paise / 100
   const isFree = material.price_paise <= 0
@@ -45,9 +94,36 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
     pricePaise: material.price_paise,
     image: material.thumbnail_url || material.preview_url,
   }
+  const description = getMaterialDescription(material)
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: material.title,
+    description,
+    image: material.thumbnail_url || material.preview_url || absoluteUrl('/placeholder.jpg'),
+    sku: material.course_code || material.id,
+    brand: { '@type': 'Brand', name: 'IGNOU Study Guide' },
+    category: material.material_type,
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: material.currency || 'INR',
+      price: String(price),
+      availability: 'https://schema.org/InStock',
+      url: absoluteUrl(canonicalPath),
+    },
+    aggregateRating: material.rating ? {
+      '@type': 'AggregateRating',
+      ratingValue: material.rating,
+      reviewCount: material.review_count || 1,
+    } : undefined,
+  }
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <SlidingNavbar />
 
       <section className="bg-white border-b">
@@ -178,7 +254,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
                     </Button>
                   ) : (
                     <>
-                      <CheckoutButton materialIds={[material.id]} returnPath={`/materials/${material.id}`}>
+                      <CheckoutButton materialIds={[material.id]} returnPath={canonicalPath}>
                         Buy Now
                       </CheckoutButton>
                       <AddToCartButton item={cartItem} size="default" label="Add to Cart" className="w-full justify-center" />

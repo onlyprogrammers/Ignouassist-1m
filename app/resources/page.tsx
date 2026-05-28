@@ -15,6 +15,13 @@ export const metadata: Metadata = {
     'IGNOU BCA notes',
     'IGNOU BA assignments',
   ],
+  alternates: { canonical: '/resources' },
+  openGraph: {
+    title: 'Browse IGNOU Resources',
+    description: 'Filter IGNOU assignments, notes, books and papers by programme and semester.',
+    type: 'website',
+    url: '/resources',
+  },
 }
 
 export default function ResourcesPage() {

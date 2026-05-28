@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { getMaterialPath } from '@/lib/seo'
 
 type Material = {
   id: string
@@ -424,7 +425,7 @@ export default function ResourcesClient() {
                           </span>
                           <div className="flex gap-1.5">
                             <Link
-                              href={`/materials/${m.id}`}
+                              href={getMaterialPath(m)}
                               className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2 py-1.5 text-xs font-medium text-gray-600 hover:bg-gray-50 transition"
                             >
                               <Eye className="h-3 w-3" />
@@ -432,7 +433,7 @@ export default function ResourcesClient() {
                             </Link>
                             {m.price_paise > 0 ? (
                               <Link
-                                href={`/materials/${m.id}`}
+                                href={getMaterialPath(m)}
                                 className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2 py-1.5 text-xs font-medium text-white hover:bg-blue-700 transition"
                               >
                                 <IndianRupee className="h-3 w-3" />

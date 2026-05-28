@@ -18,11 +18,13 @@ export const metadata: Metadata = {
     'IGNOU BCA guide',
     'IGNOU grade card help',
   ],
+  alternates: { canonical: '/blog' },
   openGraph: {
     title: 'IGNOU Study Blog — Tips, Guides & Exam Strategies',
     description:
       'Expert tips, programme guides and exam strategies for IGNOU students.',
     type: 'website',
+    url: '/blog',
   },
 }
 

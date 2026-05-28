@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -6,6 +7,8 @@ import { SlidingNavbar } from "@/components/sliding-navbar"
 import ProductCard from "@/components/product-card"
 import Link from "next/link"
 import { getMaterialListings } from "@/lib/materials"
+
+type MaterialRow = Awaited<ReturnType<typeof getMaterialListings>>[number]
 
 const SEMESTER_IDS = [
   'semester-1', 'semester-2', 'semester-3', 'semester-4',
@@ -31,6 +34,29 @@ function parseSemesterSlug(program: string, semesterSlug: string) {
   return { semesterId: 'other', courseCode: withoutProg.toUpperCase() }
 }
 
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ program: string; semester: string }>
+}): Promise<Metadata> {
+  const { program, semester } = await params
+  const programName = program.toUpperCase()
+  const { semesterId, courseCode } = parseSemesterSlug(program, semester)
+  const semesterLabel = semesterId
+    .replace(/-(\d+)$/, ' $1')
+    .replace(/^./, c => c.toUpperCase())
+  const title = courseCode
+    ? `${programName} ${courseCode} Solved Assignment - IGNOU ${semesterLabel}`
+    : `${programName} ${semesterLabel} IGNOU Assignments`
+
+  return {
+    title,
+    description: `Download ${title}. Browse solved assignment PDFs, course-wise answers and IGNOU assignment resources.`,
+    keywords: [title, `${programName} IGNOU assignment`, courseCode, "IGNOU solved assignment"].filter(Boolean) as string[],
+    alternates: { canonical: `/assignments/${program}/${semester}` },
+  }
+}
+
 export default async function SemesterAssignmentsPage({
   params,
 }: {
@@ -46,8 +72,8 @@ export default async function SemesterAssignmentsPage({
 
   const dbAssignments = await getMaterialListings('assignment', 'approved', programName, undefined, courseCode || undefined)
 
-  const uniqueSubjects = [...new Set(dbAssignments.map(a => a.course_code).filter(Boolean))]
-  const freeCount = dbAssignments.filter(a => a.price_paise === 0).length
+  const uniqueSubjects = [...new Set(dbAssignments.map((a: MaterialRow) => a.course_code).filter(Boolean))] as string[]
+  const freeCount = dbAssignments.filter((a: MaterialRow) => a.price_paise === 0).length
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
@@ -110,7 +136,7 @@ export default async function SemesterAssignmentsPage({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Subjects</SelectItem>
-                  {uniqueSubjects.map((subject) => (
+                  {uniqueSubjects.map((subject: string) => (
                     <SelectItem key={subject!} value={subject!}>
                       {subject}
                     </SelectItem>
@@ -186,7 +212,7 @@ export default async function SemesterAssignmentsPage({
       <div className="container mx-auto px-4 py-6 lg:py-8">
         {dbAssignments.length > 0 ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-            {dbAssignments.map((assignment) => (
+              {dbAssignments.map((assignment: MaterialRow) => (
               <ProductCard
                 key={assignment.id}
                 id={assignment.id}

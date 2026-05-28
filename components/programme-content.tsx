@@ -6,6 +6,7 @@ import { Download, IndianRupee, Loader2, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
+import { getMaterialPath } from '@/lib/seo'
 
 type Material = {
   id: string
@@ -68,7 +69,7 @@ export function ProgrammeContent({ materialType, heading }: Props) {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {materials.map((m) => (
             <div key={m.id} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2">
-              <Link href={`/materials/${m.id}`} className="block overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+              <Link href={getMaterialPath(m)} className="block overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
                 <img
                   src={m.thumbnail_url || m.preview_url || "/placeholder.svg"}
                   alt={`${m.title} thumbnail`}

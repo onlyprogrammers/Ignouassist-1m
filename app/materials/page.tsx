@@ -3,9 +3,9 @@ import { SlidingNavbar } from '@/components/sliding-navbar'
 import { MaterialsClient } from './materials-client'
 
 export const metadata: Metadata = {
-  title: 'IGNOU Assignment, Notes and Books Marketplace',
+  title: 'IGNOU Study Material Marketplace - Assignments, Notes & Papers',
   description:
-    'Upload, sell, or share IGNOU assignments, notes, books, solved papers, and study materials with students.',
+    'Upload, sell, share and browse IGNOU assignments, notes, books, solved papers and study materials for different programmes and course codes.',
   keywords: [
     'IGNOU assignment upload',
     'IGNOU notes marketplace',
@@ -13,6 +13,13 @@ export const metadata: Metadata = {
     'IGNOU solved assignments',
     'IGNOU study materials',
   ],
+  alternates: { canonical: '/materials' },
+  openGraph: {
+    title: 'IGNOU Study Material Marketplace',
+    description: 'Browse and upload IGNOU assignments, notes, books, solved papers and study materials.',
+    type: 'website',
+    url: '/materials',
+  },
 }
 
 export default async function MaterialsPage() {
@@ -33,4 +40,3 @@ export default async function MaterialsPage() {
     </main>
   )
 }
-

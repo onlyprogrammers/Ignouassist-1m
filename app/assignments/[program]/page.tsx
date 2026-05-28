@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import { GraduationCap, ArrowLeft, Download, IndianRupee } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -5,6 +6,26 @@ import Link from "next/link"
 import { getAllProgrammes, findProgramme, getProgrammeSemesters } from "@/lib/programmes"
 import { getMaterialCountsByProgramme, getMaterialListings } from "@/lib/materials"
 import AssignmentsProgramClient from "./client"
+import { getMaterialPath } from "@/lib/seo"
+
+type MaterialRow = Awaited<ReturnType<typeof getMaterialListings>>[number]
+
+export async function generateMetadata({ params }: { params: Promise<{ program: string }> }): Promise<Metadata> {
+  const { program } = await params
+  const programName = program.toUpperCase()
+  return {
+    title: `${programName} IGNOU Assignments - Solved PDF`,
+    description: `Download ${programName} IGNOU solved assignments by semester and course code. Browse assignment PDFs and solutions for ${programName}.`,
+    keywords: [`${programName} IGNOU assignment`, `${programName} solved assignment`, "IGNOU assignments", "IGNOU assignment PDF"],
+    alternates: { canonical: `/assignments/${program}` },
+    openGraph: {
+      title: `${programName} IGNOU Assignments`,
+      description: `Semester wise IGNOU solved assignments for ${programName}.`,
+      type: "website",
+      url: `/assignments/${program}`,
+    },
+  }
+}
 
 export default async function ProgramPage({ params }: { params: Promise<{ program: string }> }) {
   const { program: programSlug } = await params
@@ -47,10 +68,10 @@ export default async function ProgramPage({ params }: { params: Promise<{ progra
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {dbAssignments.map((a) => (
+              {dbAssignments.map((a: MaterialRow) => (
                 <article key={a.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition">
                   <div className="flex flex-col gap-3">
-                    <Link href={`/materials/${a.id}`} className="block overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
+                    <Link href={getMaterialPath(a)} className="block overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
                       <img
                         src={a.thumbnail_url || a.preview_url || "/placeholder.svg"}
                         alt={`${a.title} thumbnail`}
@@ -73,7 +94,7 @@ export default async function ProgramPage({ params }: { params: Promise<{ progra
                       </span>
                       {a.price_paise > 0 ? (
                         <Link
-                          href={`/materials/${a.id}`}
+                          href={getMaterialPath(a)}
                           className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
                         >
                           <IndianRupee className="h-3 w-3" />

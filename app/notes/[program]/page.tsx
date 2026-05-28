@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import { GraduationCap, ArrowLeft, Download, IndianRupee } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -5,6 +6,26 @@ import Link from "next/link"
 import { getAllProgrammes, findProgramme, getProgrammeSemesters } from "@/lib/programmes"
 import { getMaterialCountsByProgramme, getMaterialListings } from "@/lib/materials"
 import NotesProgramClient from "./client"
+import { getMaterialPath } from "@/lib/seo"
+
+type MaterialRow = Awaited<ReturnType<typeof getMaterialListings>>[number]
+
+export async function generateMetadata({ params }: { params: Promise<{ program: string }> }): Promise<Metadata> {
+  const { program } = await params
+  const programName = program.toUpperCase()
+  return {
+    title: `${programName} IGNOU Notes - Semester Wise Study Material`,
+    description: `Download ${programName} IGNOU notes by semester and course code. Browse study notes, PDF resources and exam preparation material for ${programName}.`,
+    keywords: [`${programName} IGNOU notes`, `${programName} notes PDF`, "IGNOU study material", "IGNOU notes"],
+    alternates: { canonical: `/notes/${program}` },
+    openGraph: {
+      title: `${programName} IGNOU Notes`,
+      description: `Semester wise IGNOU notes and study material for ${programName}.`,
+      type: "website",
+      url: `/notes/${program}`,
+    },
+  }
+}
 
 export default async function NotesProgramPage({ params }: { params: Promise<{ program: string }> }) {
   const { program: programSlug } = await params
@@ -47,7 +68,7 @@ export default async function NotesProgramPage({ params }: { params: Promise<{ p
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {dbNotes.map((n) => (
+              {dbNotes.map((n: MaterialRow) => (
                 <article key={n.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm hover:shadow-md transition">
                   <div className="flex flex-col gap-3">
                     <div>
@@ -66,7 +87,7 @@ export default async function NotesProgramPage({ params }: { params: Promise<{ p
                       </span>
                       {n.price_paise > 0 ? (
                         <Link
-                          href={`/materials/${n.id}`}
+                          href={getMaterialPath(n)}
                           className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
                         >
                           <IndianRupee className="h-3 w-3" />

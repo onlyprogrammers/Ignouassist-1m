@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -6,6 +7,18 @@ import { SlidingNavbar } from "@/components/sliding-navbar"
 import Link from "next/link"
 import { getMaterialListings } from "@/lib/materials"
 import Footer from "@/components/ui/footer"
+import { getMaterialPath } from "@/lib/seo"
+
+export async function generateMetadata({ params }: { params: Promise<{ program: string }> }): Promise<Metadata> {
+  const { program } = await params
+  const programName = program.toUpperCase()
+  return {
+    title: `${programName} IGNOU Notes - Course Wise PDFs`,
+    description: `Browse ${programName} IGNOU notes grouped by semester and course code. Download study notes and exam preparation PDFs.`,
+    keywords: [`${programName} IGNOU notes`, `${programName} notes PDF`, "IGNOU course notes"],
+    alternates: { canonical: `/notes/category/${program}` },
+  }
+}
 
 export default async function noteCategoryPage({ params }: { params: { program: string } }) {
   const programName = params.program.toUpperCase()
@@ -148,7 +161,7 @@ export default async function noteCategoryPage({ params }: { params: { program: 
                             </span>
                             <div className="flex gap-1.5">
                               <Link
-                                href={`/materials/${note.id}`}
+                                href={getMaterialPath(note)}
                                 className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50"
                               >
                                 <Eye className="h-3 w-3" />
@@ -156,7 +169,7 @@ export default async function noteCategoryPage({ params }: { params: { program: 
                               </Link>
                               {note.price_paise > 0 ? (
                                 <Link
-                                  href={`/materials/${note.id}`}
+                                  href={getMaterialPath(note)}
                                   className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
                                 >
                                   <IndianRupee className="h-3 w-3" />

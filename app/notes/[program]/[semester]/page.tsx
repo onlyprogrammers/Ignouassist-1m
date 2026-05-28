@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -6,6 +7,8 @@ import { SlidingNavbar } from "@/components/sliding-navbar"
 import ProductCard from "@/components/product-card"
 import Link from "next/link"
 import { getMaterialListings } from "@/lib/materials"
+
+type MaterialRow = Awaited<ReturnType<typeof getMaterialListings>>[number]
 
 function parseSlug(programSlug: string, semesterSlug: string) {
   let s = semesterSlug.startsWith(programSlug + '-')
@@ -33,6 +36,30 @@ function parseSlug(programSlug: string, semesterSlug: string) {
   return { semesterName: s.split('-').map((w: string) => w.charAt(0).toUpperCase() + w.slice(1)).join(' '), subjectCode: null }
 }
 
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ program: string; semester: string }>
+  searchParams: Promise<{ subject?: string }>
+}): Promise<Metadata> {
+  const { program, semester } = await params
+  const { subject } = await searchParams
+  const programName = program.toUpperCase()
+  const { semesterName, subjectCode } = parseSlug(program, semester)
+  const activeSubject = subject?.toUpperCase() || subjectCode
+  const title = activeSubject
+    ? `${programName} ${activeSubject} Notes - IGNOU ${semesterName}`
+    : `${programName} ${semesterName} Notes - IGNOU`
+
+  return {
+    title,
+    description: `Download ${title}. Browse IGNOU notes, study material PDFs and exam preparation resources.`,
+    keywords: [title, `${programName} IGNOU notes`, activeSubject, "IGNOU notes PDF"].filter(Boolean) as string[],
+    alternates: { canonical: `/notes/${program}/${semester}${activeSubject ? `?subject=${activeSubject}` : ''}` },
+  }
+}
+
 export default async function SemesterNotesPage({
   params,
   searchParams,
@@ -49,17 +76,17 @@ export default async function SemesterNotesPage({
 
   const allNotes = await getMaterialListings('notes', 'approved', programName)
 
-  const semesterNotes = allNotes.filter(n => {
+  const semesterNotes = allNotes.filter((n: MaterialRow) => {
     const matchSem = n.semester ? n.semester === semesterName : true
     const matchSubject = activeSubject ? n.course_code?.toUpperCase() === activeSubject : true
     return matchSem && matchSubject
   })
 
   const uniqueSubjects = [...new Set(
-    allNotes.filter(n => n.semester === semesterName).map(n => n.course_code).filter(Boolean)
+    allNotes.filter((n: MaterialRow) => n.semester === semesterName).map((n: MaterialRow) => n.course_code).filter(Boolean)
   )] as string[]
 
-  const freeCount = semesterNotes.filter(n => n.price_paise === 0).length
+  const freeCount = semesterNotes.filter((n: MaterialRow) => n.price_paise === 0).length
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
@@ -181,7 +208,7 @@ export default async function SemesterNotesPage({
       <div className="container mx-auto px-4 py-6 lg:py-8">
         {semesterNotes.length > 0 ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
-            {semesterNotes.map((note) => (
+            {semesterNotes.map((note: MaterialRow) => (
               <ProductCard
                 key={note.id}
                 id={note.id}

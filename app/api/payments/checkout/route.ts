@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { queryOptional } from '@/lib/db'
 import { getCurrentSession } from '@/lib/auth-server'
+import { getMaterialPath } from '@/lib/seo'
 
 export const runtime = 'nodejs'
 
 type CheckoutMaterial = {
   id: string
   title: string
+  material_type: string
+  programme: string | null
+  course_code: string | null
+  semester: string | null
   price_paise: number
   currency: string
 }
@@ -29,7 +34,7 @@ export async function POST(request: NextRequest) {
     }
 
     const materialResult = await queryOptional<CheckoutMaterial>(
-      `select id, title, price_paise, currency
+      `select id, title, material_type, programme, course_code, semester, price_paise, currency
        from marketplace_materials
        where id = any($1::uuid[]) and status = 'approved'`,
       [checkoutIds]
@@ -51,7 +56,7 @@ export async function POST(request: NextRequest) {
     }
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin
-    const rawReturnPath = String(body.returnPath || (paidMaterials.length === 1 ? `/materials/${paidMaterials[0].id}` : '/cart'))
+    const rawReturnPath = String(body.returnPath || (paidMaterials.length === 1 ? getMaterialPath(paidMaterials[0]) : '/cart'))
     const returnPath = rawReturnPath.startsWith('/') ? rawReturnPath : '/cart'
     const separator = returnPath.includes('?') ? '&' : '?'
 
@@ -72,10 +77,6 @@ export async function POST(request: NextRequest) {
     if (authSession.email) {
       linkPayload.customer = { email: authSession.email }
     }
-    if (authSession.name) {
-      linkPayload.customer = { ...(linkPayload.customer as object), name: authSession.name }
-    }
-
     const authHeader = Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString('base64')
     const razorpayResponse = await fetch('https://api.razorpay.com/v1/payment_links', {
       method: 'POST',

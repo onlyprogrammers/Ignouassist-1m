@@ -74,9 +74,11 @@ export default function SuggestedMaterials() {
             description={material.description || 'Quick review material for exam preparation.'}
             image={material.thumbnail_url || material.preview_url || '/placeholder.svg'}
             category={
-              material.material_type === 'notes' || material.material_type === 'assignment' || material.material_type === 'paper'
-                ? material.material_type
-                : 'assignment'
+              material.material_type === 'notes'
+                ? 'note'
+                : material.material_type === 'assignment' || material.material_type === 'paper'
+                  ? material.material_type
+                  : 'assignment'
             }
             fileUrl={material.file_url}
           />
