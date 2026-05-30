@@ -196,7 +196,7 @@ export function SlidingNavbar() {
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center space-x-2">
              <Image
-                    src={shortlogo}
+                    src={fulllogo}
                     alt="IGNOU STUDY GUIDE Logo"
                     width={100}
                     height={30}

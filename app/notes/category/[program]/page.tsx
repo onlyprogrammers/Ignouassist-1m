@@ -20,8 +20,9 @@ export async function generateMetadata({ params }: { params: Promise<{ program: 
   }
 }
 
-export default async function noteCategoryPage({ params }: { params: { program: string } }) {
-  const programName = params.program.toUpperCase()
+export default async function noteCategoryPage({ params }: { params: Promise<{ program: string }> }) {
+  const { program } = await params
+  const programName = program.toUpperCase()
   const dbNotes = await getMaterialListings("notes", "approved", programName)
 
   return (

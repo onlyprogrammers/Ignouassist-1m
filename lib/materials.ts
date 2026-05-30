@@ -18,6 +18,7 @@ export type MaterialInput = {
   fileUrl: string
   previewUrl?: string
   thumbnailUrl?: string
+  tags?: string[]
   sellerName?: string
   sellerEmail?: string
   userId?: string
@@ -90,7 +91,7 @@ export async function getMaterialById(id: string, status = 'approved') {
     `select id, title, description, material_type, programme, course_code, subject, semester,
             assignment_code, session, exam_year, exam_type, access_type, price_paise,
             currency, file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
-            seller_name, status, view_count, download_count, likes_count, rating, review_count, created_at
+            tags, seller_name, status, view_count, download_count, likes_count, rating, review_count, created_at
      from marketplace_materials
      where id = $1${statusFilter}
      limit 1`,
@@ -291,8 +292,8 @@ export async function createMaterialListing(input: MaterialInput) {
     `insert into marketplace_materials
       (user_id, title, description, material_type, programme, course_code, subject, semester,
        assignment_code, session, exam_year, exam_type, access_type, price_paise, currency,
-       file_url, preview_url, thumbnail_url, seller_name, seller_email, status)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, 'pending')
+       file_url, preview_url, thumbnail_url, tags, seller_name, seller_email, status)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, 'pending')
      on conflict (material_type, file_url) do nothing
      returning id`,
     [
@@ -314,6 +315,7 @@ export async function createMaterialListing(input: MaterialInput) {
       input.fileUrl,
       input.previewUrl || null,
       input.thumbnailUrl || input.previewUrl || null,
+      input.tags && input.tags.length > 0 ? input.tags : null,
       input.sellerName || null,
       input.sellerEmail || null,
     ]

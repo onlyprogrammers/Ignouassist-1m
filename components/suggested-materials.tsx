@@ -21,14 +21,24 @@ interface SuggestedMaterial {
   download_count?: number
 }
 
-export default function SuggestedMaterials() {
+export default function SuggestedMaterials({
+  title = 'Suggested materials',
+  subtitle = 'More materials from the marketplace for quicker study choices.',
+  query = 'popular',
+  limit = 4,
+}: {
+  title?: string
+  subtitle?: string
+  query?: string
+  limit?: number
+}) {
   const [materials, setMaterials] = useState<SuggestedMaterial[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchSuggestions = async () => {
       try {
-        const res = await fetch('/api/materials?status=approved&sort=popular&limit=4&light=true')
+        const res = await fetch(`/api/materials?status=approved&sort=${encodeURIComponent(query)}&limit=${limit}&light=true`)
         const data = await res.json()
         setMaterials(data.materials || [])
       } catch (error) {
@@ -40,14 +50,14 @@ export default function SuggestedMaterials() {
     }
 
     void fetchSuggestions()
-  }, [])
+  }, [query, limit])
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-sm">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Suggested materials</h2>
-          <p className="text-xs text-slate-500">More materials from the marketplace for quicker study choices.</p>
+          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+          <p className="text-[11px] text-slate-500">{subtitle}</p>
         </div>
         {loading && (
           <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-[11px] text-slate-500">
@@ -56,7 +66,7 @@ export default function SuggestedMaterials() {
         )}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {materials.map((material) => (
           <ProductCard
             key={material.id}

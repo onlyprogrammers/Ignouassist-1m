@@ -62,6 +62,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Title and file URL are required' }, { status: 400 })
     }
 
+    const rawTags = body.tags
+    const tags = Array.isArray(rawTags)
+      ? rawTags.map((tag: unknown) => String(tag || '').trim()).filter(Boolean)
+      : String(rawTags || '').split(',').map((tag) => tag.trim()).filter(Boolean)
+
     const listing = await createMaterialListing({
       userId: session?.userId,
       title,
@@ -81,6 +86,7 @@ export async function POST(request: NextRequest) {
       fileUrl,
       previewUrl: String(body.previewUrl || '').trim(),
       thumbnailUrl: String(body.thumbnailUrl || body.previewUrl || '').trim(),
+      tags,
       sellerName: String(body.sellerName || '').trim(),
       sellerEmail: String(body.sellerEmail || '').trim(),
     })

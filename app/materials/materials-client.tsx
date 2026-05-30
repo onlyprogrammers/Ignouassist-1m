@@ -176,13 +176,58 @@ function PreviewPanel({ fileUrl, previewEmbedUrl, isGoogleDrive, thumbnailUrl }:
 export function MaterialsClient() {
   // ── form meta state ──
   const [materialType, setMaterialType] = useState('assignment')
+  const [sellerNameInput, setSellerNameInput] = useState('')
   const [titleInput, setTitleInput] = useState('')
+  const [descriptionInput, setDescriptionInput] = useState('')
   const [programmeInput, setProgrammeInput] = useState('')
   const [courseCodeInput, setCourseCodeInput] = useState('')
   const [subjectInput, setSubjectInput] = useState('')
+  const [languageInput, setLanguageInput] = useState('')
+  const [tagsInput, setTagsInput] = useState('')
   const [detectedSemester, setDetectedSemester] = useState('')
   const [manualSemester, setManualSemester] = useState('')
   const [accessType, setAccessType] = useState('free')
+  const [priceInput, setPriceInput] = useState('0')
+  const [discountPriceInput, setDiscountPriceInput] = useState('')
+  const [ownMaterial, setOwnMaterial] = useState(false)
+  const [notCopyright, setNotCopyright] = useState(false)
+  const [agreeRules, setAgreeRules] = useState(false)
+  const [assignmentCodeInput, setAssignmentCodeInput] = useState('')
+  const [assignmentSessionInput, setAssignmentSessionInput] = useState('')
+  const [solvedStatus, setSolvedStatus] = useState<'unsolved' | 'solved' | ''>('')
+  const [handwritingStatus, setHandwritingStatus] = useState<'handwritten' | 'typed' | ''>('')
+  const [marksObtainedInput, setMarksObtainedInput] = useState('')
+  const [unitNumberInput, setUnitNumberInput] = useState('')
+  const [blockNumberInput, setBlockNumberInput] = useState('')
+  const [topicNameInput, setTopicNameInput] = useState('')
+  const [totalPagesInput, setTotalPagesInput] = useState('')
+  const [authorInput, setAuthorInput] = useState('')
+  const [publisherInput, setPublisherInput] = useState('')
+  const [editionInput, setEditionInput] = useState('')
+  const [isbnInput, setIsbnInput] = useState('')
+  const [bookPagesInput, setBookPagesInput] = useState('')
+  const [examYearInput, setExamYearInput] = useState('')
+  const [examSessionInput, setExamSessionInput] = useState('')
+  const [examTypeInput, setExamTypeInput] = useState('')
+  const [subjectCodeInput, setSubjectCodeInput] = useState('')
+  const [documentCategoryInput, setDocumentCategoryInput] = useState('')
+  const [courseDurationInput, setCourseDurationInput] = useState('')
+  const [courseLessonsInput, setCourseLessonsInput] = useState('')
+  const [skillLevelInput, setSkillLevelInput] = useState('')
+  const [instructorNameInput, setInstructorNameInput] = useState('')
+  const [courseBannerInput, setCourseBannerInput] = useState('')
+  const [videoUrlInput, setVideoUrlInput] = useState('')
+  const [technologyUsedInput, setTechnologyUsedInput] = useState('')
+  const [projectTypeInput, setProjectTypeInput] = useState('')
+  const [sourceCodeIncluded, setSourceCodeIncluded] = useState(false)
+  const [documentationIncluded, setDocumentationIncluded] = useState(false)
+  const [practicalNumberInput, setPracticalNumberInput] = useState('')
+  const [labSubjectInput, setLabSubjectInput] = useState('')
+  const [softwareUsedInput, setSoftwareUsedInput] = useState('')
+  const [previousYearInput, setPreviousYearInput] = useState('')
+  const [previousSessionInput, setPreviousSessionInput] = useState('')
+  const [previousSubjectCodeInput, setPreviousSubjectCodeInput] = useState('')
+  const [materialCategoryInput, setMaterialCategoryInput] = useState('')
   const [programmesList, setProgrammesList] = useState<any[]>([])
   const [courseSuggestions, setCourseSuggestions] = useState<Array<{course_code:string,course_title:string,programme_code:string,semester?:string}>>([])
 
@@ -225,6 +270,12 @@ export function MaterialsClient() {
   useEffect(() => {
     if (user) loadMyMaterials()
   }, [user])
+
+  useEffect(() => {
+    if (user && !sellerNameInput) {
+      setSellerNameInput(String(user.firstName || user.lastName || user.email || ''))
+    }
+  }, [user, sellerNameInput])
 
   useEffect(() => {
     fetch('/programmes_with_courses.json')
@@ -565,8 +616,12 @@ export function MaterialsClient() {
 
   async function submitMaterial(formData: FormData) {
     setMessage({ text: '', type: 'info' })
-    const title = String(formData.get('title') || '').trim()
+    const title = titleInput.trim()
     if (!title) { setMessage({ text: 'Please enter a title.', type: 'error' }); return }
+    if (!descriptionInput.trim()) { setMessage({ text: 'Please add a short description.', type: 'error' }); return }
+    if (!sellerNameInput.trim()) { setMessage({ text: 'Please provide your name for the listing.', type: 'error' }); return }
+    if (!ownMaterial || !notCopyright || !agreeRules) {
+      setMessage({ text: 'Please confirm ownership and agree to the marketplace policies.', type: 'error' }); return }
 
     const finalFileUrl = effectiveFileUrl.trim()
     if (!finalFileUrl) {
@@ -579,27 +634,46 @@ export function MaterialsClient() {
       return
     }
 
-    setLoading(true)
-    const payload = Object.fromEntries(formData.entries())
-    const now = new Date()
-    const autoMonthYear = now.toLocaleString('en-IN', { month: 'long', year: 'numeric' })
-    const selectedSemester = detectedSemester || manualSemester || autoMonthYear
+    if (materialType === 'assignment' && !assignmentCodeInput.trim()) {
+      setMessage({ text: 'Assignment uploads require an assignment code.', type: 'error' }); return }
+    if (materialType === 'paper' && !examYearInput.trim()) {
+      setMessage({ text: 'Please add the exam year for paper uploads.', type: 'error' }); return }
+    if (materialType === 'book' && !authorInput.trim()) {
+      setMessage({ text: 'Please add the author for book uploads.', type: 'error' }); return }
 
+    const selectedSemester = detectedSemester || manualSemester || new Date().toLocaleString('en-IN', { month: 'long', year: 'numeric' })
+    const tags = tagsInput.split(',').map((tag) => tag.trim()).filter(Boolean)
+    const formattedPrice = Math.max(0, Number(priceInput) || 0)
+    const pricePaise = Math.round(formattedPrice * 100)
+
+    setLoading(true)
     const response = await fetch('/api/materials', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        ...payload,
-        fileUrl: finalFileUrl,
+        title: title,
+        description: descriptionInput.trim(),
         materialType,
-        programme: programmeInput.trim().toUpperCase(),
+        programme: programmeInput.trim().toUpperCase() || null,
+        courseCode: courseCodeInput.trim().toUpperCase() || null,
+        subject: subjectInput.trim() || null,
         semester: selectedSemester,
-        previewUrl: effectiveThumbnail.trim() || String(payload.previewUrl || ''),
-        thumbnailUrl: effectiveThumbnail.trim() || String(payload.previewUrl || ''),
-        subject: subjectInput.trim(),
+        assignmentCode: assignmentCodeInput.trim() || null,
+        session: assignmentSessionInput.trim() || null,
+        examYear: examYearInput.trim() || null,
+        examType: examTypeInput.trim() || null,
         accessType,
+        pricePaise,
+        currency: 'INR',
+        fileUrl: finalFileUrl,
+        previewUrl: effectiveThumbnail.trim() || null,
+        thumbnailUrl: effectiveThumbnail.trim() || null,
+        sellerName: sellerNameInput.trim(),
+        sellerEmail: user?.email || null,
+        tags: tags,
       }),
     })
+
     const data = await response.json()
     setLoading(false)
 
@@ -609,18 +683,65 @@ export function MaterialsClient() {
     }
 
     setMessage({ text: 'Material submitted for admin review!', type: 'success' })
-    setFileUrl('')
-    setThumbnailUrl('')
     setTitleInput('')
+    setDescriptionInput('')
+    setProgrammeInput('')
     setCourseCodeInput('')
     setSubjectInput('')
+    setLanguageInput('')
+    setTagsInput('')
     setDetectedSemester('')
     setManualSemester('')
+    setAccessType('free')
+    setPriceInput('0')
+    setDiscountPriceInput('')
+    setOwnMaterial(false)
+    setNotCopyright(false)
+    setAgreeRules(false)
+    setAssignmentCodeInput('')
+    setAssignmentSessionInput('')
+    setSolvedStatus('')
+    setHandwritingStatus('')
+    setMarksObtainedInput('')
+    setUnitNumberInput('')
+    setBlockNumberInput('')
+    setTopicNameInput('')
+    setTotalPagesInput('')
+    setAuthorInput('')
+    setPublisherInput('')
+    setEditionInput('')
+    setIsbnInput('')
+    setBookPagesInput('')
+    setExamYearInput('')
+    setExamSessionInput('')
+    setExamTypeInput('')
+    setSubjectCodeInput('')
+    setDocumentCategoryInput('')
+    setCourseDurationInput('')
+    setCourseLessonsInput('')
+    setSkillLevelInput('')
+    setInstructorNameInput('')
+    setCourseBannerInput('')
+    setVideoUrlInput('')
+    setTechnologyUsedInput('')
+    setProjectTypeInput('')
+    setSourceCodeIncluded(false)
+    setDocumentationIncluded(false)
+    setPracticalNumberInput('')
+    setLabSubjectInput('')
+    setSoftwareUsedInput('')
+    setPreviousYearInput('')
+    setPreviousSessionInput('')
+    setPreviousSubjectCodeInput('')
+    setMaterialCategoryInput('')
+    setFileUrl('')
+    setThumbnailUrl('')
     setLinkInput('')
     setResolvedFileUrl('')
     setPreviewEmbedUrl(null)
     setIsGoogleDrive(false)
     setLinkIsPdf(false)
+    setLinkUploaded(false)
     if (isLoggedIn) loadMyMaterials()
   }
 
@@ -681,9 +802,28 @@ export function MaterialsClient() {
             </div>
 
             {/* Seller info */}
-            <div className="space-y-2">
-              <Label htmlFor="sellerName">Your name</Label>
-              <Input id="sellerName" name="sellerName" placeholder="Seller name" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="sellerName">Uploader name</Label>
+                <Input
+                  id="sellerName"
+                  name="sellerName"
+                  placeholder="Your name"
+                  value={sellerNameInput}
+                  onChange={(e) => setSellerNameInput(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="language">Language</Label>
+                <Input
+                  id="language"
+                  name="language"
+                  placeholder="English"
+                  value={languageInput}
+                  onChange={(e) => setLanguageInput(e.target.value)}
+                />
+              </div>
             </div>
 
             {/* Title */}
@@ -701,10 +841,16 @@ export function MaterialsClient() {
             {/* Description */}
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
-              <Textarea id="description" name="description" placeholder="Short details, session, language, and contents" />
+              <Textarea
+                id="description" name="description"
+                placeholder="Short details, session, language, and contents"
+                value={descriptionInput}
+                onChange={(e) => setDescriptionInput(e.target.value)}
+                rows={4}
+                required
+              />
             </div>
 
-            {/* Semester + Programme + Course code */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Semester / Year</Label>
@@ -712,8 +858,8 @@ export function MaterialsClient() {
                   <SelectTrigger><SelectValue placeholder="Select semester" /></SelectTrigger>
                   <SelectContent>
                     {['Semester 1','Semester 2','Semester 3','Semester 4','Semester 5','Semester 6','Semester 7','Semester 8',
-                      'Yearly 1','Yearly 2','Yearly 3','Yearly 4','Half Yearly 1','Half Yearly 2','Other'].map((s) => (
-                      <SelectItem key={s} value={s}>{s.startsWith('Yearly') ? s.replace('Yearly', 'Year') : s}</SelectItem>
+                      'Year 1','Year 2','Year 3','Year 4','Half Year 1','Half Year 2','Other'].map((s) => (
+                      <SelectItem key={s} value={s}>{s}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -774,20 +920,203 @@ export function MaterialsClient() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Access</Label>
-                <div className="text-xs text-gray-500 py-2">Default: Free</div>
+                <Label htmlFor="tags">Keywords / tags</Label>
+                <Input
+                  id="tags"
+                  name="tags"
+                  placeholder="assignments, mcs-011, solved"
+                  value={tagsInput}
+                  onChange={(e) => setTagsInput(e.target.value)}
+                />
               </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Access</Label>
+                <Select value={accessType} onValueChange={setAccessType}>
+                  <SelectTrigger><SelectValue placeholder="Select access" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="free">Free</SelectItem>
+                    <SelectItem value="paid">Paid</SelectItem>
+                    <SelectItem value="subscription">Subscription</SelectItem>
+                    <SelectItem value="premium">Premium</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="price">Price (INR)</Label>
+                <Input
+                  id="price"
+                  name="price"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  value={priceInput}
+                  onChange={(e) => setPriceInput(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="discountPrice">Discount price (optional)</Label>
+              <Input
+                id="discountPrice"
+                name="discountPrice"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="Optional discounted price"
+                value={discountPriceInput}
+                onChange={(e) => setDiscountPriceInput(e.target.value)}
+              />
             </div>
 
             {materialType === 'assignment' && (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="assignmentCode">Assignment code</Label>
-                  <Input id="assignmentCode" name="assignmentCode" placeholder="BCS-011/TMA/2026" />
+                  <Input
+                    id="assignmentCode"
+                    name="assignmentCode"
+                    placeholder="BCS-011/TMA/2026"
+                    value={assignmentCodeInput}
+                    onChange={(e) => setAssignmentCodeInput(e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="session">Session</Label>
-                  <Input id="session" name="session" placeholder="January 2026" />
+                  <Label htmlFor="assignmentSession">Session</Label>
+                  <Input
+                    id="assignmentSession"
+                    name="session"
+                    placeholder="January 2026"
+                    value={assignmentSessionInput}
+                    onChange={(e) => setAssignmentSessionInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Answer type</Label>
+                  <Select value={solvedStatus} onValueChange={(value) => setSolvedStatus(value as 'solved' | 'unsolved' | '')}>
+                    <SelectTrigger><SelectValue placeholder="Solved status" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="solved">Solved</SelectItem>
+                      <SelectItem value="unsolved">Unsolved</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Format</Label>
+                  <Select value={handwritingStatus} onValueChange={(value) => setHandwritingStatus(value as 'handwritten' | 'typed' | '')}>
+                    <SelectTrigger><SelectValue placeholder="Handwritten or typed" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="handwritten">Handwritten</SelectItem>
+                      <SelectItem value="typed">Typed</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="marksObtained">Marks / weightage</Label>
+                  <Input
+                    id="marksObtained"
+                    name="marksObtained"
+                    placeholder="20 / 100"
+                    value={marksObtainedInput}
+                    onChange={(e) => setMarksObtainedInput(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {materialType === 'notes' && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="unitNumber">Unit / chapter</Label>
+                  <Input
+                    id="unitNumber"
+                    name="unitNumber"
+                    placeholder="Unit 3"
+                    value={unitNumberInput}
+                    onChange={(e) => setUnitNumberInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="blockNumber">Block / section</Label>
+                  <Input
+                    id="blockNumber"
+                    name="blockNumber"
+                    placeholder="Block 2"
+                    value={blockNumberInput}
+                    onChange={(e) => setBlockNumberInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="topicName">Topic</Label>
+                  <Input
+                    id="topicName"
+                    name="topicName"
+                    placeholder="Digital electronics"
+                    value={topicNameInput}
+                    onChange={(e) => setTopicNameInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="totalPages">Total pages</Label>
+                  <Input
+                    id="totalPages"
+                    name="totalPages"
+                    type="number"
+                    min="1"
+                    placeholder="24"
+                    value={totalPagesInput}
+                    onChange={(e) => setTotalPagesInput(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {materialType === 'book' && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="author">Author</Label>
+                  <Input
+                    id="author"
+                    name="author"
+                    placeholder="Author name"
+                    value={authorInput}
+                    onChange={(e) => setAuthorInput(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="publisher">Publisher</Label>
+                  <Input
+                    id="publisher"
+                    name="publisher"
+                    placeholder="Publisher name"
+                    value={publisherInput}
+                    onChange={(e) => setPublisherInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edition">Edition</Label>
+                  <Input
+                    id="edition"
+                    name="edition"
+                    placeholder="First edition"
+                    value={editionInput}
+                    onChange={(e) => setEditionInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="isbn">ISBN / identifier</Label>
+                  <Input
+                    id="isbn"
+                    name="isbn"
+                    placeholder="ISBN or book code"
+                    value={isbnInput}
+                    onChange={(e) => setIsbnInput(e.target.value)}
+                  />
                 </div>
               </div>
             )}
@@ -796,14 +1125,273 @@ export function MaterialsClient() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="examYear">Exam year</Label>
-                  <Input id="examYear" name="examYear" placeholder="2025" />
+                  <Input
+                    id="examYear"
+                    name="examYear"
+                    placeholder="2025"
+                    value={examYearInput}
+                    onChange={(e) => setExamYearInput(e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="examType">Exam type</Label>
-                  <Input id="examType" name="examType" placeholder="TEE / term-end" />
+                  <Input
+                    id="examType"
+                    name="examType"
+                    placeholder="TEE / term-end"
+                    value={examTypeInput}
+                    onChange={(e) => setExamTypeInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="previousSession">Session</Label>
+                  <Input
+                    id="previousSession"
+                    name="session"
+                    placeholder="July 2025"
+                    value={examSessionInput}
+                    onChange={(e) => setExamSessionInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="subjectCode">Subject / course code</Label>
+                  <Input
+                    id="subjectCode"
+                    name="subjectCode"
+                    placeholder="MCS-022"
+                    value={subjectCodeInput}
+                    onChange={(e) => setSubjectCodeInput(e.target.value)}
+                  />
                 </div>
               </div>
             )}
+
+            {materialType === 'pdf' && (
+              <div className="space-y-2">
+                <Label htmlFor="documentCategory">Document category</Label>
+                <Input
+                  id="documentCategory"
+                  name="documentCategory"
+                  placeholder="Lecture notes / cheat sheet / formula book"
+                  value={documentCategoryInput}
+                  onChange={(e) => setDocumentCategoryInput(e.target.value)}
+                />
+              </div>
+            )}
+
+            {materialType === 'course' && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="courseDuration">Course duration</Label>
+                  <Input
+                    id="courseDuration"
+                    name="courseDuration"
+                    placeholder="4 weeks"
+                    value={courseDurationInput}
+                    onChange={(e) => setCourseDurationInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="courseLessons">Lessons / modules</Label>
+                  <Input
+                    id="courseLessons"
+                    name="courseLessons"
+                    placeholder="12 lessons"
+                    value={courseLessonsInput}
+                    onChange={(e) => setCourseLessonsInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="skillLevel">Skill level</Label>
+                  <Input
+                    id="skillLevel"
+                    name="skillLevel"
+                    placeholder="Beginner / Advanced"
+                    value={skillLevelInput}
+                    onChange={(e) => setSkillLevelInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="instructorName">Instructor</Label>
+                  <Input
+                    id="instructorName"
+                    name="instructorName"
+                    placeholder="Instructor or creator"
+                    value={instructorNameInput}
+                    onChange={(e) => setInstructorNameInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="courseBanner">Course banner URL</Label>
+                  <Input
+                    id="courseBanner"
+                    name="courseBanner"
+                    placeholder="Optional banner image link"
+                    value={courseBannerInput}
+                    onChange={(e) => setCourseBannerInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="videoUrl">Course demo / video URL</Label>
+                  <Input
+                    id="videoUrl"
+                    name="videoUrl"
+                    placeholder="https://..."
+                    value={videoUrlInput}
+                    onChange={(e) => setVideoUrlInput(e.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {materialType === 'other' && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="materialCategory">Category</Label>
+                  <Input
+                    id="materialCategory"
+                    name="materialCategory"
+                    placeholder="Project, practical, previous year, etc."
+                    value={materialCategoryInput}
+                    onChange={(e) => setMaterialCategoryInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="technologyUsed">Keywords / technology</Label>
+                  <Input
+                    id="technologyUsed"
+                    name="technologyUsed"
+                    placeholder="Python, SQL, practical lab"
+                    value={technologyUsedInput}
+                    onChange={(e) => setTechnologyUsedInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="projectType">Project type</Label>
+                  <Input
+                    id="projectType"
+                    name="projectType"
+                    placeholder="Mini project, dissertation"
+                    value={projectTypeInput}
+                    onChange={(e) => setProjectTypeInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="previousYear">Previous year</Label>
+                  <Input
+                    id="previousYear"
+                    name="previousYear"
+                    placeholder="2023"
+                    value={previousYearInput}
+                    onChange={(e) => setPreviousYearInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="previousSession">Session</Label>
+                  <Input
+                    id="previousSession"
+                    name="previousSession"
+                    placeholder="July 2023"
+                    value={previousSessionInput}
+                    onChange={(e) => setPreviousSessionInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="previousSubjectCode">Subject code</Label>
+                  <Input
+                    id="previousSubjectCode"
+                    name="previousSubjectCode"
+                    placeholder="MCS-044"
+                    value={previousSubjectCodeInput}
+                    onChange={(e) => setPreviousSubjectCodeInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="practicalNumber">Practical / lab number</Label>
+                  <Input
+                    id="practicalNumber"
+                    name="practicalNumber"
+                    placeholder="Practical 5"
+                    value={practicalNumberInput}
+                    onChange={(e) => setPracticalNumberInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="labSubject">Lab subject</Label>
+                  <Input
+                    id="labSubject"
+                    name="labSubject"
+                    placeholder="Physics practical"
+                    value={labSubjectInput}
+                    onChange={(e) => setLabSubjectInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="softwareUsed">Software used</Label>
+                  <Input
+                    id="softwareUsed"
+                    name="softwareUsed"
+                    placeholder="AutoCAD, MATLAB"
+                    value={softwareUsedInput}
+                    onChange={(e) => setSoftwareUsedInput(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2 sm:col-span-2">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="flex items-start gap-2 rounded-lg border border-gray-200 bg-white p-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={sourceCodeIncluded}
+                        onChange={(e) => setSourceCodeIncluded(e.target.checked)}
+                        className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600"
+                      />
+                      <span className="text-sm text-gray-700">Source code included</span>
+                    </label>
+                    <label className="flex items-start gap-2 rounded-lg border border-gray-200 bg-white p-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={documentationIncluded}
+                        onChange={(e) => setDocumentationIncluded(e.target.checked)}
+                        className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600"
+                      />
+                      <span className="text-sm text-gray-700">Documentation included</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="rounded-lg border border-gray-100 bg-gray-50 p-4 space-y-3">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <label className="flex items-start gap-2 rounded-lg border border-gray-200 bg-white p-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={ownMaterial}
+                    onChange={(e) => setOwnMaterial(e.target.checked)}
+                    className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600"
+                  />
+                  <span className="text-sm text-gray-700">I own this material or have permission to sell it.</span>
+                </label>
+                <label className="flex items-start gap-2 rounded-lg border border-gray-200 bg-white p-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={notCopyright}
+                    onChange={(e) => setNotCopyright(e.target.checked)}
+                    className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600"
+                  />
+                  <span className="text-sm text-gray-700">This content does not violate copyright or academic rules.</span>
+                </label>
+                <label className="flex items-start gap-2 rounded-lg border border-gray-200 bg-white p-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={agreeRules}
+                    onChange={(e) => setAgreeRules(e.target.checked)}
+                    className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-600"
+                  />
+                  <span className="text-sm text-gray-700">I agree to marketplace rules and admin review.</span>
+                </label>
+              </div>
+            </div>
 
             {/* ── File source toggle ── */}
             <div className="space-y-2">
