@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing required fields: type, enrollmentno, program" }, { status: 400 })
     }
 
-    const url = `https://gradecard.ignou.ac.in/gradecard/view_gradecard.aspx?eno=${enrollmentno}&prog=${program}&type=${type}`
+    const url = `https://gradecard.ignou.ac.in/view_gradecard.aspx?eno=${enrollmentno}&prog=${program}&type=${type}`
 
     const response = await fetch(url, {
       method: "GET",
