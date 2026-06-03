@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import type { ReactNode } from "react"
-import { Loader2, ShoppingCart } from "lucide-react"
+import { Loader2, ShoppingCart, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { appToast } from "@/components/app-toast"
 
 export type CartMaterial = {
   id: string
@@ -20,7 +21,6 @@ const CART_KEY = "ignouStudyGuideCart"
 
 export function readCart(): CartMaterial[] {
   if (typeof window === "undefined") return []
-
   try {
     const parsed = JSON.parse(window.localStorage.getItem(CART_KEY) || "[]")
     return Array.isArray(parsed) ? parsed : []
@@ -36,9 +36,12 @@ export function writeCart(items: CartMaterial[]) {
 
 export function addToCart(item: CartMaterial) {
   const cart = readCart()
-  if (!cart.some((existing) => existing.id === item.id)) {
-    writeCart([...cart, item])
+  if (cart.some((existing) => existing.id === item.id)) {
+    appToast.info("This item is already in your cart.")
+    return
   }
+  writeCart([...cart, item])
+  appToast.success("Added to cart!")
 }
 
 export function removeFromCart(id: string) {
@@ -49,6 +52,7 @@ export function clearCart() {
   writeCart([])
 }
 
+// ── Add to Cart Button ────────────────────────────────────────────────────────
 export function AddToCartButton({
   item,
   className,
@@ -79,6 +83,7 @@ export function AddToCartButton({
   )
 }
 
+// ── Checkout Button ───────────────────────────────────────────────────────────
 export function CheckoutButton({
   materialIds,
   returnPath,
@@ -91,12 +96,11 @@ export function CheckoutButton({
   children: ReactNode
 }) {
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState("")
   const [paymentLink, setPaymentLink] = useState<{ url: string } | null>(null)
 
   async function checkout() {
     setLoading(true)
-    setError("")
+    setPaymentLink(null)
 
     try {
       const response = await fetch("/api/payments/checkout", {
@@ -106,14 +110,39 @@ export function CheckoutButton({
       })
       const data = await response.json()
 
-      if (data.url) {
-        setPaymentLink({ url: data.url })
+      if (data.free) {
+        appToast.success("These materials are free — enjoy!")
+        window.location.href = data.url
         return
       }
 
-      setError(data.error || "Payment could not start")
+      if (data.url) {
+        setPaymentLink({ url: data.url })
+        appToast.success("Payment link ready — tap below to complete checkout.")
+        return
+      }
+
+      // friendly error messages
+      const raw = (data.error || "Payment could not start").toLowerCase()
+      let friendly = data.error || "Payment could not start."
+
+      if (raw.includes("already") || raw.includes("purchased") || raw.includes("duplicate")) {
+        friendly = "You've already purchased this assignment. Go to My Purchases to download it."
+        appToast.warn(friendly)
+      } else if (raw.includes("sign in") || raw.includes("login") || raw.includes("unauthorized") || response.status === 401) {
+        friendly = "Please sign in or create an account before purchasing."
+        appToast.warn(friendly)
+      } else if (raw.includes("not found") || response.status === 404) {
+        friendly = "This material is no longer available."
+        appToast.error(friendly)
+      } else if (raw.includes("razorpay") || raw.includes("payment gateway") || response.status >= 500) {
+        friendly = "Payment gateway is unavailable right now. Please try again in a moment."
+        appToast.error(friendly)
+      } else {
+        appToast.error(friendly)
+      }
     } catch {
-      setError("Payment could not start")
+      appToast.error("Something went wrong. Please check your connection and try again.")
     } finally {
       setLoading(false)
     }
@@ -121,25 +150,28 @@ export function CheckoutButton({
 
   return (
     <div className={className}>
-      <Button type="button" onClick={checkout} disabled={loading || materialIds.length === 0} className="w-full">
+      <Button
+        type="button"
+        onClick={checkout}
+        disabled={loading || materialIds.length === 0}
+        className="w-full"
+      >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
-        {loading ? "Starting payment..." : children}
+        {loading ? "Starting payment…" : children}
       </Button>
 
-      {paymentLink ? (
-        <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700">
-          <p className="font-semibold">Razorpay payment ready</p>
-          <p className="mt-2">Open the Razorpay payment page to complete checkout; Razorpay may display its own QR there.</p>
-          <Button asChild variant="outline" className="mt-2 w-full">
+      {paymentLink && (
+        <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700">
+          <p className="font-semibold mb-1">Razorpay payment ready</p>
+          <p className="text-xs text-blue-600 mb-3">Complete your payment on the Razorpay page. You'll be redirected back after.</p>
+          <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white">
             <a href={paymentLink.url} target="_blank" rel="noopener noreferrer">
-              Open Razorpay payment link
+              <ExternalLink className="h-4 w-4 mr-2" />
+              Open Razorpay Payment
             </a>
           </Button>
-          <p className="mt-2 text-xs text-gray-500">After payment, you will be redirected back to confirm access.</p>
         </div>
-      ) : null}
-
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      )}
     </div>
   )
 }

@@ -231,7 +231,7 @@ export default function ProductSlider() {
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
-          className="flex gap-3 overflow-x-auto pb-4 cursor-grab pl-5"
+          className="flex gap-2.5 overflow-x-auto pb-2 cursor-grab pl-4"
           style={{userSelect:'none'}}
         >
           {loading ? (
@@ -244,7 +244,7 @@ export default function ProductSlider() {
               </div>
             ))
           ) : assignments.map((assignment) => (
-            <div key={assignment.id} className="flex h-[250px] w-40 flex-shrink-0">
+            <div key={assignment.id} className="flex w-40 flex-shrink-0">
               <ProductCard
                 id={assignment.id}
                 code={assignment.code}

@@ -273,7 +273,7 @@ html {
 /* Mobile responsive grid improvements */
 @media (max-width: 768px) {
   .grid-cols-2 > * {
-    min-height: 200px;
+    min-height: unset;
   }
 
   .grid-cols-2 .card-content {

@@ -170,14 +170,15 @@ export default function MaterialShowcase({
           )}
         </div>
 
-        <div className="-mx-2 flex snap-x gap-2.5 overflow-x-auto px-2 pb-2 sm:gap-3">
+        <div className="-mx-2 flex snap-x gap-2 overflow-x-auto px-2 pb-2 sm:gap-2.5">
           {visibleMaterials.map((material) => (
             <Link
               href={getHref(material)}
               key={material.id}
-              className="group flex min-h-[218px] min-w-[148px] snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg sm:min-h-[252px] sm:min-w-[190px] sm:rounded-2xl"
+              className="group flex min-w-[140px] snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md sm:min-w-[170px] sm:rounded-2xl"
             >
-              <div className="relative h-24 shrink-0 bg-slate-50 sm:h-32">
+              {/* Thumbnail */}
+              <div className="relative h-[72px] shrink-0 sm:h-[88px]">
                 {material.thumbnail_url || material.preview_url ? (
                   <img
                     src={material.thumbnail_url || material.preview_url || ''}
@@ -185,40 +186,48 @@ export default function MaterialShowcase({
                     className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50">
-                    <TypeIcon type={material.material_type} className="h-7 w-7 text-blue-500 sm:h-8 sm:w-8" />
+                  <div className={`flex h-full w-full items-center justify-center ${typeTone(material.material_type)} bg-opacity-20`}>
+                    <TypeIcon type={material.material_type} className="h-7 w-7 opacity-60" />
                   </div>
                 )}
-                <span className={`absolute right-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[8px] font-black sm:right-2 sm:top-2 sm:text-[9px] ${typeTone(material.material_type)}`}>
+                {/* Type badge */}
+                <span className={`absolute left-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[8px] font-black leading-none ${typeTone(material.material_type)}`}>
                   {typeLabel(material.material_type)}
                 </span>
+                {/* Price badge */}
+                <span className={`absolute right-1.5 top-1.5 rounded-md px-1.5 py-0.5 text-[8px] font-black leading-none ${
+                  material.price_paise === 0
+                    ? 'bg-green-500 text-white'
+                    : 'bg-slate-900/80 text-white'
+                }`}>
+                  {formatPrice(material.price_paise)}
+                </span>
+                {/* Bottom color bar */}
+                <div className={`absolute bottom-0 left-0 right-0 h-0.5 ${
+                  material.material_type === 'assignment' ? 'bg-violet-400' :
+                  material.material_type === 'notes' ? 'bg-blue-400' :
+                  material.material_type === 'book' ? 'bg-emerald-400' : 'bg-amber-400'
+                }`} />
               </div>
 
-              <div className="flex flex-1 flex-col p-2 text-center sm:p-2.5">
-                <h3 className="h-4 overflow-hidden text-[11px] font-black lowercase leading-tight text-slate-950 line-clamp-1 sm:text-xs">
-                  {material.course_code || material.title}
+              {/* Body */}
+              <div className="flex flex-1 flex-col px-2 py-1.5 gap-0.5">
+                {/* Course code */}
+                {material.course_code && (
+                  <span className="text-[9px] font-black uppercase tracking-wide text-slate-400">{material.course_code}</span>
+                )}
+                {/* Title */}
+                <h3 className="line-clamp-2 text-[10px] font-bold leading-tight text-slate-900 group-hover:text-blue-600 transition-colors sm:text-[11px]">
+                  {material.title}
                 </h3>
-                <p className="mt-0.5 h-8 overflow-hidden text-[9px] leading-3 text-slate-600 line-clamp-2 sm:text-[10px]">{material.title}</p>
-
-                <div className="mt-1.5 flex min-h-5 justify-center gap-1 overflow-hidden sm:mt-2">
-                  {material.course_code && (
-                    <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[8px] font-semibold text-slate-500 sm:text-[9px]">
-                      {material.course_code}
-                    </span>
-                  )}
-                  <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[8px] font-semibold text-slate-500 sm:text-[9px]">
-                    {formatPrice(material.price_paise)}
-                  </span>
-                </div>
-
-                <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-2 text-[9px] text-slate-500 sm:text-[10px]">
-                  <span className="inline-flex items-center gap-1">
-                    <Star className="h-3 w-3 text-amber-400" />
+                {/* Stats */}
+                <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-1 text-[9px] text-slate-400">
+                  <span className="inline-flex items-center gap-0.5">
+                    <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
                     {(material.rating ?? 4.8).toFixed(1)}
-                    <span className="text-slate-400">({material.review_count ?? 0})</span>
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <Download className="h-3 w-3" />
+                  <span className="inline-flex items-center gap-0.5">
+                    <Download className="h-2.5 w-2.5" />
                     {(material.download_count ?? 0).toLocaleString()}
                   </span>
                 </div>

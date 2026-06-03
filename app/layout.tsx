@@ -9,6 +9,7 @@ import { AuthProvider } from '@/components/auth-provider'
 import { PageAnalytics } from '@/components/page-analytics'
 import { siteUrl } from '@/lib/seo'
 import { Toaster } from '@/components/ui/toaster'
+import { AppToastProvider } from '@/components/app-toast'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -119,6 +120,7 @@ html {
           <PageAnalytics />
           {children}
           <Toaster />
+          <AppToastProvider />
         </AuthProvider>
         <Analytics />
       </body>
