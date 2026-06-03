@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { GoogleAuthButton } from '@/components/google-auth-button'
 import { useAuth } from '@/components/auth-provider'
+import { toast } from '@/hooks/use-toast'
 
 export default function SignInPage() {
   return (
@@ -39,9 +40,16 @@ function SignInContent() {
     const error = searchParams.get('error')
     if (error === 'google_not_configured') {
       setMessage('Google login is not configured. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to .env, then restart the dev server.')
+      toast({ title: 'Google login unavailable', description: 'Google sign in is not configured yet.', variant: 'destructive' })
     }
-    if (error === 'google_failed') setMessage('Google login could not be completed.')
-    if (error === 'google_email_unverified') setMessage('Google did not confirm this email address.')
+    if (error === 'google_failed') {
+      setMessage('Google login could not be completed.')
+      toast({ title: 'Google login failed', description: 'Please try again or sign in with email.', variant: 'destructive' })
+    }
+    if (error === 'google_email_unverified') {
+      setMessage('Google did not confirm this email address.')
+      toast({ title: 'Email not verified', description: 'Google did not confirm this email address.', variant: 'destructive' })
+    }
   }, [searchParams])
 
   async function submit(formData: FormData) {
@@ -60,7 +68,9 @@ function SignInContent() {
     setLoading(false)
 
     if (!response.ok) {
-      setMessage(data.error || 'Sign in failed')
+      const error = data.error || 'Sign in failed'
+      setMessage(error)
+      toast({ title: 'Sign in error', description: error, variant: 'destructive' })
       return
     }
 

@@ -14,6 +14,11 @@ import {
   Eye,
   ArrowRight,
   TrendingUp,
+  Megaphone,
+  RefreshCw,
+  SearchCheck,
+  Settings,
+  X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -35,6 +40,7 @@ export default function AdminDashboard() {
   const [login, setLogin] = useState({ email: 'admin@ignoustudyguide.com', password: 'admin123' })
   const [message, setMessage] = useState('')
   const [signingIn, setSigningIn] = useState(false)
+  const [actionPanel, setActionPanel] = useState<string | null>(null)
 
   async function loadSummary() {
     const res = await fetch('/api/admin/summary')
@@ -79,6 +85,10 @@ export default function AdminDashboard() {
     { label: 'Payment Reports', icon: CreditCard, href: '/admin/payments', desc: 'Track all transactions and revenue' },
     { label: 'Approve Materials', icon: FileCheck, href: '/admin/materials', desc: 'Review and approve uploaded content' },
     { label: 'Manage Users', icon: Users, href: '/admin/users', desc: 'View and manage student accounts' },
+    { label: 'SEO Review Queue', icon: SearchCheck, href: '/admin/analytics', desc: 'Check trending pages, searches and low traffic sections' },
+    { label: 'Content Notices', icon: Megaphone, href: '/admin/materials', desc: 'Plan announcements for assignment, hall ticket and date sheet updates' },
+    { label: 'System Refresh', icon: RefreshCw, href: '/admin/analytics', desc: 'Review cache health before refreshing scraped content' },
+    { label: 'Panel Settings', icon: Settings, href: '/admin/users', desc: 'Audit roles, permissions and account access' },
   ]
 
   if (authed === null) {
@@ -168,14 +178,25 @@ export default function AdminDashboard() {
         <h2 className="text-lg font-semibold mb-4">Quick Actions</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {quickActions.map((action) => (
-            <Link key={action.label} href={action.href}>
-              <div className="rounded-xl border border-slate-700 bg-slate-900 p-5 hover:border-blue-600/50 hover:bg-slate-800 transition-all group">
+            <div key={action.label} className="rounded-xl border border-slate-700 bg-slate-900 p-5 transition-all hover:border-blue-600/50 hover:bg-slate-800 group">
+              <Link href={action.href} className="block">
                 <action.icon className="h-6 w-6 text-blue-400 mb-3 group-hover:scale-110 transition-transform" />
                 <p className="font-semibold text-sm mb-1">{action.label}</p>
                 <p className="text-xs text-slate-500">{action.desc}</p>
-                <ArrowRight className="h-3 w-3 text-slate-500 mt-3 group-hover:text-blue-400 transition-colors" />
+              </Link>
+              <div className="mt-3 flex items-center justify-between">
+                <Link href={action.href}>
+                  <ArrowRight className="h-3 w-3 text-slate-500 group-hover:text-blue-400 transition-colors" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setActionPanel(action.label)}
+                  className="rounded-md border border-slate-700 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:border-blue-500 hover:text-blue-300"
+                >
+                  Details
+                </button>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       </div>
@@ -200,6 +221,44 @@ export default function AdminDashboard() {
           </div>
         </div>
       </div>
+
+      {actionPanel && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-950 p-5 shadow-2xl">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-blue-400">Admin action</p>
+                <h3 className="mt-1 text-xl font-bold text-white">{actionPanel}</h3>
+                <p className="mt-1 text-sm text-slate-400">
+                  Use these checks before making changes so uploads, payments and student notices stay consistent.
+                </p>
+              </div>
+              <button onClick={() => setActionPanel(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="grid gap-2 text-sm">
+              {[
+                'Confirm the latest data on the related admin page.',
+                'Check pending or failed records before publishing changes.',
+                'Keep student-facing wording short, clear and action oriented.',
+              ].map((item) => (
+                <div key={item} className="rounded-lg bg-slate-900 px-3 py-2 text-slate-300">
+                  {item}
+                </div>
+              ))}
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="outline" className="border-slate-700 bg-transparent text-slate-200 hover:bg-slate-800" onClick={() => setActionPanel(null)}>
+                Close
+              </Button>
+              <Button asChild>
+                <Link href="/admin/materials">Open Review Page</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -36,6 +36,10 @@ import {
   ShoppingCart,
   ChevronDown,
   Settings,
+  LayoutDashboard,
+  CreditCard,
+  Upload,
+  ShieldCheck,
 } from "lucide-react"
 
 type NavItem = {
@@ -159,12 +163,38 @@ export function SlidingNavbar() {
               </Link>
               {authLoading ? null : user ? (
                 <>
-                  <Link href="/profile">
-                    <Button variant="outline" className="hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent">
-                      <UserCircle className="mr-0 h-4 w-4" />
-                      Profile
-                    </Button>
-                  </Link>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" className="hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent">
+                        <UserCircle className="mr-1 h-4 w-4" />
+                        Profile
+                        <ChevronDown className="ml-1 h-3 w-3" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-52">
+                      {[
+                        { href: "/profile", label: "Dashboard", icon: LayoutDashboard },
+                        { href: "/profile/purchases", label: "Purchases", icon: CreditCard },
+                        { href: "/profile/materials", label: "My Materials", icon: Upload },
+                        { href: "/profile/settings", label: "Settings", icon: Settings },
+                      ].map((item) => (
+                        <DropdownMenuItem key={item.href} asChild>
+                          <Link href={item.href} className="flex w-full items-center gap-2">
+                            <item.icon className="h-4 w-4 text-blue-600" />
+                            <span>{item.label}</span>
+                          </Link>
+                        </DropdownMenuItem>
+                      ))}
+                      {user.role === "admin" && (
+                        <DropdownMenuItem asChild>
+                          <Link href="/admin" className="flex w-full items-center gap-2">
+                            <ShieldCheck className="h-4 w-4 text-blue-600" />
+                            <span>Admin Panel</span>
+                          </Link>
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   
                 </>
               ) : (

@@ -262,7 +262,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
         <ProductRail title="Similar Products" href="/materials" materials={similarProducts.filter((item) => item.id !== material.id).slice(0, 5)} />
         <CompactRail title="Newly Added" href="/materials" materials={newlyAdded.filter((item) => item.id !== material.id).slice(0, 5)} />
         <CategoryGrid />
-        <SamplePreview coverImage={coverImage} fileUrl={material.file_url || material.preview_url || coverImage} />
+        <SamplePreview materialId={material.id} coverImage={coverImage} />
         <MobileAccordions rating={rating} reviewCount={reviewCount} />
         <TrustBar />
       </div>
@@ -486,7 +486,7 @@ function CategoryGrid() {
   )
 }
 
-function SamplePreview({ coverImage, fileUrl }: { coverImage: string; fileUrl: string }) {
+function SamplePreview({ materialId, coverImage }: { materialId: string; coverImage: string }) {
   return (
     <section className="mt-5 rounded-lg bg-white p-4 lg:border lg:border-slate-200 lg:shadow-sm">
       <h2 className="mb-3 text-lg font-bold text-slate-950">Sample Preview</h2>
@@ -498,10 +498,10 @@ function SamplePreview({ coverImage, fileUrl }: { coverImage: string; fileUrl: s
         ))}
       </div>
       <Button asChild variant="outline" className="mt-4 h-11 w-full rounded-md border-blue-600 font-bold text-blue-700 hover:bg-blue-50">
-        <a href={fileUrl} target="_blank" rel="noopener noreferrer">
+        <Link href={`/materials/${materialId}/preview`}>
           <Eye className="mr-2 h-5 w-5" />
-          View Full Preview (12 Pages)
-        </a>
+          View Full Material Page
+        </Link>
       </Button>
     </section>
   )

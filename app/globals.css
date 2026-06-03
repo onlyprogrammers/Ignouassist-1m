@@ -331,6 +331,29 @@ html {
   animation: glitch 0.3s ease-in-out;
 }
 
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  to {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+
+.toast-progress::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: currentColor;
+  opacity: 0.3;
+  animation: toast-progress 5s linear forwards;
+}
+
 
 @media  (max-width:500px){
   

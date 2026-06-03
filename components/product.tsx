@@ -244,7 +244,7 @@ export default function ProductSlider() {
               </div>
             ))
           ) : assignments.map((assignment) => (
-            <div key={assignment.id} className="flex-shrink-0 w-40">
+            <div key={assignment.id} className="flex h-[250px] w-40 flex-shrink-0">
               <ProductCard
                 id={assignment.id}
                 code={assignment.code}

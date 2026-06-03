@@ -3,20 +3,27 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { GraduationCap, Loader2 } from 'lucide-react'
+import { GraduationCap, Loader2, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { GoogleAuthButton } from '@/components/google-auth-button'
 import { useAuth } from '@/components/auth-provider'
+import { toast } from '@/hooks/use-toast'
+
+type ProgrammeOption = {
+  title: string
+  link?: string
+}
 
 export default function SignUpPage() {
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
   const [programme, setProgramme] = useState('')
+  const [programmeSearch, setProgrammeSearch] = useState('')
+  const [programmes, setProgrammes] = useState<ProgrammeOption[]>([])
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -26,12 +33,26 @@ export default function SignUpPage() {
     }
   }, [authLoading, user, router])
 
+  useEffect(() => {
+    fetch('/programmes.json')
+      .then((res) => res.json())
+      .then((data) => setProgrammes(data.papers || []))
+      .catch(() => setProgrammes([]))
+  }, [])
+
   async function submit(formData: FormData) {
     const password = String(formData.get('password') || '')
     const confirmPassword = String(formData.get('confirmPassword') || '')
 
     if (password !== confirmPassword) {
       setMessage('Passwords do not match')
+      toast({ title: 'Password mismatch', description: 'Please enter the same password in both fields.', variant: 'destructive' })
+      return
+    }
+
+    if (!programme) {
+      setMessage('Please select your programme from the list')
+      toast({ title: 'Programme required', description: 'Search and select your IGNOU programme before creating the account.', variant: 'destructive' })
       return
     }
 
@@ -55,17 +76,24 @@ export default function SignUpPage() {
     setLoading(false)
 
     if (!response.ok) {
-      setMessage(data.error || 'Signup failed')
+      const error = data.error || 'Signup failed'
+      setMessage(error)
+      toast({ title: 'Signup error', description: error, variant: 'destructive' })
       return
     }
 
     const target = `/verify-email?email=${encodeURIComponent(String(formData.get('email') || ''))}`
     if (data.devVerificationUrl) {
       setMessage(`Account created. Development verification link: ${data.devVerificationUrl}`)
+      toast({ title: 'Account created', description: 'Please verify your email to continue.' })
       return
     }
     router.push(target)
   }
+
+  const filteredProgrammes = programmes
+    .filter((item) => item.title.toLowerCase().includes(programmeSearch.toLowerCase()))
+    .slice(0, 12)
 
   if (authLoading || user) {
     return (
@@ -116,19 +144,41 @@ export default function SignUpPage() {
             </div>
 
             <div className="space-y-2">
-              <Label>Program</Label>
-              <Select value={programme} onValueChange={setProgramme}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select your program" />
-                </SelectTrigger>
-                <SelectContent>
-                  {['BA', 'BCOM', 'BSC', 'BCA', 'MA', 'MCOM', 'MSC', 'MCA', 'MBA', 'BED', 'MED', 'OTHER'].map((item) => (
-                    <SelectItem key={item} value={item.toLowerCase()}>
-                      {item}
-                    </SelectItem>
+              <Label htmlFor="programmeSearch">Program</Label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Input
+                  id="programmeSearch"
+                  value={programmeSearch}
+                  onChange={(event) => {
+                    setProgrammeSearch(event.target.value)
+                    setProgramme('')
+                  }}
+                  placeholder="Search programme from IGNOU list"
+                  className="pl-9"
+                />
+              </div>
+              {(programmeSearch || !programme) && (
+                <div className="max-h-44 overflow-y-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+                  {(programmeSearch ? filteredProgrammes : programmes.slice(0, 8)).map((item) => (
+                    <button
+                      key={item.title}
+                      type="button"
+                      onClick={() => {
+                        setProgramme(item.title)
+                        setProgrammeSearch(item.title)
+                      }}
+                      className={`block w-full truncate px-3 py-2 text-left text-sm hover:bg-blue-50 ${programme === item.title ? 'bg-blue-50 font-semibold text-blue-700' : 'text-gray-700'}`}
+                    >
+                      {item.title}
+                    </button>
                   ))}
-                </SelectContent>
-              </Select>
+                  {programmeSearch && filteredProgrammes.length === 0 && (
+                    <p className="px-3 py-3 text-sm text-gray-500">No programme found</p>
+                  )}
+                </div>
+              )}
+              {programme && <p className="text-xs font-medium text-blue-700">Selected: {programme}</p>}
             </div>
 
             <div className="space-y-2">

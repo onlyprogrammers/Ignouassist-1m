@@ -8,6 +8,7 @@ import { TopLoadingBar } from '@/components/top-loading-bar'
 import { AuthProvider } from '@/components/auth-provider'
 import { PageAnalytics } from '@/components/page-analytics'
 import { siteUrl } from '@/lib/seo'
+import { Toaster } from '@/components/ui/toaster'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -30,6 +31,18 @@ export const metadata: Metadata = {
     'IGNOU previous year question papers',
     'IGNOU term end exam papers',
     'IGNOU grade card',
+    'IGNOU assignment status',
+    'IGNOU hall ticket 2026',
+    'IGNOU date sheet 2026',
+    'IGNOU admission status',
+    'IGNOU result 2026',
+    'IGNOU assignment submission last date',
+    'IGNOU exam form',
+    'IGNOU study material PDF download',
+    'IGNOU BCA solved assignment 2026',
+    'IGNOU BAG assignment 2026',
+    'IGNOU MBA assignment 2026',
+    'IGNOU previous year question paper PDF',
     'IGNOU career guidance',
     'IGNOU BCA assignments',
     'IGNOU BA solved assignments',
@@ -105,6 +118,7 @@ html {
         <AuthProvider>
           <PageAnalytics />
           {children}
+          <Toaster />
         </AuthProvider>
         <Analytics />
       </body>

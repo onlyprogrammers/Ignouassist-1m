@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star, Download, Eye, ShoppingCart, Heart } from "lucide-react";
+import { Star, Download, Eye, ShoppingCart } from "lucide-react";
 import { AddToCartButton } from "@/components/material-actions";
 import { getMaterialPath } from "@/lib/seo";
 
@@ -69,15 +69,15 @@ export default function ProductCard({
   };
 
   return (
-    <Card className="group hover:shadow-lg transition-all duration-300 border border-gray-200 hover:border-gray-300 bg-white">
-      <CardContent className="p-2">
+    <Card className="group flex h-full overflow-hidden border border-gray-200 bg-white transition-all duration-300 hover:border-blue-200 hover:shadow-lg">
+      <CardContent className="flex h-full w-full flex-col p-2">
         {/* Image Section */}
-        <div className="relative mb-1.5 h-[88px]">
+        <div className="relative mb-1.5 h-[92px] overflow-hidden rounded-md bg-slate-100">
           <Link href={itemLink}>
             <img
               src={image || "/placeholder.svg"}
               alt={title}
-              className="absolute top-0 left-0 z-0 w-full h-20 sm:h-18 object-cover rounded-md group-hover:scale-105 transition-transform duration-300"
+              className="absolute left-0 top-0 z-0 h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
             />
           </Link>
 
@@ -114,23 +114,23 @@ export default function ProductCard({
         </div>
 
         {/* Content Section */}
-        <div className="space-y-1">
+        <div className="flex flex-1 flex-col space-y-1">
           <Link href={itemLink}>
           {/* Title */}
           
-            <h3 className="text-[11px] font-semibold text-gray-900 line-clamp-2 leading-tight transition-colors group-hover:text-blue-600">
+            <h3 className="h-8 overflow-hidden text-[11px] font-semibold leading-tight text-gray-900 transition-colors line-clamp-2 group-hover:text-blue-600">
               {code} - {title}
             </h3>
           
 
           {/* Description */}
-          <p className="text-[10px] text-gray-600 line-clamp-2">
+          <p className="h-7 overflow-hidden text-[10px] text-gray-600 line-clamp-2">
             {description ||
               "IGNOU study material with quick answers and solved problems."}
           </p>
 
           {/* Price */}
-          <div className="flex items-center gap-1 text-[11px] font-bold text-gray-900">
+          <div className="flex h-5 items-center gap-1 overflow-hidden text-[11px] font-bold text-gray-900">
             {price === 0 ? "FREE" : `₹${price}`}
 
             {originalPrice && (
@@ -142,29 +142,29 @@ export default function ProductCard({
           </Link>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-1 pt-1">
+          <div className="mt-auto grid min-h-8 grid-cols-[1fr_auto_auto] items-center gap-1 pt-1">
             {type === "free" ? (
               fileUrl ? (
                 <a
                   href={`/api/materials/${id}/download`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1"
+                  className="col-span-3"
                 >
-                  <Button size="sm" className="w-full h-6 text-[10px]">
+                  <Button size="sm" className="h-7 w-full text-[10px]">
                     <Download className="mr-1 h-3 w-3" />
                     Download
                   </Button>
                 </a>
               ) : (
-                <Button size="sm" className="flex-1 h-6 text-[10px]">
+                <Button size="sm" className="col-span-3 h-7 text-[10px]">
                   <Download className="mr-1 h-3 w-3" />
                   Download
                 </Button>
               )
             ) : (
               <>
-                <Button asChild size="sm" className="flex-1 h-6 text-[10px]">
+                <Button asChild size="sm" className="h-7 text-[10px]">
                   <Link href={itemLink}>
                     <ShoppingCart className="mr-1 h-3 w-3" />
                     Buy
@@ -175,14 +175,14 @@ export default function ProductCard({
                   item={cartItem}
                   size="sm"
                   label=""
-                  className="h-6 w-7 px-0 bg-transparent"
+                  className="h-7 w-7 px-0 bg-transparent"
                 />
 
                 <Button
                   asChild
                   size="sm"
                   variant="outline"
-                  className="h-6 px-2 text-[10px] bg-transparent"
+                  className="h-7 w-7 px-0 text-[10px] bg-transparent"
                 >
                   <Link href={itemLink}>
                     <Eye className="h-3 w-3" />

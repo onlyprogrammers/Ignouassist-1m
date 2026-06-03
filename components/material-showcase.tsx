@@ -175,14 +175,14 @@ export default function MaterialShowcase({
             <Link
               href={getHref(material)}
               key={material.id}
-              className="group min-w-[128px] snap-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg sm:min-w-[170px] sm:rounded-2xl"
+              className="group flex min-h-[218px] min-w-[148px] snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg sm:min-h-[252px] sm:min-w-[190px] sm:rounded-2xl"
             >
-              <div className="relative h-16 bg-slate-50 sm:h-20">
+              <div className="relative h-24 shrink-0 bg-slate-50 sm:h-32">
                 {material.thumbnail_url || material.preview_url ? (
                   <img
                     src={material.thumbnail_url || material.preview_url || ''}
                     alt={material.title}
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50">
@@ -194,13 +194,13 @@ export default function MaterialShowcase({
                 </span>
               </div>
 
-              <div className="p-2 text-center sm:p-2.5">
-                <h3 className="line-clamp-1 text-[11px] font-black lowercase leading-tight text-slate-950 sm:text-xs">
+              <div className="flex flex-1 flex-col p-2 text-center sm:p-2.5">
+                <h3 className="h-4 overflow-hidden text-[11px] font-black lowercase leading-tight text-slate-950 line-clamp-1 sm:text-xs">
                   {material.course_code || material.title}
                 </h3>
-                <p className="mt-0.5 line-clamp-2 text-[9px] leading-3 text-slate-600 sm:text-[10px]">{material.title}</p>
+                <p className="mt-0.5 h-8 overflow-hidden text-[9px] leading-3 text-slate-600 line-clamp-2 sm:text-[10px]">{material.title}</p>
 
-                <div className="mt-1.5 flex justify-center gap-1 sm:mt-2">
+                <div className="mt-1.5 flex min-h-5 justify-center gap-1 overflow-hidden sm:mt-2">
                   {material.course_code && (
                     <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[8px] font-semibold text-slate-500 sm:text-[9px]">
                       {material.course_code}
@@ -211,7 +211,7 @@ export default function MaterialShowcase({
                   </span>
                 </div>
 
-                <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 text-[9px] text-slate-500 sm:text-[10px]">
+                <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-2 text-[9px] text-slate-500 sm:text-[10px]">
                   <span className="inline-flex items-center gap-1">
                     <Star className="h-3 w-3 text-amber-400" />
                     {(material.rating ?? 4.8).toFixed(1)}

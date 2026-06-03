@@ -350,11 +350,11 @@ export default function ResourceSuggestion() {
                     {card.badge}
                   </div>
 
-                  <div className="flex h-10 items-center justify-center sm:h-20 md:h-24 lg:h-32">
+                  <div className="flex h-10 items-start justify-center overflow-hidden sm:h-20 md:h-24 lg:h-32">
                     <img
                       src={card.image}
                       alt={`${card.title} offer`}
-                      className="max-h-10 w-full object-contain drop-shadow-md transition duration-500 group-hover:scale-105 sm:max-h-20 md:max-h-24 lg:max-h-32"
+                      className="max-h-10 w-full object-contain object-top drop-shadow-md transition duration-500 group-hover:scale-105 sm:max-h-20 md:max-h-24 lg:max-h-32"
                     />
                   </div>
 

@@ -215,17 +215,20 @@ export default function HomePage() {
       <QuickLinks />
 
       {/* Features Section */}
-      <section className="py-6 px-4 bg-gradient-to-r from-blue-600 to-purple-400 text-white relative overflow-hidden">
+      <section className="px-4 py-5 bg-gradient-to-r from-blue-700 via-indigo-700 to-emerald-600 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-black/10"></div>
         <div className="container mx-auto relative z-10">
-          <div className="grid lg:grid-cols-2 gap-4 items-center">
+          <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <div>
-              <Badge className="mb-6 bg-white/20 text-white border-white/30">Why Choose Us</Badge>
+              <Badge className="mb-3 bg-white/20 text-white border-white/30">Why Choose Us</Badge>
               <h4 className="text-xl md:text-3xl font-bold mb-2 leading-tight">
                 Why 50,000+ Students
                 <span className="text-yellow-300"> Trust Us</span>
               </h4>
-              <div className="space-y-2">
+              <p className="mb-4 max-w-2xl text-sm text-white/85">
+                Fast access, verified materials, and student support built around IGNOU exam cycles.
+              </p>
+              <div className="grid gap-2 sm:grid-cols-2">
                 {[
                   {
                     icon: CheckCircle,
@@ -248,33 +251,30 @@ export default function HomePage() {
                     description: "Dedicated support team available 24/7 for your success",
                   },
                 ].map((feature, index) => (
-                  <div key={index} className="flex items-start space-x-2 group">
-                    <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors">
-                      <feature.icon className="h-3 w-3 text-yellow-300" />
+                  <div key={index} className="group rounded-lg border border-white/15 bg-white/10 p-3 backdrop-blur-sm transition hover:bg-white/15">
+                    <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 group-hover:bg-white/30 transition-colors">
+                      <feature.icon className="h-4 w-4 text-yellow-300" />
                     </div>
-                    <div>
-                      <h4 className="font-semibold text-base mb-1 group-hover:text-yellow-300 transition-colors">
-                        {feature.title}
-                      </h4>
-                    </div>
+                    <h4 className="font-semibold text-sm mb-1 group-hover:text-yellow-300 transition-colors">{feature.title}</h4>
+                    <p className="line-clamp-2 text-xs leading-5 text-white/75">{feature.description}</p>
                   </div>
                 ))}
               </div>
             </div>
             <div className="relative">
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-2 border border-white/20">
-                <h4 className="text-xl font-bold mb-2 text-center">Student Success Stats</h4>
-                <div className="flex flex-row gap-2 justify-between">
+              <div className="rounded-xl border border-white/20 bg-white/10 p-3 backdrop-blur-sm">
+                <h4 className="mb-3 text-center text-xl font-bold">Student Success Stats</h4>
+                <div className="grid grid-cols-2 gap-2">
                   {[
                     { label: "Students Helped", value: "50,000+", icon: Users },
                     { label: "Success Rate", value: "95%", icon: TrendingUp },
                     { label: "Courses Covered", value: "500+", icon: BookOpen },
                     { label: "Years Experience", value: "10+", icon: Award },
                   ].map((stat, index) => (
-                    <div key={index} className="text-center group">
-                      <stat.icon className="h-4 w-4 mx-auto mb-2 text-yellow-300 group-hover:scale-110 transition-transform" />
-                      <div className="text-[12px] font-bold text-yellow-300 mb-1">{stat.value}</div>
-                      <p className="text-xs text-blue-100">{stat.label}</p>
+                    <div key={index} className="rounded-lg bg-white/10 p-3 text-center group">
+                      <stat.icon className="h-5 w-5 mx-auto mb-2 text-yellow-300 group-hover:scale-110 transition-transform" />
+                      <div className="text-lg font-bold text-yellow-300 mb-1">{stat.value}</div>
+                      <p className="text-xs text-blue-50">{stat.label}</p>
                     </div>
                   ))}
                 </div>
@@ -285,12 +285,12 @@ export default function HomePage() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-6 px-4 bg-gray-50">
+      <section className="py-5 px-4 bg-slate-50">
         <div className="container mx-auto">
-          <div className="text-center mb-16">
+          <div className="text-center mb-5">
             <Badge className="mb-4 bg-green-100 text-green-700">Student Success Stories</Badge>
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">What Our Students Say</h2>
-            <p className="text-base text-gray-600 max-w-3xl mx-auto">
+            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">What Our Students Say</h2>
+            <p className="text-sm text-gray-600 max-w-3xl mx-auto">
               Real stories from real students who achieved their dreams with our help
             </p>
           </div>
@@ -325,10 +325,10 @@ export default function HomePage() {
             ].map((testimonial, index) => (
               <Card
                 key={index}
-                className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 flex-shrink-0 w-64 md:w-auto"
+                className="bg-white border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 flex-shrink-0 w-64 md:w-auto"
               >
-                <CardHeader className="text-center p-4 md:p-8">
-                  <div className="relative mb-3 md:mb-6">
+                <CardHeader className="text-center p-4 md:p-5">
+                  <div className="relative mb-3">
                     <img
                       src={testimonial.image || "/placeholder.svg"}
                       alt={testimonial.name}
@@ -343,7 +343,7 @@ export default function HomePage() {
                       <Star key={i} className="h-3 w-3 md:h-5 md:w-5 fill-yellow-400 text-yellow-400" />
                     ))}
                   </div>
-                  <p className="text-gray-600 mb-3 md:mb-6 italic leading-relaxed text-xs md:text-base">
+                  <p className="text-gray-600 mb-3 italic leading-relaxed text-xs md:text-sm line-clamp-4">
                     "{testimonial.comment}"
                   </p>
                   <div>
