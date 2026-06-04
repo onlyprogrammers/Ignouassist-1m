@@ -293,7 +293,7 @@ export async function createMaterialListing(input: MaterialInput) {
       (user_id, title, description, material_type, programme, course_code, subject, semester,
        assignment_code, session, exam_year, exam_type, access_type, price_paise, currency,
        file_url, preview_url, thumbnail_url, tags, seller_name, seller_email, status)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, 'pending')
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19::jsonb, $20, $21, 'pending')
      on conflict (material_type, file_url) do nothing
      returning id`,
     [
@@ -315,7 +315,7 @@ export async function createMaterialListing(input: MaterialInput) {
       input.fileUrl,
       input.previewUrl || null,
       input.thumbnailUrl || input.previewUrl || null,
-      input.tags && input.tags.length > 0 ? input.tags : null,
+      input.tags && input.tags.length > 0 ? JSON.stringify(input.tags) : null,
       input.sellerName || null,
       input.sellerEmail || null,
     ]
