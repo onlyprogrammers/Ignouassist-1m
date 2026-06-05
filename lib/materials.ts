@@ -315,7 +315,7 @@ export async function createMaterialListing(input: MaterialInput) {
       input.fileUrl,
       input.previewUrl || null,
       input.thumbnailUrl || input.previewUrl || null,
-      input.tags && input.tags.length > 0 ? JSON.stringify(input.tags) : null,
+      JSON.stringify(input.tags || []),
       input.sellerName || null,
       input.sellerEmail || null,
     ]
