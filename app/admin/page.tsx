@@ -15,10 +15,10 @@ import {
   ArrowRight,
   TrendingUp,
   Megaphone,
-  RefreshCw,
   SearchCheck,
   Settings,
   X,
+  MessageSquare,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -31,6 +31,7 @@ type Summary = {
   pending_materials_count: string
   payments_count: string
   cache_count: string
+  open_tickets_count: string
 }
 
 export default function AdminDashboard() {
@@ -77,6 +78,7 @@ export default function AdminDashboard() {
     { label: 'Total Materials', value: summary?.materials_count || '—', icon: BarChart3, color: 'text-green-400', href: '/admin/materials' },
     { label: 'Pending Review', value: summary?.pending_materials_count || '—', icon: ShieldCheck, color: 'text-yellow-400', href: '/admin/materials' },
     { label: 'Total Payments', value: summary?.payments_count || '—', icon: CreditCard, color: 'text-purple-400', href: '/admin/payments' },
+    { label: 'Open Tickets', value: summary?.open_tickets_count || '—', icon: MessageSquare, color: 'text-orange-400', href: '/admin/support' },
     { label: 'Scrape Cache', value: summary?.cache_count || '—', icon: Database, color: 'text-slate-400', href: '/admin/analytics' },
   ]
 
@@ -85,9 +87,9 @@ export default function AdminDashboard() {
     { label: 'Payment Reports', icon: CreditCard, href: '/admin/payments', desc: 'Track all transactions and revenue' },
     { label: 'Approve Materials', icon: FileCheck, href: '/admin/materials', desc: 'Review and approve uploaded content' },
     { label: 'Manage Users', icon: Users, href: '/admin/users', desc: 'View and manage student accounts' },
+    { label: 'Support Tickets', icon: MessageSquare, href: '/admin/support', desc: 'Reply to student inquiries and support requests' },
     { label: 'SEO Review Queue', icon: SearchCheck, href: '/admin/analytics', desc: 'Check trending pages, searches and low traffic sections' },
     { label: 'Content Notices', icon: Megaphone, href: '/admin/materials', desc: 'Plan announcements for assignment, hall ticket and date sheet updates' },
-    { label: 'System Refresh', icon: RefreshCw, href: '/admin/analytics', desc: 'Review cache health before refreshing scraped content' },
     { label: 'Panel Settings', icon: Settings, href: '/admin/users', desc: 'Audit roles, permissions and account access' },
   ]
 
@@ -169,6 +171,25 @@ export default function AdminDashboard() {
           <Link href="/admin/materials">
             <Button size="sm" className="bg-yellow-600 hover:bg-yellow-700 text-white text-xs">
               Review <ArrowRight className="ml-1 h-3 w-3" />
+            </Button>
+          </Link>
+        </div>
+      )}
+
+      {Number(summary?.open_tickets_count) > 0 && (
+        <div className="rounded-xl border border-orange-700/50 bg-orange-900/20 px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <MessageSquare className="h-5 w-5 text-orange-400" />
+            <div>
+              <p className="text-sm font-semibold text-orange-300">
+                {summary?.open_tickets_count} support ticket{Number(summary?.open_tickets_count) !== 1 ? 's' : ''} need attention
+              </p>
+              <p className="text-xs text-orange-500">Open and in-progress student inquiries awaiting reply</p>
+            </div>
+          </div>
+          <Link href="/admin/support">
+            <Button size="sm" className="bg-orange-600 hover:bg-orange-700 text-white text-xs">
+              Reply <ArrowRight className="ml-1 h-3 w-3" />
             </Button>
           </Link>
         </div>

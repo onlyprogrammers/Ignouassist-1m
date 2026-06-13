@@ -230,3 +230,32 @@ create table if not exists page_visits (
 
 create index if not exists page_visits_path_created_idx
   on page_visits (path, created_at desc);
+
+-- Contact / Support tickets
+create table if not exists contact_messages (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references users(id) on delete set null,
+  name text not null,
+  email text not null,
+  subject text not null,
+  category text not null default 'general'
+    check (category in ('general', 'assignment', 'payment', 'technical', 'account', 'other')),
+  message text not null,
+  status text not null default 'open'
+    check (status in ('open', 'in_progress', 'resolved', 'closed')),
+  priority text not null default 'normal'
+    check (priority in ('low', 'normal', 'high', 'urgent')),
+  admin_reply text,
+  admin_replied_at timestamptz,
+  admin_replied_by text,
+  ip_address text,
+  user_agent text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists contact_messages_status_created_idx
+  on contact_messages (status, created_at desc);
+
+create index if not exists contact_messages_email_idx
+  on contact_messages (email);

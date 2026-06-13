@@ -14,6 +14,7 @@ import {
   X,
   GraduationCap,
   Eye,
+  MessageSquare,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -24,6 +25,7 @@ const links = [
   { href: '/admin/payments', label: 'Payments', icon: CreditCard },
   { href: '/admin/materials', label: 'Materials Approval', icon: FileCheck },
   { href: '/admin/users', label: 'Users', icon: Users },
+  { href: '/admin/support', label: 'Support Tickets', icon: MessageSquare },
 ]
 
 export function AdminNavbar() {

@@ -32,3 +32,58 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({ users: result?.rows || [] })
 }
+
+export async function PATCH(request: NextRequest) {
+  if (!isAdmin(request)) {
+    return NextResponse.json({ error: 'Admin access required' }, { status: 401 })
+  }
+
+  let body: unknown
+  try {
+    body = await request.json()
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+  }
+
+  const { id, role, account_status } = body as Record<string, unknown>
+
+  if (typeof id !== 'string' || !id) {
+    return NextResponse.json({ error: 'Missing user id' }, { status: 400 })
+  }
+
+  const sets: string[] = ['updated_at = now()']
+  const params: (string | null)[] = []
+
+  if (role !== undefined) {
+    if (!['admin', 'student'].includes(role as string)) {
+      return NextResponse.json({ error: 'Invalid role. Must be admin or student' }, { status: 400 })
+    }
+    params.push(role as string)
+    sets.push(`role = $${params.length}`)
+  }
+
+  if (account_status !== undefined) {
+    if (!['active', 'suspended', 'unverified'].includes(account_status as string)) {
+      return NextResponse.json({ error: 'Invalid account_status' }, { status: 400 })
+    }
+    params.push(account_status as string)
+    sets.push(`account_status = $${params.length}`)
+  }
+
+  if (sets.length === 1) {
+    return NextResponse.json({ error: 'No valid fields to update' }, { status: 400 })
+  }
+
+  params.push(id)
+  const result = await queryOptional<{ id: string; role: string; account_status: string }>(
+    `update users set ${sets.join(', ')} where id = $${params.length}
+     returning id, role, account_status`,
+    params
+  )
+
+  if (!result?.rows?.length) {
+    return NextResponse.json({ error: 'User not found or DB unavailable' }, { status: 404 })
+  }
+
+  return NextResponse.json({ success: true, user: result.rows[0] })
+}
