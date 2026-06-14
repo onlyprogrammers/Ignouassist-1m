@@ -15,6 +15,7 @@ export type AuthenticatedUser = {
   programme?: string | null
   enrollmentNumber?: string | null
   authProvider?: string
+  photoUrl?: string | null
 }
 
 export type PublicSessionUser = {
@@ -27,6 +28,7 @@ export type PublicSessionUser = {
   programme?: string | null
   enrollmentNumber?: string | null
   authProvider?: string
+  photoUrl?: string | null
 }
 
 function getClientIp(request: NextRequest) {
@@ -52,6 +54,7 @@ export function sessionPayloadToPublicUser(session: SessionPayload): PublicSessi
     programme: session.programme,
     enrollmentNumber: session.enrollmentNumber,
     authProvider: session.authProvider,
+    photoUrl: session.photoUrl,
   }
 }
 
@@ -67,6 +70,7 @@ export function authUserToSessionPayload(user: AuthenticatedUser, sessionId: str
     programme: user.programme ?? undefined,
     enrollmentNumber: user.enrollmentNumber ?? undefined,
     authProvider: user.authProvider,
+    photoUrl: user.photoUrl ?? undefined,
   }
 }
 

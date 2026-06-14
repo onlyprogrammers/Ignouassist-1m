@@ -130,6 +130,7 @@ async function runMigrations(client: PoolClient) {
     `alter table users add column if not exists phone_verified_at timestamptz`,
     `alter table users add column if not exists auth_provider text not null default 'credentials'`,
     `alter table users add column if not exists google_sub text unique`,
+    `alter table users add column if not exists photo_url text`,
     `alter table users add column if not exists last_login_at timestamptz`,
     `alter table users add column if not exists last_login_ip text`,
     `alter table users add column if not exists last_login_user_agent text`,

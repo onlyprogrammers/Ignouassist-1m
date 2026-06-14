@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
     `select id, path, page_group, user_agent, ip_address, created_at
      from page_visits
      order by created_at desc
-     limit 1000`
+     limit 10000`
   )
 
   return NextResponse.json({ visits: result?.rows || [] })

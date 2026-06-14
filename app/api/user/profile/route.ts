@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
         enrollmentNumber: null,
         programme: null,
         role: session.role,
+        photoUrl: null,
         createdAt: null,
       },
     })
@@ -44,9 +45,11 @@ export async function GET(request: NextRequest) {
     role: string
     account_status: string
     email_verified_at: string | null
+    photo_url: string | null
+    auth_provider: string | null
     created_at: string
   }>(
-    `select id, first_name, last_name, email, phone, enrollment_number, programme, role, account_status, email_verified_at, created_at
+    `select id, first_name, last_name, email, phone, enrollment_number, programme, role, account_status, email_verified_at, photo_url, created_at
      from users where id = $1 limit 1`,
     [session.userId]
   )
@@ -66,6 +69,8 @@ export async function GET(request: NextRequest) {
       enrollmentNumber: row.enrollment_number,
       programme: row.programme,
       role: row.role,
+      authProvider: row.auth_provider || null,
+      photoUrl: row.photo_url || null,
       accountStatus: row.account_status,
       emailVerifiedAt: row.email_verified_at,
       createdAt: row.created_at,

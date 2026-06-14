@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { getMaterialById } from "@/lib/materials"
 import { getMaterialDescription, getMaterialPath } from "@/lib/seo"
+import { PDFSixPagePreview } from "@/components/pdf-six-page-preview"
 
 type PageProps = {
   params: Promise<{ id: string }>
@@ -72,7 +73,9 @@ export default async function MaterialPreviewPage({ params }: PageProps) {
 
         <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
           {previewUrl.toLowerCase().includes(".pdf") ? (
-            <iframe title={material.title} src={previewUrl} className="h-[78vh] w-full bg-white" />
+            <div className="p-3 md:p-4">
+              <PDFSixPagePreview url={previewUrl} title={material.title} />
+            </div>
           ) : (
             <div className="flex min-h-[78vh] items-start justify-center bg-slate-950 p-3">
               <img src={previewUrl} alt={material.title} className="max-h-[78vh] max-w-full object-contain object-top" />

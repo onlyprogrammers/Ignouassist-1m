@@ -13,6 +13,7 @@ export type SessionPayload = {
   programme?: string
   enrollmentNumber?: string
   authProvider?: string
+  photoUrl?: string | null
   exp: number
 }
 

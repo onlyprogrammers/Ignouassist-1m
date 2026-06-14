@@ -13,6 +13,7 @@ export type UserRow = {
   account_status: string
   email_verified_at: string | null
   auth_provider: string
+  photo_url: string | null
 }
 
 export type GoogleProfile = {
@@ -21,6 +22,7 @@ export type GoogleProfile = {
   given_name?: string
   family_name?: string
   name?: string
+  picture?: string | null
 }
 
 export function userRowToAuthUser(row: UserRow): AuthenticatedUser {
@@ -34,13 +36,14 @@ export function userRowToAuthUser(row: UserRow): AuthenticatedUser {
     programme: row.programme,
     enrollmentNumber: row.enrollment_number,
     authProvider: row.auth_provider,
+    photoUrl: row.photo_url,
   }
 }
 
 export async function getUserById(userId: string) {
   const result = await queryOptional<UserRow>(
     `select id, first_name, last_name, email, phone, enrollment_number, programme, role,
-            account_status, email_verified_at, auth_provider
+            account_status, email_verified_at, auth_provider, photo_url
      from users
      where id = $1
      limit 1`,
@@ -58,7 +61,7 @@ export async function upsertGoogleUser(identity: GoogleProfile) {
 
   const existing = await queryOptional<UserRow>(
     `select id, first_name, last_name, email, phone, enrollment_number, programme, role,
-            account_status, email_verified_at, auth_provider
+            account_status, email_verified_at, auth_provider, photo_url
      from users
      where google_sub = $1 or lower(email) = $2
      limit 1`,
@@ -71,25 +74,26 @@ export async function upsertGoogleUser(identity: GoogleProfile) {
        set google_sub = coalesce(google_sub, $2),
            first_name = coalesce(nullif($3, ''), first_name),
            last_name = coalesce($4, last_name),
+           photo_url = coalesce(nullif($5, ''), photo_url),
            auth_provider = case when auth_provider = 'credentials' then 'credentials_google' else auth_provider end,
            account_status = case when account_status = 'suspended' then account_status else 'active' end,
            email_verified_at = coalesce(email_verified_at, now()),
            updated_at = now()
        where id = $1
        returning id, first_name, last_name, email, phone, enrollment_number, programme, role,
-                 account_status, email_verified_at, auth_provider`,
-      [existing.rows[0].id, identity.sub, firstName, lastName],
+                 account_status, email_verified_at, auth_provider, photo_url`,
+      [existing.rows[0].id, identity.sub, firstName, lastName, identity.picture || null],
     )
     return updated?.rows[0] ?? existing.rows[0]
   }
 
   const created = await queryOptional<UserRow>(
     `insert into users
-      (first_name, last_name, email, password_hash, role, account_status, email_verified_at, auth_provider, google_sub)
-     values ($1, $2, $3, null, 'student', 'active', now(), 'google', $4)
+      (first_name, last_name, email, password_hash, role, account_status, email_verified_at, auth_provider, google_sub, photo_url)
+     values ($1, $2, $3, null, 'student', 'active', now(), 'google', $4, $5)
      returning id, first_name, last_name, email, phone, enrollment_number, programme, role,
-               account_status, email_verified_at, auth_provider`,
-    [firstName, lastName, email, identity.sub],
+               account_status, email_verified_at, auth_provider, photo_url`,
+    [firstName, lastName, email, identity.sub, identity.picture || null],
   )
 
   return created?.rows[0] ?? null

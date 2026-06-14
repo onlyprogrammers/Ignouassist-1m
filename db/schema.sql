@@ -15,6 +15,7 @@ create table if not exists users (
   phone_verified_at timestamptz,
   auth_provider text not null default 'credentials',
   google_sub text unique,
+  photo_url text,
   last_login_at timestamptz,
   last_login_ip text,
   last_login_user_agent text,

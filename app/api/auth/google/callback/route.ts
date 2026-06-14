@@ -82,8 +82,13 @@ export async function GET(request: NextRequest) {
     }
 
     const returnTo = state.returnTo?.startsWith('/') && !state.returnTo.startsWith('//') ? state.returnTo : '/'
-    const response = NextResponse.redirect(new URL(returnTo, request.url))
     const { token } = await createAuthSession(userRowToAuthUser(user), request)
+
+    const profileRedirect = user.enrollment_number
+      ? new URL(returnTo, request.url)
+      : new URL(`/profile/update?googleEnrollmentRequired=1&returnTo=${encodeURIComponent(returnTo)}`, request.url)
+
+    const response = NextResponse.redirect(profileRedirect)
     setSessionCookie(response, token)
     return response
   } catch (error) {

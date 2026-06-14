@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
         programme: session.programme,
         enrollmentNumber: session.enrollmentNumber,
         authProvider: session.authProvider,
+        photoUrl: session.photoUrl,
       }
 
   const token = createSessionToken(payload, SESSION_MAX_AGE_SECONDS)
