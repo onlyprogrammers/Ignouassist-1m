@@ -2,10 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { SlidingNavbar } from '@/components/sliding-navbar'
-import { Search, X, ChevronRight, Loader2, BookOpen, GraduationCap } from 'lucide-react'
+import { Search, X, ChevronRight, Loader2 } from 'lucide-react'
 import Fuse from 'fuse.js'
 
 interface ProgrammeOption {
@@ -194,23 +192,25 @@ export default function PreviousPapersHome() {
     <>
       <SlidingNavbar />
       <main className="min-h-screen bg-black text-white">
-        {/* subtle bg blobs */}
+        {/* bg blobs */}
         <div className="pointer-events-none fixed inset-0">
           <div className="absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-blue-900/20 blur-3xl" />
           <div className="absolute -bottom-24 right-1/4 h-80 w-80 rounded-full bg-indigo-900/20 blur-3xl" />
         </div>
 
-        <section className="relative z-10 mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        {/* ── Full-width on mobile, capped on sm+ ── */}
+        <section className="relative z-10 w-full px-0 py-0 sm:mx-auto sm:max-w-5xl sm:px-6 sm:py-8">
+
           {/* ── Hero Search Card ── */}
-          <div className="mb-6 rounded-2xl border border-white/10 bg-white/5 px-6 py-7 shadow-xl shadow-black/20 backdrop-blur-lg">
+          <div className="mb-0 border-b border-white/10 bg-white/5 px-4 py-6 shadow-xl shadow-black/20 backdrop-blur-lg sm:mb-6 sm:rounded-2xl sm:border sm:px-6 sm:py-7">
             <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.35em] text-slate-500">
               IGNOU Previous Papers
             </p>
-            <h1 className="mb-1 text-2xl font-bold leading-snug tracking-tight text-white sm:text-3xl">
+            <h1 className="mb-1 text-xl font-bold leading-snug tracking-tight text-white sm:text-3xl">
               Search programmes, courses, and past question papers
             </h1>
             <p className="mb-5 text-sm text-slate-400">
-              Find IGNOU previous year question papers by programme, course code, or subject name. Filter instantly and open resources right away.
+              Find IGNOU previous year question papers by programme, course code, or subject name.
             </p>
 
             {/* Search input */}
@@ -245,7 +245,7 @@ export default function PreviousPapersHome() {
 
               {/* Dropdown */}
               {showDropdown && query.trim() && (
-                <div className="absolute left-0 right-0 z-50 mt-2 bg-slate-900 overflow-hidden rounded-xl border border-slate-700 bg-slate-950/98 shadow-2xl backdrop-blur-xl">
+                <div className="absolute left-0 right-0 z-50 mt-2 overflow-hidden rounded-xl border border-slate-700 bg-slate-950 shadow-2xl backdrop-blur-xl">
                   {suggestions.length ? (
                     <>
                       {suggestions.map((s, idx) => (
@@ -275,7 +275,6 @@ export default function PreviousPapersHome() {
                           <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600" />
                         </button>
                       ))}
-                      {/* View all results */}
                       <div className="border-t border-slate-800 px-4 py-2">
                         <button
                           type="button"
@@ -296,8 +295,8 @@ export default function PreviousPapersHome() {
               )}
             </div>
 
-            {/* Quick searches + exact match */}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            {/* Quick searches */}
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-slate-600">Recommended:</span>
                 {quickSearchTerms.map((term) => (
@@ -315,7 +314,7 @@ export default function PreviousPapersHome() {
                 type="button"
                 onClick={() => exactMatch && handleSelect(exactMatch)}
                 disabled={!exactMatch}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 disabled:opacity-40"
+                className="self-start rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 disabled:opacity-40 sm:self-auto"
               >
                 Go to exact match
               </button>
@@ -323,36 +322,36 @@ export default function PreviousPapersHome() {
           </div>
 
           {/* ── Info cards ── */}
-          <div className="mb-6 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+          <div className="mb-0 grid gap-0 sm:mb-6 sm:gap-3 sm:grid-cols-2">
+            <div className="border-b border-slate-800 bg-slate-900 px-4 py-4 sm:rounded-xl sm:border">
               <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">Programmes</p>
               <h2 className="text-base font-semibold text-white">Browse by programme</h2>
               <p className="mt-1 text-xs text-slate-400">
                 Search IGNOU programme abbreviations or full names, with fast autocomplete and instant navigation.
               </p>
             </div>
-            <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+            <div className="border-b border-slate-800 bg-slate-900 px-4 py-4 sm:rounded-xl sm:border">
               <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">Courses</p>
               <h2 className="text-base font-semibold text-white">Search by course code or subject name</h2>
               <p className="mt-1 text-xs text-slate-400">
-                Find the correct course quickly and view all available previous papers grouped by year and session.
+                Find the correct course quickly and view all previous papers grouped by year and session.
               </p>
             </div>
           </div>
 
           {/* ── Popular lists ── */}
           {loading ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-36 animate-pulse rounded-xl bg-slate-900" />
+            <div className="grid gap-0 sm:gap-4 sm:grid-cols-2">
+              {Array.from({ length: 2 }).map((_, i) => (
+                <div key={i} className="h-40 animate-pulse bg-slate-900 sm:rounded-xl" />
               ))}
             </div>
           ) : error ? (
-            <div className="rounded-xl border border-red-700/30 bg-red-950/50 px-4 py-3 text-sm text-red-300">{error}</div>
+            <div className="mx-4 my-4 rounded-xl border border-red-700/30 bg-red-950/50 px-4 py-3 text-sm text-red-300 sm:mx-0">{error}</div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-0 sm:gap-4 sm:grid-cols-2">
               {/* Popular programmes */}
-              <div className="rounded-xl border border-slate-800 bg-slate-900">
+              <div className="border-b border-slate-800 bg-slate-900 sm:rounded-xl sm:border">
                 <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
                   <div>
                     <p className="text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">Popular programmes</p>
@@ -384,7 +383,7 @@ export default function PreviousPapersHome() {
               </div>
 
               {/* Popular courses */}
-              <div className="rounded-xl border border-slate-800 bg-slate-900">
+              <div className="bg-slate-900 sm:rounded-xl sm:border sm:border-slate-800">
                 <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
                   <div>
                     <p className="text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">Popular courses</p>

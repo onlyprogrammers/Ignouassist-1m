@@ -14,8 +14,6 @@ import {
   Loader2,
   Share2,
   X,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react'
 import {
   Breadcrumb,
@@ -86,14 +84,12 @@ function PdfViewer({ url, title, courseCode, filename, onClose }: PdfViewerProps
   const [error, setError] = useState(false)
   const proxyUrl = `/api/pdf-proxy?url=${encodeURIComponent(url)}`
 
-  // close on Escape
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
   }, [onClose])
 
-  // prevent body scroll while open
   useEffect(() => {
     document.body.style.overflow = 'hidden'
     return () => { document.body.style.overflow = '' }
@@ -106,30 +102,32 @@ function PdfViewer({ url, title, courseCode, filename, onClose }: PdfViewerProps
       aria-modal="true"
       aria-label={`PDF viewer: ${title}`}
     >
-      {/* Top bar */}
-      <div className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950/90 px-4 py-2.5">
-        <div className="flex items-center gap-3 min-w-0">
+      {/* Top bar — wraps on very small screens */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/90 px-3 py-2 sm:px-4 sm:py-2.5">
+        <div className="flex min-w-0 items-center gap-2">
           <FileText className="h-4 w-4 shrink-0 text-slate-400" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-white">{title}</p>
-            <p className="text-xs text-slate-500">{courseCode}</p>
+            <p className="truncate text-xs font-medium text-white sm:text-sm">{title}</p>
+            <p className="text-[10px] text-slate-500 sm:text-xs">{courseCode}</p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           <a
             href={proxyUrl}
             download={filename}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700"
+            className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[10px] text-slate-300 transition hover:bg-slate-700 sm:gap-1.5 sm:px-3 sm:text-xs"
           >
-            <Download className="h-3 w-3" /> Download
+            <Download className="h-3 w-3" />
+            <span className="hidden sm:inline">Download</span>
           </a>
           <a
             href={url}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700"
+            className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-[10px] text-slate-300 transition hover:bg-slate-700 sm:gap-1.5 sm:px-3 sm:text-xs"
           >
-            <ExternalLink className="h-3 w-3" /> Open original
+            <ExternalLink className="h-3 w-3" />
+            <span className="hidden sm:inline">Open original</span>
           </a>
           <button
             onClick={onClose}
@@ -187,16 +185,11 @@ export default function PreviousPapersCoursePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Filters
   const [activeYear, setActiveYear] = useState<string>('all')
   const [sessionFilter, setSessionFilter] = useState<string>('all')
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest')
   const [showMoreYears, setShowMoreYears] = useState(false)
-
-  // PDF Viewer
   const [viewerPaper, setViewerPaper] = useState<PaperRecord | null>(null)
-
-  // Copy link state
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -236,13 +229,11 @@ export default function PreviousPapersCoursePage() {
     })
   }
 
-  /* Build year groups from all papers */
   const allYearGroups = useMemo<YearGroup[]>(() => {
     if (!course) return []
     const groups = new Map<string, Map<string, PaperRecord[]>>()
 
     course.papers.forEach((paper) => {
-      // year label format: "June 2024" or "December 2023" or plain "2023"
       const match = paper.year.match(/^(June|December)\s+(\d{4})$/i)
       const yearKey = match ? match[2] : (paper.year.match(/(\d{4})/)?.[1] ?? paper.year)
       const sessionKey = match
@@ -277,10 +268,8 @@ export default function PreviousPapersCoursePage() {
     })
   }, [course, sortOrder])
 
-  /* Unique year list for tab strip */
   const allYears = useMemo(() => allYearGroups.map((g) => g.year), [allYearGroups])
 
-  /* Filtered view */
   const filteredGroups = useMemo<YearGroup[]>(() => {
     return allYearGroups
       .filter((g) => activeYear === 'all' || g.year === activeYear)
@@ -288,10 +277,6 @@ export default function PreviousPapersCoursePage() {
         ...g,
         sessions: g.sessions
           .filter((s) => sessionFilter === 'all' || s.session === sessionFilter)
-          .map((s) => ({
-            ...s,
-            papers: s.papers,
-          }))
           .filter((s) => s.papers.length > 0),
       }))
       .filter((g) => g.sessions.length > 0)
@@ -306,7 +291,6 @@ export default function PreviousPapersCoursePage() {
     <>
       <SlidingNavbar />
 
-      {/* PDF Viewer overlay */}
       {viewerPaper && (
         <PdfViewer
           url={viewerPaper.pdf_url}
@@ -323,10 +307,14 @@ export default function PreviousPapersCoursePage() {
           <div className="absolute -bottom-20 right-1/4 h-72 w-72 rounded-full bg-indigo-900/15 blur-3xl" />
         </div>
 
-        <section className="relative z-10 mx-auto max-w-5xl px-4 py-7 sm:px-6">
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-5 shadow-xl backdrop-blur-lg">
+        {/* Full-width on mobile, capped + padded on sm+ */}
+        <section className="relative z-10 w-full px-0 py-0 sm:mx-auto sm:max-w-5xl sm:px-6 sm:py-7">
+
+          {/* Outer wrapper — flush on mobile, card on sm+ */}
+          <div className="bg-white/5 shadow-xl backdrop-blur-lg sm:rounded-2xl sm:border sm:border-white/10 sm:px-5 sm:py-5">
+
             {/* Breadcrumb */}
-            <div className="mb-4">
+            <div className="border-b border-white/10 px-4 py-3 sm:border-0 sm:mb-4 sm:px-0 sm:py-0">
               <Breadcrumb>
                 <BreadcrumbList>
                   <BreadcrumbItem>
@@ -358,69 +346,67 @@ export default function PreviousPapersCoursePage() {
             </div>
 
             {loading ? (
-              <div className="flex items-center gap-2 py-10 text-slate-500">
+              <div className="flex items-center gap-2 px-4 py-10 text-slate-500 sm:px-0">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span className="text-sm">Loading course papers…</span>
               </div>
             ) : error ? (
-              <div className="flex items-center gap-2 rounded-lg border border-red-700/30 bg-red-950/50 px-4 py-3 text-sm text-red-300">
+              <div className="mx-4 my-4 flex items-center gap-2 rounded-lg border border-red-700/30 bg-red-950/50 px-4 py-3 text-sm text-red-300 sm:mx-0">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 {error}
               </div>
             ) : course ? (
-              <div className="space-y-4">
+              <div className="space-y-0 sm:space-y-4">
+
                 {/* ── Course header ── */}
-                <div className="rounded-xl border border-slate-800 bg-slate-900 px-5 py-4">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <span className="mb-2 inline-block rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
-                        {course.course_code}
-                      </span>
-                      <h1 className="text-2xl font-bold tracking-tight text-white">
-                        {course.course_name}
-                      </h1>
-                      <p className="mt-1 text-xs text-slate-400">
-                        Programme: {course.programme} · {course.totalPapers} papers · {course.earliestYear}–{course.latestYear}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 flex-wrap gap-2">
+                <div className="border-b border-slate-800 bg-slate-900 px-4 py-4 sm:rounded-xl sm:border sm:px-5">
+                  <span className="mb-2 inline-block rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300">
+                    {course.course_code}
+                  </span>
+                  <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                    {course.course_name}
+                  </h1>
+                  <p className="mt-1 text-xs text-slate-400">
+                    {course.programme} · {course.totalPapers} papers · {course.earliestYear}–{course.latestYear}
+                  </p>
+                  {/* Action buttons — horizontal scroll on mobile, no wrap */}
+                  <div className="mt-3 flex gap-2 overflow-x-auto pb-0.5 [-webkit-overflow-scrolling:touch]">
+                    <button
+                      onClick={sharePage}
+                      className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700"
+                    >
+                      <Share2 className="h-3 w-3" /> Share
+                    </button>
+                    <button
+                      onClick={copyLink}
+                      className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700"
+                    >
+                      <Copy className="h-3 w-3" />
+                      {copied ? 'Copied!' : 'Copy link'}
+                    </button>
+                    {course.papers[0] && (
                       <button
-                        onClick={sharePage}
-                        className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700"
+                        onClick={() => openViewer(course.papers[0])}
+                        className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700"
                       >
-                        <Share2 className="h-3 w-3" /> Share
+                        <FileText className="h-3 w-3" /> Open sample PDF
                       </button>
-                      <button
-                        onClick={copyLink}
-                        className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700"
-                      >
-                        <Copy className="h-3 w-3" />
-                        {copied ? 'Copied!' : 'Copy link'}
-                      </button>
-                      {course.papers[0] && (
-                        <button
-                          onClick={() => openViewer(course.papers[0])}
-                          className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700"
-                        >
-                          <FileText className="h-3 w-3" /> Open sample PDF
-                        </button>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </div>
 
                 {/* ── Filters ── */}
-                <div className="rounded-xl border border-slate-800 bg-slate-900 px-5 py-4">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">Filters</p>
-                      <p className="mt-0.5 text-xs text-slate-400">Filter by year and session, then sort the results.</p>
-                    </div>
+                <div className="border-b border-slate-800 bg-slate-900 px-4 py-4 sm:rounded-xl sm:border sm:px-5">
+                  <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">Filters</p>
+
+                  {/* Session + sort — stack on mobile */}
+                  <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-xs text-slate-400">Filter by year and session, then sort the results.</p>
                     <div className="flex gap-2">
                       <select
                         value={sessionFilter}
                         onChange={(e) => setSessionFilter(e.target.value)}
-                        className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white outline-none focus:border-slate-500"
+                        className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white outline-none focus:border-slate-500 sm:flex-none sm:px-3"
                       >
                         <option value="all">All sessions</option>
                         <option value="June">June</option>
@@ -429,7 +415,7 @@ export default function PreviousPapersCoursePage() {
                       <select
                         value={sortOrder}
                         onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest')}
-                        className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white outline-none focus:border-slate-500"
+                        className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white outline-none focus:border-slate-500 sm:flex-none sm:px-3"
                       >
                         <option value="newest">Newest first</option>
                         <option value="oldest">Oldest first</option>
@@ -437,11 +423,11 @@ export default function PreviousPapersCoursePage() {
                     </div>
                   </div>
 
-                  {/* Year tabs */}
-                  <div className="flex flex-wrap gap-1.5">
+                  {/* Year tabs — horizontal scroll, no wrap */}
+                  <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 sm:mx-0 sm:flex-wrap sm:px-0 [-webkit-overflow-scrolling:touch]">
                     <button
                       onClick={() => setActiveYear('all')}
-                      className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
+                      className={`shrink-0 rounded-lg px-3 py-1 text-xs font-medium transition ${
                         activeYear === 'all'
                           ? 'bg-white text-black'
                           : 'border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -455,25 +441,23 @@ export default function PreviousPapersCoursePage() {
                         <button
                           key={year}
                           onClick={() => setActiveYear(year)}
-                          className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
+                          className={`shrink-0 rounded-lg px-3 py-1 text-xs font-medium transition ${
                             activeYear === year
                               ? 'bg-white text-black'
                               : 'border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700'
                           }`}
                         >
                           {year}
-                          {g && (
-                            <span className="ml-1 opacity-60">({g.total})</span>
-                          )}
+                          {g && <span className="ml-1 opacity-60">({g.total})</span>}
                         </button>
                       )
                     })}
                     {allYears.length > VISIBLE_YEARS && (
                       <button
                         onClick={() => setShowMoreYears((v) => !v)}
-                        className="flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1 text-xs text-slate-400 transition hover:bg-slate-700"
+                        className="flex shrink-0 items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1 text-xs text-slate-400 transition hover:bg-slate-700"
                       >
-                        {showMoreYears ? 'Less' : `More`}
+                        {showMoreYears ? 'Less' : 'More'}
                         <ChevronDown className={`h-3 w-3 transition-transform ${showMoreYears ? 'rotate-180' : ''}`} />
                       </button>
                     )}
@@ -483,13 +467,13 @@ export default function PreviousPapersCoursePage() {
                 {/* ── Papers list ── */}
                 {filteredGroups.length ? (
                   filteredGroups.map((group) => (
-                    <div key={group.year} className="rounded-xl border border-slate-800 bg-slate-900 px-5 py-4">
-                      <div className="mb-3 flex items-center justify-between">
+                    <div key={group.year} className="border-b border-slate-800 bg-slate-900 px-4 py-4 sm:rounded-xl sm:border sm:px-5">
+                      <div className="mb-3 flex items-center justify-between gap-2">
                         <div>
-                          <h2 className="text-lg font-bold text-white">{group.year}</h2>
+                          <h2 className="text-base font-bold text-white sm:text-lg">{group.year}</h2>
                           <p className="text-xs text-slate-500">Grouped by session with newest papers first.</p>
                         </div>
-                        <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] uppercase tracking-widest text-slate-500">
+                        <span className="shrink-0 rounded-full bg-slate-800 px-2.5 py-0.5 text-[10px] uppercase tracking-widest text-slate-500">
                           {group.sessions.reduce((s, g) => s + g.papers.length, 0)} papers
                         </span>
                       </div>
@@ -498,6 +482,7 @@ export default function PreviousPapersCoursePage() {
                         {group.sessions.map((session) => (
                           <div key={session.session}>
                             <h3 className="mb-2 text-sm font-semibold text-white">{session.session}</h3>
+                            {/* Paper cards — 1 col on mobile, 2 on sm, 3 on xl */}
                             <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                               {session.papers.map((paper) => (
                                 <div
@@ -509,7 +494,7 @@ export default function PreviousPapersCoursePage() {
                                       <p className="text-sm font-semibold text-white">{paper.year}</p>
                                       <p className="text-xs text-slate-500">{course.course_code}</p>
                                     </div>
-                                    <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-300">
+                                    <span className="shrink-0 rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-300">
                                       {session.session}
                                     </span>
                                   </div>
@@ -537,23 +522,23 @@ export default function PreviousPapersCoursePage() {
                     </div>
                   ))
                 ) : (
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 py-10 text-center text-sm text-slate-500">
+                  <div className="px-4 py-10 text-center text-sm text-slate-500 sm:rounded-xl sm:border sm:border-slate-800 sm:bg-slate-900 sm:px-0">
                     No papers match the selected filters. Try changing year or session.
                   </div>
                 )}
 
                 {/* ── Related courses ── */}
                 {course.relatedCourses.length > 0 && (
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 px-5 py-4">
+                  <div className="border-b border-slate-800 bg-slate-900 px-4 py-4 sm:rounded-xl sm:border sm:px-5">
                     <p className="mb-3 text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">
                       Related courses in {course.programmeCode}
                     </p>
-                    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid gap-0 sm:gap-2 sm:grid-cols-2 xl:grid-cols-3">
                       {course.relatedCourses.map((related) => (
                         <Link
                           key={related.courseSlug}
                           href={`/previouspapers/course/${related.courseSlug}`}
-                          className="group flex items-center gap-2.5 rounded-lg border border-slate-800 bg-slate-950 p-3 transition hover:border-slate-600"
+                          className="group flex items-center gap-2.5 border-b border-slate-800 py-3 transition hover:bg-slate-800/30 last:border-b-0 sm:rounded-lg sm:border sm:bg-slate-950 sm:p-3"
                         >
                           <span className="shrink-0 rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-400">
                             {related.course_code}
@@ -562,7 +547,7 @@ export default function PreviousPapersCoursePage() {
                             <p className="truncate text-xs font-medium text-white">{related.course_name}</p>
                             <p className="text-[10px] text-slate-600">{related.totalPapers} papers</p>
                           </div>
-                          <ChevronRight className="h-3 w-3 shrink-0 text-slate-700 group-hover:text-slate-400 transition" />
+                          <ChevronRight className="h-3 w-3 shrink-0 text-slate-700 transition group-hover:text-slate-400" />
                         </Link>
                       ))}
                     </div>

@@ -107,11 +107,14 @@ export default function PreviousPapersProgrammePage() {
           <div className="absolute -bottom-20 right-1/4 h-72 w-72 rounded-full bg-indigo-900/15 blur-3xl" />
         </div>
 
-        <section className="relative z-10 mx-auto max-w-5xl px-4 py-7 sm:px-6">
-          {/* Outer wrapper card */}
-          <div className="rounded-2xl border border-white/10 bg-white/5 px-5 py-5 shadow-xl backdrop-blur-lg">
+        {/* Full-width on mobile, capped + padded on sm+ */}
+        <section className="relative z-10 w-full px-0 py-0 sm:mx-auto sm:max-w-5xl sm:px-6 sm:py-7">
+
+          {/* Outer wrapper — flush on mobile, card on sm+ */}
+          <div className="bg-white/5 shadow-xl backdrop-blur-lg sm:rounded-2xl sm:border sm:border-white/10 sm:px-5 sm:py-5">
+
             {/* Breadcrumb */}
-            <div className="mb-4">
+            <div className="border-b border-white/10 px-4 py-3 sm:border-0 sm:mb-4 sm:px-0 sm:py-0">
               <Breadcrumb>
                 <BreadcrumbList>
                   <BreadcrumbItem>
@@ -132,79 +135,75 @@ export default function PreviousPapersProgrammePage() {
             </div>
 
             {loading ? (
-              <div className="flex items-center gap-2 py-10 text-slate-500">
+              <div className="flex items-center gap-2 px-4 py-10 text-slate-500 sm:px-0">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 <span className="text-sm">Loading programme details…</span>
               </div>
             ) : error ? (
-              <div className="flex items-center gap-2 rounded-lg border border-red-700/30 bg-red-950/50 px-4 py-3 text-sm text-red-300">
+              <div className="mx-4 my-4 flex items-center gap-2 rounded-lg border border-red-700/30 bg-red-950/50 px-4 py-3 text-sm text-red-300 sm:mx-0">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 {error}
               </div>
             ) : programme ? (
-              <div className="space-y-4">
+              <div className="space-y-0 sm:space-y-4">
+
                 {/* Programme header */}
-                <div className="rounded-xl border border-slate-800 bg-slate-900 px-5 py-4">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">
-                        Programme
-                      </p>
-                      <h1 className="text-2xl font-bold tracking-tight text-white">
-                        {programme.programme}
-                      </h1>
-                      <p className="mt-1 text-xs text-slate-400">
-                        {programme.totalCourses} courses · {programme.totalPapers} papers · latest {programme.latestYear}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 gap-2">
-                      <button
-                        onClick={sharePage}
-                        disabled={typeof navigator !== 'undefined' && !navigator.share}
-                        className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700 disabled:opacity-40"
-                      >
-                        <Share2 className="h-3 w-3" /> Share
-                      </button>
-                      <button
-                        onClick={copyLink}
-                        className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700"
-                      >
-                        <Copy className="h-3 w-3" />
-                        {copied ? 'Copied!' : 'Copy link'}
-                      </button>
-                    </div>
+                <div className="border-b border-slate-800 bg-slate-900 px-4 py-4 sm:rounded-xl sm:border sm:px-5">
+                  {/* Title row */}
+                  <div>
+                    <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">
+                      Programme
+                    </p>
+                    <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+                      {programme.programme}
+                    </h1>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {programme.totalCourses} courses · {programme.totalPapers} papers · latest {programme.latestYear}
+                    </p>
+                  </div>
+                  {/* Action buttons — scrollable row on mobile */}
+                  <div className="mt-3 flex gap-2 overflow-x-auto pb-0.5 sm:mt-0 sm:absolute sm:right-5 sm:top-5">
+                    <button
+                      onClick={sharePage}
+                      disabled={typeof navigator !== 'undefined' && !navigator.share}
+                      className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700 disabled:opacity-40"
+                    >
+                      <Share2 className="h-3 w-3" /> Share
+                    </button>
+                    <button
+                      onClick={copyLink}
+                      className="flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-slate-700"
+                    >
+                      <Copy className="h-3 w-3" />
+                      {copied ? 'Copied!' : 'Copy link'}
+                    </button>
                   </div>
                 </div>
 
                 {/* Search within programme */}
-                <div className="rounded-xl border border-slate-800 bg-slate-900 px-5 py-3">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">
-                        Search within programme
-                      </p>
-                      <p className="mt-0.5 text-xs text-slate-400">Filter by course code or subject name.</p>
-                    </div>
-                    <div className="relative w-full sm:w-64">
-                      <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
-                      <input
-                        value={filter}
-                        onChange={(e) => setFilter(e.target.value)}
-                        placeholder="Search courses"
-                        className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-8 pr-3 text-xs text-white outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500/30"
-                      />
-                    </div>
+                <div className="border-b border-slate-800 bg-slate-900 px-4 py-3 sm:rounded-xl sm:border sm:px-5">
+                  <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">
+                    Search within programme
+                  </p>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+                    <input
+                      value={filter}
+                      onChange={(e) => setFilter(e.target.value)}
+                      placeholder="Search by course code or subject name"
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-8 pr-3 text-xs text-white outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500/30"
+                    />
                   </div>
                 </div>
 
                 {/* Course grid */}
                 {filteredCourses.length ? (
-                  <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid gap-0 sm:gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                     {filteredCourses.map((course) => (
                       <Link
                         key={course.courseSlug}
                         href={`/previouspapers/course/${course.courseSlug}`}
-                        className="group flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 p-3.5 transition hover:border-slate-600 hover:bg-slate-800/60"
+                        className="group flex items-center gap-3 border-b border-slate-800 bg-slate-900 px-4 py-3 transition hover:bg-slate-800/60 last:border-b-0 sm:rounded-xl sm:border sm:px-3.5"
                       >
                         <span className="shrink-0 rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300 group-hover:bg-slate-700">
                           {course.course_code}
@@ -215,12 +214,12 @@ export default function PreviousPapersProgrammePage() {
                             {course.totalPapers} papers · {course.earliestYear ?? course.latestYear}–{course.latestYear}
                           </p>
                         </div>
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-700 group-hover:text-slate-400 transition" />
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-700 transition group-hover:text-slate-400" />
                       </Link>
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-slate-800 bg-slate-900 py-10 text-center text-sm text-slate-500">
+                  <div className="px-4 py-10 text-center text-sm text-slate-500 sm:rounded-xl sm:border sm:border-slate-800 sm:bg-slate-900 sm:px-0">
                     No courses match your filter. Try a different code or subject name.
                   </div>
                 )}
