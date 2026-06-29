@@ -40,6 +40,10 @@ import {
   CreditCard,
   Upload,
   ShieldCheck,
+  BrainCircuit,
+  ListChecks,
+  FileQuestion,
+  Video,
 } from "lucide-react"
 
 type NavItem = {
@@ -75,6 +79,8 @@ export function SlidingNavbar() {
   const navItems: NavItem[] = [
     { href: "/assignments", label: "Assignments", icon: FileText, badge: "Popular" },
     { href: "/previouspapers", label: "Question Papers", icon: Calendar, badge: "New" },
+    { href: "/notes", label: "Notes", icon: BookOpen },
+    { href: "/ai-study-assistant", label: "AI Assistant", icon: BrainCircuit, badge: "AI" },
     { href: "/blog", label: "Blog", icon: Star },
     { href: "/materials", label: "Sell Materials", icon: Gift },
     { href: "/about", label: "About Us", icon: Users },
@@ -84,11 +90,14 @@ export function SlidingNavbar() {
 
   const serviceItems: NavItem[] = [
     { href: "/services", label: "All Services", icon: BookOpen },
-    { href: "/notes", label: "Study Notes", icon: BookOpen },
+    { href: "/resources", label: "Browse Resources", icon: BookOpen },
+    { href: "/important-questions", label: "Important Questions", icon: FileQuestion },
+    { href: "/practice", label: "Practice (MCQ & Tests)", icon: ListChecks },
+    { href: "/exam-resources", label: "Exam Resources", icon: Trophy },
     { href: "/gradecard", label: "Grade Card", icon: Trophy },
+    { href: "/videos", label: "Videos", icon: Video },
     { href: "/career-guidance", label: "Career Guidance", icon: GraduationCap },
-    { href: "/resources", label: "Resources", icon: BookOpen },
-
+    { href: "/support", label: "Support", icon: HelpCircle },
   ]
 
   return (

@@ -56,7 +56,8 @@ function SignInContent() {
     setLoading(true)
     setMessage('')
 
-    const response = await fetch('/api/auth/signin', {
+    const signinUrl = new URL('/api/auth/signin', window.location.origin).href
+    const response = await fetch(signinUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

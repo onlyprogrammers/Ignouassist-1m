@@ -4,11 +4,15 @@ import { ArrowRight, GraduationCap, Star } from "lucide-react";
 const quickLinks = [
   { label: "Assignments", href: "/assignments" },
   { label: "Study Notes", href: "/notes" },
+  { label: "Previous Papers", href: "/previouspapers" },
+  { label: "Important Questions", href: "/important-questions" },
+  { label: "Practice Material", href: "/practice" },
+  { label: "AI Assistant", href: "/ai-study-assistant" },
+  { label: "Exam Resources", href: "/exam-resources" },
   { label: "Resources", href: "/resources" },
   { label: "Blog", href: "/blog" },
-  { label: "Synopsis Help", href: "/services" },
+  { label: "Synopsis Help", href: "/synopsis" },
   { label: "Grade Cards", href: "/gradecard" },
-  { label: "Exam Updates", href: "/services" },
 ]
 
 const supportLinks = [

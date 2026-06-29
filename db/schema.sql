@@ -258,5 +258,40 @@ create table if not exists contact_messages (
 create index if not exists contact_messages_status_created_idx
   on contact_messages (status, created_at desc);
 
+create extension if not exists vector;
+
+create table if not exists knowledge_chunks (
+  id uuid primary key default gen_random_uuid(),
+  source_type text not null default 'unknown',
+  source_id text,
+  title text,
+  content text not null,
+  page integer,
+  metadata jsonb not null default '{}'::jsonb,
+  embedding vector(1536),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists knowledge_chunks_embedding_idx
+  on knowledge_chunks using ivfflat (embedding vector_cosine_ops);
+
+create table if not exists ai_cache (
+  id uuid primary key default gen_random_uuid(),
+  query text not null,
+  course_code text not null default '',
+  response text not null,
+  provider text not null,
+  model text not null,
+  source_ids text[] not null default '{}',
+  expires_at timestamptz not null default now() + interval '14 days',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (query, course_code)
+);
+
+create index if not exists ai_cache_query_course_idx
+  on ai_cache (query, course_code);
+
 create index if not exists contact_messages_email_idx
   on contact_messages (email);

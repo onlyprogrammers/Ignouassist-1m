@@ -239,6 +239,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
               printedPrice={printedPrice}
               printedOriginalPrice={printedOriginalPrice}
               isFree={isFree}
+              materialType={material.material_type}
             />
           </div>
         </section>
@@ -255,6 +256,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
             printedPrice={printedPrice}
             printedOriginalPrice={printedOriginalPrice}
             isFree={isFree}
+            materialType={material.material_type}
             mobile
           />
         </div>
@@ -311,6 +313,7 @@ function PurchasePanel({
   printedPrice,
   printedOriginalPrice,
   isFree,
+  materialType,
   mobile = false,
 }: {
   materialId: string
@@ -322,8 +325,11 @@ function PurchasePanel({
   printedPrice: number
   printedOriginalPrice: number
   isFree: boolean
+  materialType: string
   mobile?: boolean
 }) {
+  const showPrintedOption = materialType === 'book' || materialType === 'assignment'
+
   return (
     <aside className={`${mobile ? "" : "hidden lg:block"} lg:py-5`}>
       <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:sticky lg:top-24">
@@ -337,14 +343,16 @@ function PurchasePanel({
           original={`₹${originalPdfPrice}`}
           discount={`${discount}% OFF`}
         />
-        <OptionCard
-          icon={<BookOpen className="h-5 w-5 text-slate-700" />}
-          title="Printed Book (Paperback)"
-          subtitle="Free Delivery"
-          price={`₹${printedPrice}`}
-          original={`₹${printedOriginalPrice}`}
-          discount={`${Math.round(((printedOriginalPrice - printedPrice) / printedOriginalPrice) * 100)}% OFF`}
-        />
+        {showPrintedOption ? (
+          <OptionCard
+            icon={<BookOpen className="h-5 w-5 text-slate-700" />}
+            title="Printed Book (Paperback)"
+            subtitle="Free Delivery"
+            price={`₹${printedPrice}`}
+            original={`₹${printedOriginalPrice}`}
+            discount={`${Math.round(((printedOriginalPrice - printedPrice) / printedOriginalPrice) * 100)}% OFF`}
+          />
+        ) : null}
 
         <div className="mt-4 space-y-3">
           <CheckoutButton materialIds={[materialId]} returnPath={canonicalPath} className="[&_button]:h-12 [&_button]:rounded-md [&_button]:bg-blue-700 [&_button]:font-bold">

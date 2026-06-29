@@ -52,10 +52,6 @@ class AIClient {
   private async generateWithGemini(prompt: string, options: AIGenerationOptions): Promise<AIResponse> {
     if (!this.geminiClient) throw new Error('Gemini client not initialized')
 
-    const model = this.geminiClient.getGenerativeModel({
-      model: options.model || 'gemini-pro',
-    })
-
     const generationConfig = {
       temperature: options.temperature ?? 0.7,
       maxOutputTokens: options.maxTokens ?? 4096,
@@ -91,14 +87,41 @@ class AIClient {
       safetySettings: safetySettings as any,
     }
 
-    const response = await model.generateContent(request as any)
-    const text = response.response.text()
+    // Try the requested model first, then fall back to known working model names
+    const candidateModels = [
+      options.model,
+      'gemini-1.5',
+      'gemini-1.0',
+      'chat-bison',
+      'text-bison-001',
+    ].filter(Boolean) as string[]
 
-    return {
-      content: text,
-      provider: 'gemini',
-      model: options.model || 'gemini-pro',
+    let lastError: any = null
+    for (const candidate of candidateModels) {
+      try {
+        const model = this.geminiClient.getGenerativeModel({ model: candidate })
+        const response = await model.generateContent(request as any)
+        const text = await response.response.text()
+
+        if (candidate !== options.model) {
+          console.warn(`Gemini: fell back to model ${candidate} (requested: ${options.model})`)
+        }
+
+        return {
+          content: text,
+          provider: 'gemini',
+          model: candidate,
+        }
+      } catch (err) {
+        lastError = err
+        // If this was a 404 (model not found) try the next candidate.
+        // Otherwise keep trying other candidates; if all fail we'll rethrow.
+        console.warn(`Gemini model ${candidate} failed: ${err?.message || err}`)
+      }
     }
+
+    // If we get here, no candidate succeeded.
+    throw lastError || new Error('Gemini generation failed for all candidate models')
   }
 
   private async generateWithGroq(prompt: string, options: AIGenerationOptions): Promise<AIResponse> {

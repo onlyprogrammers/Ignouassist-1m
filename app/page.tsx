@@ -27,6 +27,10 @@ import {
   TrendingUp,
   Heart,
   ChevronRight,
+  BrainCircuit,
+  FileQuestion,
+  ListChecks,
+  Video,
   MessageCircle,
 } from "lucide-react"
 import { use, useEffect, useState } from "react"
@@ -43,6 +47,8 @@ import ProductSlider from "@/components/product"
 import BrowseMaterials from "@/components/browsemat"
 import QuickLinks from "@/components/quicklinks"
 import ResourceSuggestion from "@/components/ui/resourcesuggesion"
+import { ResourceHubGrid } from "@/components/resource-section-page"
+import { MAIN_RESOURCE_CATEGORIES } from "@/lib/resource-sections"
 
 /* ─── Testimonials ────────────────────────────────────────────── */
 const testimonials = [
@@ -309,21 +315,21 @@ export default function HomePage() {
 
               {
                 icon: Calendar,
-                title: "Exam Updates",
-                description: "Latest exam schedules and important notifications",
+                title: "Exam Resources",
+                description: "Date sheets, results, hall tickets, and grade cards",
                 color: "indigo",
                 badge: "Always Updated",
                 image: box6,
-                href: "/examupdates"
+                href: "/exam-resources"
               },
               {
-                icon: Users,
-                title: "Study Groups",
-                description: "Connect with peers and join collaborative learning",
-                color: "teal",
-                badge: "Community",
+                icon: BrainCircuit,
+                title: "AI Study Assistant",
+                description: "Doubt solver, notes, MCQs, and flashcards powered by AI",
+                color: "violet",
+                badge: "New",
                 image: box7,
-                href: "/study-groups"
+                href: "/ai-study-assistant"
               },
               {
                 icon: GraduationCap,
@@ -333,6 +339,33 @@ export default function HomePage() {
                 badge: "Expert Advice",
                 image: box8,
                 href: "/career-guidance"
+              },
+              {
+                icon: FileQuestion,
+                title: "Important Questions",
+                description: "Repeated questions and last-minute revision lists",
+                color: "amber",
+                badge: "Exam Prep",
+                image: box3,
+                href: "/important-questions"
+              },
+              {
+                icon: ListChecks,
+                title: "Practice Material",
+                description: "MCQs, mock tests, and flashcards for exam practice",
+                color: "cyan",
+                badge: "Practice",
+                image: box4,
+                href: "/practice"
+              },
+              {
+                icon: Video,
+                title: "Video Resources",
+                description: "Topic explanations linked to course notes",
+                color: "rose",
+                badge: "Coming Soon",
+                image: box5,
+                href: "/videos"
               },
             ].map((service, index) => (
               <Card
@@ -400,6 +433,18 @@ export default function HomePage() {
       </section>
 
       <BrowseMaterials />
+
+      <ResourceHubGrid
+        title="Complete IGNOU Resource Hub"
+        subtitle="Every resource type in one place — we add and improve content every week."
+        categories={MAIN_RESOURCE_CATEGORIES.map((cat) => ({
+          title: cat.title,
+          description: cat.description,
+          href: cat.href,
+          icon: cat.icon,
+          badge: cat.items[0]?.badge,
+        }))}
+      />
 
       <ResourceSuggestion />
 

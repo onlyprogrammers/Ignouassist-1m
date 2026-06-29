@@ -12,12 +12,15 @@ export function GoogleAuthButton({ returnTo }: GoogleAuthButtonProps) {
 
   useEffect(() => {
     let active = true
-    fetch('/api/auth/google/status')
+    const statusUrl = new URL('/api/auth/google/status', window.location.origin).href
+
+    fetch(statusUrl)
       .then((res) => res.json())
       .then((data: { configured?: boolean }) => {
         if (active) setConfigured(Boolean(data.configured))
       })
-      .catch(() => {
+      .catch((error) => {
+        console.error('Google auth status check failed:', error)
         if (active) setConfigured(false)
       })
     return () => {

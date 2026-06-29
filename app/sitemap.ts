@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { blogPosts } from '@/lib/blog-data'
 import { getDistinctProgrammes, getMaterialListings } from '@/lib/materials'
+import { ALL_SITEMAP_ROUTES } from '@/lib/resource-sections'
 import { getMaterialPath, siteUrl } from '@/lib/seo'
 
 type ProgrammeRow = {
@@ -22,18 +23,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteUrl
   const routes = [
     '',
-    '/assignments',
-    '/notes',
-    '/previouspapers',
-    '/materials',
-    '/gradecard',
-    '/courses',
-    '/career-guidance',
     '/about',
     '/contact',
     '/faq',
     '/blog',
-    '/resources',
+    '/services',
+    '/career-guidance',
+    '/materials',
+    ...ALL_SITEMAP_ROUTES,
   ]
 
   const staticPages: MetadataRoute.Sitemap = routes.map((route) => ({

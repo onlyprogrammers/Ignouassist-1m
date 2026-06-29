@@ -20,16 +20,20 @@ export function PageAnalytics() {
       referrer: document.referrer || null,
     })
 
+    const analyticsUrl = new URL('/api/analytics/visit', window.location.origin).href
+
     if (navigator.sendBeacon) {
-      navigator.sendBeacon('/api/analytics/visit', new Blob([payload], { type: 'application/json' }))
+      navigator.sendBeacon(analyticsUrl, new Blob([payload], { type: 'application/json' }))
       return
     }
 
-    void fetch('/api/analytics/visit', {
+    void fetch(analyticsUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: payload,
       keepalive: true,
+    }).catch((error) => {
+      console.error('Analytics beacon failed:', error)
     })
   }, [pathname])
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 
 interface QuickLink {
     id: string;
@@ -10,6 +11,69 @@ interface QuickLink {
 
 const QuickLinks: React.FC = () => {
     const quickLinks: QuickLink[] = [
+        {
+            id: 'previouspapers',
+            icon: '📚',
+            title: 'Previous Papers',
+            description: 'Exam papers',
+            href: '/previouspapers',
+        },
+        {
+            id: 'assignments',
+            icon: '📝',
+            title: 'Assignments',
+            description: 'Solved work',
+            href: '/assignments',
+        },
+        {
+            id: 'notes',
+            icon: '📓',
+            title: 'Notes',
+            description: 'Study materials',
+            href: '/notes',
+        },
+        {
+            id: 'important-questions',
+            icon: '❓',
+            title: 'Important Qs',
+            description: 'Exam prep',
+            href: '/important-questions',
+        },
+        {
+            id: 'practice',
+            icon: '✅',
+            title: 'Practice',
+            description: 'MCQ & tests',
+            href: '/practice',
+        },
+        {
+            id: 'ai-assistant',
+            icon: '🤖',
+            title: 'AI Assistant',
+            description: 'Doubt solver',
+            href: '/ai-study-assistant',
+        },
+        {
+            id: 'exam-resources',
+            icon: '📅',
+            title: 'Exam Hub',
+            description: 'Dates & results',
+            href: '/exam-resources',
+        },
+        {
+            id: 'gradecard',
+            icon: '📄',
+            title: 'Grade Card',
+            description: 'View grades',
+            href: '/gradecard',
+        },
+        {
+            id: 'results',
+            icon: '📊',
+            title: 'Results',
+            description: 'Check marks',
+            href: '/results',
+        },
         {
             id: 'admissions',
             icon: '📋',
@@ -25,11 +89,11 @@ const QuickLinks: React.FC = () => {
             href: '/academics',
         },
         {
-            id: 'results',
-            icon: '📊',
-            title: 'Results',
-            description: 'Check marks',
-            href: '/results',
+            id: 'downloads',
+            icon: '⬇️',
+            title: 'Downloads',
+            description: 'Forms & PDFs',
+            href: '/downloads',
         },
         {
             id: 'support',
@@ -39,39 +103,11 @@ const QuickLinks: React.FC = () => {
             href: '/support',
         },
         {
-            id: 'downloads',
-            icon: '⬇️',
-            title: 'Downloads',
-            description: 'Resources',
-            href: '/downloads',
-        },
-        {
-            id: 'assignments',
-            icon: '📝',
-            title: 'Assignments',
-            description: 'Submit work',
-            href: '/assignments',
-        },
-        {
-            id: 'gradecard',
-            icon: '📄',
-            title: 'Grade Card',
-            description: 'View grades',
-            href: '/gradecard',
-        },
-        {
-            id: 'notes',
-            icon: '📓',
-            title: 'Notes',
-            description: 'Study materials',
-            href: '/notes',
-        },
-        {
-            id: 'previouspapers',
-            icon: '📚',
-            title: 'Previous Papers',
-            description: 'Exam papers',
-            href: '/previouspapers',
+            id: 'videos',
+            icon: '🎬',
+            title: 'Videos',
+            description: 'Explanations',
+            href: '/videos',
         },
     ];
 
@@ -83,11 +119,10 @@ const QuickLinks: React.FC = () => {
 
                 <div className="flex flex-wrap gap-1 md:gap-2 justify-center">
                     {quickLinks.map((link) => (
-                        <a
+                        <Link
                             key={link.id}
                             href={link.href}
                             className="group p-[2px] md:p-2 border-2 border-gray-300 rounded-xl hover:border-blue-600 hover:shadow-lg transition-all duration-300 flex flex-row items-center flex-shrink-0 "
-                         
                         >
                             <div className="text-sm md:text-2xl mr-[2px] group-hover:scale-110 transition-transform">
                                 {link.icon}
@@ -100,7 +135,7 @@ const QuickLinks: React.FC = () => {
                                     {link.description}
                                 </p>
                             </div>
-                        </a>
+                        </Link>
                     ))}
                 </div>
             </div>

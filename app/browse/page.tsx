@@ -55,7 +55,7 @@ export default function BrowsePage() {
       icon: FileText,
       count: 73,
       description: "Past exam papers with solutions to boost your preparation",
-      href: "/previous-papers",
+      href: "/previouspapers",
       color: "text-purple-600",
       bgColor: "bg-purple-50",
     },
