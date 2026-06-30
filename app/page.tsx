@@ -349,15 +349,7 @@ export default function HomePage() {
                 image: box3,
                 href: "/important-questions"
               },
-              {
-                icon: ListChecks,
-                title: "Practice Material",
-                description: "MCQs, mock tests, and flashcards for exam practice",
-                color: "cyan",
-                badge: "Practice",
-                image: box4,
-                href: "/practice"
-              },
+             
               {
                 icon: Video,
                 title: "Video Resources",
@@ -434,17 +426,7 @@ export default function HomePage() {
 
       <BrowseMaterials />
 
-      <ResourceHubGrid
-        title="Complete IGNOU Resource Hub"
-        subtitle="Every resource type in one place — we add and improve content every week."
-        categories={MAIN_RESOURCE_CATEGORIES.map((cat) => ({
-          title: cat.title,
-          description: cat.description,
-          href: cat.href,
-          icon: cat.icon,
-          badge: cat.items[0]?.badge,
-        }))}
-      />
+    
 
       <ResourceSuggestion />
 
