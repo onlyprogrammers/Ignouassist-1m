@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
 
-export type AIProvider = 'gemini' | 'openrouter' | 'groq' | 'ollama'
+export const AI_PROVIDERS = ['gemini', 'openrouter', 'groq', 'ollama'] as const
+export type AIProvider = (typeof AI_PROVIDERS)[number]
 
 export interface AIGenerationOptions {
   model?: string
@@ -22,16 +23,46 @@ class AIClient {
   private geminiClient?: GoogleGenerativeAI
 
   constructor() {
-    this.provider = (process.env.AI_PROVIDER as AIProvider) || 'gemini'
-    this.apiKey = process.env.AI_API_KEY || ''
+    const provider = ((process.env.AI_PROVIDER as string) || 'gemini').toLowerCase()
+    if (!AI_PROVIDERS.includes(provider as AIProvider)) {
+      throw new Error(`Unknown AI provider: ${provider}. Supported providers: ${AI_PROVIDERS.join(', ')}`)
+    }
 
-    if (!this.apiKey) {
-      throw new Error(`AI_API_KEY not configured for provider: ${this.provider}`)
+    this.provider = provider as AIProvider
+    this.apiKey = this.resolveApiKey(this.provider)
+
+    if (this.provider !== 'ollama' && !this.apiKey) {
+      throw new Error(this.missingApiKeyMessage(this.provider))
     }
 
     if (this.provider === 'gemini') {
       this.geminiClient = new GoogleGenerativeAI(this.apiKey)
     }
+  }
+
+  private resolveApiKey(provider: AIProvider): string {
+    switch (provider) {
+      case 'gemini':
+        return process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.AI_API_KEY || ''
+      case 'groq':
+        return process.env.GROQ_API_KEY || process.env.AI_API_KEY || ''
+      case 'openrouter':
+        return process.env.OPENROUTER_API_KEY || process.env.AI_API_KEY || ''
+      case 'ollama':
+        return ''
+      default:
+        return process.env.AI_API_KEY || ''
+    }
+  }
+
+  private missingApiKeyMessage(provider: AIProvider): string {
+    const providerVars: Record<Exclude<AIProvider, 'ollama'>, string> = {
+      gemini: 'GEMINI_API_KEY, GOOGLE_GENERATIVE_AI_API_KEY, or AI_API_KEY',
+      groq: 'GROQ_API_KEY or AI_API_KEY',
+      openrouter: 'OPENROUTER_API_KEY or AI_API_KEY',
+    }
+
+    return `${providerVars[provider as Exclude<AIProvider, 'ollama'>] || 'AI_API_KEY'} not configured for provider: ${provider}`
   }
 
   async generate(prompt: string, options: AIGenerationOptions = {}): Promise<AIResponse> {
@@ -89,17 +120,19 @@ class AIClient {
 
     // Try the requested model first, then fall back to known working model names
     const candidateModels = [
-      options.model,
-      'gemini-1.5',
-      'gemini-1.0',
-      'chat-bison',
-      'text-bison-001',
+      options.model || process.env.GEMINI_MODEL || process.env.AI_MODEL,
+      'gemini-1.5-flash',
+      'gemini-1.5-pro',
+      'gemini-pro',
     ].filter(Boolean) as string[]
 
     let lastError: any = null
     for (const candidate of candidateModels) {
       try {
-        const model = this.geminiClient.getGenerativeModel({ model: candidate })
+        const model = this.geminiClient.getGenerativeModel({
+          model: candidate,
+          systemInstruction: options.systemPrompt,
+        } as any)
         const response = await model.generateContent(request as any)
         const text = await response.response.text()
 
@@ -116,7 +149,8 @@ class AIClient {
         lastError = err
         // If this was a 404 (model not found) try the next candidate.
         // Otherwise keep trying other candidates; if all fail we'll rethrow.
-        console.warn(`Gemini model ${candidate} failed: ${err?.message || err}`)
+        const message = err instanceof Error ? err.message : String(err)
+        console.warn(`Gemini model ${candidate} failed: ${message}`)
       }
     }
 
@@ -132,7 +166,7 @@ class AIClient {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: options.model || 'mixtral-8x7b-32768',
+        model: options.model || process.env.GROQ_MODEL || process.env.AI_MODEL || 'llama-3.1-8b-instant',
         messages: [
           {
             role: 'system',
@@ -154,7 +188,7 @@ class AIClient {
     return {
       content: data.choices[0]?.message?.content || '',
       provider: 'groq',
-      model: options.model || 'mixtral-8x7b-32768',
+      model: options.model || process.env.GROQ_MODEL || process.env.AI_MODEL || 'llama-3.1-8b-instant',
       tokensUsed: data.usage?.total_tokens,
     }
   }
@@ -168,7 +202,7 @@ class AIClient {
         'HTTP-Referer': 'https://ignoustudyguide.com',
       },
       body: JSON.stringify({
-        model: options.model || 'meta-llama/llama-2-70b-chat',
+        model: options.model || process.env.OPENROUTER_MODEL || process.env.AI_MODEL || 'openai/gpt-4o-mini',
         messages: [
           {
             role: 'system',
@@ -190,7 +224,7 @@ class AIClient {
     return {
       content: data.choices[0]?.message?.content || '',
       provider: 'openrouter',
-      model: options.model || 'meta-llama/llama-2-70b-chat',
+      model: options.model || process.env.OPENROUTER_MODEL || process.env.AI_MODEL || 'openai/gpt-4o-mini',
       tokensUsed: data.usage?.total_tokens,
     }
   }
@@ -204,7 +238,7 @@ class AIClient {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: options.model || 'llama2',
+        model: options.model || process.env.OLLAMA_MODEL || process.env.AI_MODEL || 'llama3.1',
         prompt: `${options.systemPrompt || 'You are a helpful educational content generator for IGNOU courses.'}\n\n${prompt}`,
         temperature: options.temperature ?? 0.7,
         stream: false,
@@ -217,7 +251,7 @@ class AIClient {
     return {
       content: data.response || '',
       provider: 'ollama',
-      model: options.model || 'llama2',
+      model: options.model || process.env.OLLAMA_MODEL || process.env.AI_MODEL || 'llama3.1',
     }
   }
 }
