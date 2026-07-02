@@ -1,7 +1,17 @@
 import { getAIClient } from '@/lib/ai'
-import { query, queryOptional } from '@/lib/db'
+import { isDbEnabled, query, queryOptional } from '@/lib/db'
 import { createTextEmbedding } from '@/lib/embeddings'
 import type { AIAnswerResponse, AIChunk } from '@/types/ai'
+
+type KnowledgeChunkRow = {
+  id: string
+  source_type: string
+  source_id: string | null
+  title: string | null
+  content: string
+  page: number | null
+  metadata: Record<string, unknown> | null
+}
 
 const DEFAULT_CHUNK_LIMIT = 5
 const CACHE_TTL_HOURS = Number(process.env.AI_CACHE_TTL_HOURS || 168)
@@ -60,6 +70,10 @@ export async function saveAIAnswerCache(
   const normalizedQuestion = normalizeText(question)
   const normalizedCourseCode = normalizeCourseCode(courseCode)
 
+  if (!isDbEnabled()) {
+    return
+  }
+
   await query(
     `insert into ai_cache (query, course_code, response, provider, model, source_ids, expires_at, created_at, updated_at)
      values ($1, $2, $3, $4, $5, $6, now() + ($7::text || ' hours')::interval, now(), now())
@@ -79,28 +93,36 @@ export async function getRelevantChunks(
   limit = DEFAULT_CHUNK_LIMIT,
   sourceType?: string
 ): Promise<AIChunk[]> {
-  const embedding = await createTextEmbedding(normalizeText(question))
+  let embedding: number[]
+  try {
+    embedding = await createTextEmbedding(normalizeText(question))
+  } catch (error) {
+    console.warn('AI answer retrieval skipped:', error)
+    return []
+  }
+
   if (!embedding.length) {
     return []
   }
 
+  const safeLimit = Math.min(Math.max(limit, 1), 12)
   const queryText = `
     select id, source_type, source_id, title, content, page, metadata
     from knowledge_chunks
     where embedding is not null
     ${sourceType ? 'and source_type = $2' : ''}
     order by embedding <-> $1::vector
-    limit ${sourceType ? 3 : 2}
+    limit ${sourceType ? '$3' : '$2'}
   `
 
-  const params = sourceType ? [embedding, sourceType, limit] : [embedding, limit]
-  const result = await queryOptional<AIChunk>(queryText, params)
+  const params = sourceType ? [embedding, sourceType, safeLimit] : [embedding, safeLimit]
+  const result = await queryOptional<KnowledgeChunkRow>(queryText, params)
 
   if (!result) {
     return []
   }
 
-  return result.rows.map((row) => ({
+  return result.rows.map((row: KnowledgeChunkRow) => ({
     id: row.id as string,
     sourceType: row.source_type as string,
     sourceId: row.source_id as string | null,
@@ -172,14 +194,18 @@ export async function generateAIAnswer(
     systemPrompt: 'You are an IGNOU faculty creating clear, exam-oriented answers from study material.',
   })
 
-  await saveAIAnswerCache(
-    question,
-    courseCode,
-    result.content,
-    result.provider,
-    result.model,
-    chunks.map((chunk) => chunk.id)
-  )
+  try {
+    await saveAIAnswerCache(
+      question,
+      courseCode,
+      result.content,
+      result.provider,
+      result.model,
+      chunks.map((chunk) => chunk.id)
+    )
+  } catch (error) {
+    console.warn('AI answer cache skipped:', error)
+  }
 
   return {
     answer: result.content,
