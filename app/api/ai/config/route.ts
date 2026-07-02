@@ -5,10 +5,10 @@ export const runtime = 'nodejs'
 const providerConfigs = [
   {
     name: 'gemini',
-    model: process.env.GEMINI_MODEL || process.env.AI_MODEL || 'gemini-1.5-flash',
+    model: process.env.GEMINI_MODEL || process.env.AI_MODEL || 'gemini-flash-latest',
     description: 'Google Generative AI - Gemini',
-    configured: Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.AI_API_KEY),
-    requiredEnv: ['GEMINI_API_KEY', 'GOOGLE_GENERATIVE_AI_API_KEY', 'AI_API_KEY'],
+    configured: Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.AI_API_KEY),
+    requiredEnv: ['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_GENERATIVE_AI_API_KEY', 'AI_API_KEY'],
   },
   {
     name: 'groq',

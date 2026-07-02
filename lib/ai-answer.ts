@@ -122,7 +122,7 @@ export async function getRelevantChunks(
     return []
   }
 
-  return result.rows.map((row) => ({
+  return result.rows.map((row: KnowledgeChunkRow) => ({
     id: row.id as string,
     sourceType: row.source_type as string,
     sourceId: row.source_id as string | null,

@@ -17,6 +17,11 @@ export interface AIResponse {
   tokensUsed?: number
 }
 
+type GeminiModelInfo = {
+  name?: string
+  supportedGenerationMethods?: string[]
+}
+
 class AIClient {
   private provider: AIProvider
   private apiKey: string
@@ -43,7 +48,7 @@ class AIClient {
   private resolveApiKey(provider: AIProvider): string {
     switch (provider) {
       case 'gemini':
-        return process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.AI_API_KEY || ''
+        return process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.AI_API_KEY || ''
       case 'groq':
         return process.env.GROQ_API_KEY || process.env.AI_API_KEY || ''
       case 'openrouter':
@@ -57,7 +62,7 @@ class AIClient {
 
   private missingApiKeyMessage(provider: AIProvider): string {
     const providerVars: Record<Exclude<AIProvider, 'ollama'>, string> = {
-      gemini: 'GEMINI_API_KEY, GOOGLE_GENERATIVE_AI_API_KEY, or AI_API_KEY',
+      gemini: 'GEMINI_API_KEY, GOOGLE_API_KEY, GOOGLE_GENERATIVE_AI_API_KEY, or AI_API_KEY',
       groq: 'GROQ_API_KEY or AI_API_KEY',
       openrouter: 'OPENROUTER_API_KEY or AI_API_KEY',
     }
@@ -118,15 +123,10 @@ class AIClient {
       safetySettings: safetySettings as any,
     }
 
-    // Try the requested model first, then fall back to known working model names
-    const candidateModels = [
-      options.model || process.env.GEMINI_MODEL || process.env.AI_MODEL,
-      'gemini-1.5-flash',
-      'gemini-1.5-pro',
-      'gemini-pro',
-    ].filter(Boolean) as string[]
+    const requestedModel = options.model || process.env.GEMINI_MODEL || process.env.AI_MODEL
+    const candidateModels = await this.getGeminiCandidateModels(requestedModel)
 
-    let lastError: any = null
+    let lastError: unknown = null
     for (const candidate of candidateModels) {
       try {
         const model = this.geminiClient.getGenerativeModel({
@@ -136,8 +136,8 @@ class AIClient {
         const response = await model.generateContent(request as any)
         const text = await response.response.text()
 
-        if (candidate !== options.model) {
-          console.warn(`Gemini: fell back to model ${candidate} (requested: ${options.model})`)
+        if (requestedModel && candidate !== this.normalizeGeminiModelName(requestedModel)) {
+          console.warn(`Gemini: fell back to model ${candidate} (requested: ${requestedModel})`)
         }
 
         return {
@@ -155,7 +155,50 @@ class AIClient {
     }
 
     // If we get here, no candidate succeeded.
-    throw lastError || new Error('Gemini generation failed for all candidate models')
+    const detail = lastError instanceof Error ? lastError.message : String(lastError || '')
+    throw new Error(`Gemini generation failed after trying available generateContent models. ${detail}`)
+  }
+
+  private normalizeGeminiModelName(model: string): string {
+    return model.trim().replace(/^models\//, '')
+  }
+
+  private async getGeminiCandidateModels(requestedModel?: string): Promise<string[]> {
+    const staticCandidates = [
+      requestedModel,
+      'gemini-flash-latest',
+      'gemini-2.5-flash',
+      'gemini-2.0-flash',
+      'gemini-1.5-flash-latest',
+      'gemini-1.5-flash',
+    ]
+      .filter(Boolean)
+      .map((model) => this.normalizeGeminiModelName(model as string))
+
+    const discoveredModels = await this.fetchGeminiGenerateContentModels()
+    return Array.from(new Set([...staticCandidates, ...discoveredModels]))
+  }
+
+  private async fetchGeminiGenerateContentModels(): Promise<string[]> {
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(this.apiKey)}`)
+      if (!response.ok) {
+        return []
+      }
+
+      const data = await response.json()
+      if (!Array.isArray(data.models)) {
+        return []
+      }
+
+      return (data.models as GeminiModelInfo[])
+        .filter((model) => Array.isArray(model.supportedGenerationMethods) && model.supportedGenerationMethods.includes('generateContent'))
+        .map((model) => typeof model.name === 'string' ? this.normalizeGeminiModelName(model.name) : '')
+        .filter(Boolean)
+    } catch (error) {
+      console.warn('Gemini model discovery skipped:', error)
+      return []
+    }
   }
 
   private async generateWithGroq(prompt: string, options: AIGenerationOptions): Promise<AIResponse> {
