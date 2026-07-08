@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Download } from "lucide-react"
 
 import { ResourceSectionPage } from "@/components/resource-section-page"
+import { previousPapersPath } from "@/lib/previous-paper-routes"
 
 export const metadata: Metadata = {
   title: "IGNOU Downloads – Forms, Prospectus & Resources",
@@ -13,7 +14,7 @@ const DOWNLOAD_LINKS = [
   { label: "IGNOU Prospectus", href: "https://www.ignou.ac.in", desc: "Official programme prospectus" },
   { label: "Student Handbook", href: "https://www.ignou.ac.in", desc: "Academic rules and guidelines" },
   { label: "Assignment Submission Form", href: "https://www.ignou.ac.in", desc: "Assignment cover page templates" },
-  { label: "Previous Papers", href: "/previouspapers", desc: "Our question paper archive" },
+  { label: "Previous Papers", href: previousPapersPath, desc: "Our question paper archive" },
   { label: "Study Materials", href: "/study-materials", desc: "Books, PDFs, and references" },
   { label: "Free Assignments", href: "/resources?type=assignment&access=free", desc: "Free solved assignments" },
 ]

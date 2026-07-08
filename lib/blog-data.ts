@@ -199,7 +199,7 @@ Go through **each block** of your course material in order. Do not try to memori
 
 ### Days 21–40: Practice with Previous Year Papers
 
-IGNOU follows **predictable question patterns**. Most questions are repeated with minor variations. Collect at least 5 years of previous question papers for your course (available on our [previous papers page](/previouspapers)).
+IGNOU follows **predictable question patterns**. Most questions are repeated with minor variations. Collect at least 5 years of previous question papers for your course (available on our [previous papers page](/ignou-previous-year-question-papers)).
 
 For each paper:
 - Identify the **most repeated topics**.
@@ -229,7 +229,7 @@ For each paper:
 
 - **Solved Assignments:** Understanding how questions are answered in assignments gives you a template for exam answers.
 - **Study Notes:** Condensed notes save time during revision. Browse our [notes section](/notes).
-- **Previous Question Papers:** The single best predictor of what will appear in your exam. Find them on our [previous papers page](/previouspapers).
+- **Previous Question Papers:** The single best predictor of what will appear in your exam. Find them on our [previous papers page](/ignou-previous-year-question-papers).
 
 ## The Bottom Line
 

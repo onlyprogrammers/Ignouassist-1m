@@ -4,6 +4,7 @@ import { BookOpen } from "lucide-react"
 
 import { ResourceSectionPage } from "@/components/resource-section-page"
 import { Button } from "@/components/ui/button"
+import { previousPapersPath } from "@/lib/previous-paper-routes"
 
 export const metadata: Metadata = {
   title: "IGNOU Study Materials – Books, PDFs & Resources",
@@ -22,14 +23,14 @@ export default function StudyMaterialsPage() {
       features={["Books & PDFs", "Question papers", "Reference guides"]}
       relatedLinks={[
         { label: "Browse All Resources", href: "/resources" },
-        { label: "Previous Papers", href: "/previouspapers" },
+        { label: "Previous Papers", href: previousPapersPath },
         { label: "Notes", href: "/notes" },
       ]}
     >
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           { label: "All Resources", href: "/resources" },
-          { label: "Previous Papers", href: "/previouspapers" },
+          { label: "Previous Papers", href: previousPapersPath },
           { label: "Study Notes", href: "/notes" },
           { label: "Assignments", href: "/assignments" },
         ].map((item) => (

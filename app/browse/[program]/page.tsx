@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { SlidingNavbar } from '@/components/sliding-navbar'
 import Footer from '@/components/ui/footer'
+import { previousPapersProgrammePath } from '@/lib/previous-paper-routes'
 
 const programNames: Record<string, string> = {
   ba: 'BA',
@@ -56,7 +57,7 @@ export default async function BrowseProgramPage({ params }: { params: Promise<{ 
     {
       title: 'Question Papers',
       description: `Previous papers and practice resources for ${label}.`,
-      href: '/previouspapers',
+      href: previousPapersProgrammePath(slug.replace(/[^a-z0-9]+/g, '')),
       icon: FileText,
       color: 'bg-violet-50 text-violet-700',
     },

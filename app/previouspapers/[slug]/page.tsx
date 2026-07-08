@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
-import { getCourseSummary, getProgrammeSummary, makeCourseSlug, makeProgrammeSlug } from '@/lib/ignou-papers'
-import { NextResponse } from 'next/server'
+import { getCourseSummary, getProgrammeSummary, makeCourseSlug } from '@/lib/ignou-papers'
+import { redirect } from 'next/navigation'
+import { previousPapersCoursePath, previousPapersPath, previousPapersProgrammePath } from '@/lib/previous-paper-routes'
 
 export const metadata: Metadata = {
   title: 'Redirecting IGNOU Previous Papers',
@@ -12,12 +13,12 @@ export default async function LegacyPreviousPapersRedirect({ params }: { params:
   const normalizedCourse = makeCourseSlug(slug)
   const course = await getCourseSummary(normalizedCourse)
   if (course) {
-    return NextResponse.redirect(new URL(`/previouspapers/course/${course.courseSlug}`, `${process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'}`))
+    redirect(previousPapersCoursePath(course.courseSlug))
   }
 
   const programme = await getProgrammeSummary(slug)
   if (programme) {
-    return NextResponse.redirect(new URL(`/previouspapers/programme/${programme.programmeSlug}`, `${process.env.NEXT_PUBLIC_BASE_URL ?? 'http://localhost:3000'}`))
+    redirect(previousPapersProgrammePath(programme.programmeSlug))
   }
 
   return (
@@ -28,7 +29,7 @@ export default async function LegacyPreviousPapersRedirect({ params }: { params:
           <p className="mt-4 text-slate-400">
             The legacy question paper URL could not be redirected. Please use the new previous papers search to find the right course.
           </p>
-          <a href="/previouspapers" className="mt-6 inline-flex rounded-full bg-slate-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-600">
+          <a href={previousPapersPath} className="mt-6 inline-flex rounded-full bg-slate-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-600">
             Go to previous papers homepage
           </a>
         </div>

@@ -1,7 +1,9 @@
 import type { MetadataRoute } from 'next'
 import { blogPosts } from '@/lib/blog-data'
+import { buildQuestionPaperIndexes, type CourseSummary, type ProgrammeSummary } from '@/lib/ignou-papers'
 import { getDistinctProgrammes, getMaterialListings } from '@/lib/materials'
 import { ALL_SITEMAP_ROUTES } from '@/lib/resource-sections'
+import { previousPapersCoursePath, previousPapersProgrammePath } from '@/lib/previous-paper-routes'
 import { getMaterialPath, siteUrl } from '@/lib/seo'
 
 type ProgrammeRow = {
@@ -49,12 +51,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let programmePages: MetadataRoute.Sitemap = []
   let materialPages: MetadataRoute.Sitemap = []
+  let previousPaperPages: MetadataRoute.Sitemap = []
 
   try {
-    const [assignmentProgrammes, noteProgrammes, materials] = await Promise.all([
+    const [assignmentProgrammes, noteProgrammes, materials, paperIndexes] = await Promise.all([
       getDistinctProgrammes('assignment'),
       getDistinctProgrammes('notes'),
       getMaterialListings(undefined, 'approved', undefined, undefined, undefined, 'created_at', 200, true),
+      buildQuestionPaperIndexes(),
     ])
 
     programmePages = [
@@ -79,8 +83,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.65,
     }))
+
+    previousPaperPages = [
+      ...Array.from(paperIndexes.programmeMap.values() as Iterable<ProgrammeSummary>).map((programme) => ({
+        url: `${baseUrl}${previousPapersProgrammePath(programme.programmeSlug)}`,
+        lastModified: new Date(),
+        changeFrequency: 'weekly' as const,
+        priority: 0.78,
+      })),
+      ...Array.from(paperIndexes.courseMap.values() as Iterable<CourseSummary>).map((course) => ({
+        url: `${baseUrl}${previousPapersCoursePath(course.courseSlug)}`,
+        lastModified: new Date(),
+        changeFrequency: 'weekly' as const,
+        priority: 0.76,
+      })),
+    ]
   } catch {
   }
 
-  return [...staticPages, ...blogPages, ...programmePages, ...materialPages]
+  return [...staticPages, ...blogPages, ...programmePages, ...materialPages, ...previousPaperPages]
 }

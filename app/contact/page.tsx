@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { previousPapersPath } from '@/lib/previous-paper-routes'
 import { SlidingNavbar } from '@/components/sliding-navbar'
 import Footer from '@/components/ui/footer'
 import {
@@ -345,7 +346,7 @@ export default function ContactPage() {
                   { href: '/faq',          label: 'Frequently Asked Questions' },
                   { href: '/assignments',  label: 'Assignment Help'            },
                   { href: '/gradecard',    label: 'Grade Card Lookup'          },
-                  { href: '/previouspapers', label: 'Previous Year Papers'     },
+                  { href: previousPapersPath, label: 'Previous Year Papers'     },
                 ].map((link) => (
                   <Link key={link.href} href={link.href} className="block text-sm text-blue-600 hover:underline">
                     {link.label}

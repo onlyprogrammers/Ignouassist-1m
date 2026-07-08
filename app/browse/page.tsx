@@ -5,6 +5,7 @@ import { SlidingNavbar } from "@/components/sliding-navbar"
 import { GraduationCap, BookOpen, FileText, PenTool, Calendar, Users, TrendingUp } from "lucide-react"
 import Link from "next/link"
 import Footer from "@/components/ui/footer"
+import { previousPapersPath, previousPapersProgrammePath } from "@/lib/previous-paper-routes"
 
 export const metadata: Metadata = {
   title: 'Browse IGNOU Study Materials – Assignments, Notes & Question Papers',
@@ -55,7 +56,7 @@ export default function BrowsePage() {
       icon: FileText,
       count: 73,
       description: "Past exam papers with solutions to boost your preparation",
-      href: "/previouspapers",
+      href: previousPapersPath,
       color: "text-purple-600",
       bgColor: "bg-purple-50",
     },
@@ -157,7 +158,7 @@ export default function BrowsePage() {
                     </Link>
                     <span className="text-xs text-gray-400">•</span>
                     <Link
-                      href={`/previous-papers/category/${program.name.toLowerCase()}`}
+                      href={previousPapersProgrammePath(program.name.toLowerCase().replace(/[^a-z0-9]+/g, ''))}
                       className="text-xs text-purple-600 hover:text-purple-800"
                     >
                       Papers

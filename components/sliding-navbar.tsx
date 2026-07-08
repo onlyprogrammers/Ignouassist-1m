@@ -11,6 +11,7 @@ import fulllogo from '@/components/images/logos/fulllogo.png'
 import shortlogo from '@/components/images/logos/shortlogo.png'
 import { readCart } from "@/components/material-actions"
 import { useAuth } from "@/components/auth-provider"
+import { previousPapersPath } from "@/lib/previous-paper-routes"
 
 import {
   DropdownMenu,
@@ -78,7 +79,7 @@ export function SlidingNavbar() {
 
   const navItems: NavItem[] = [
     { href: "/assignments", label: "Assignments", icon: FileText, badge: "Popular" },
-    { href: "/previouspapers", label: "Question Papers", icon: Calendar, badge: "New" },
+    { href: previousPapersPath, label: "Question Papers", icon: Calendar, badge: "New" },
     { href: "/notes", label: "Notes", icon: BookOpen },
     { href: "/ai-study-assistant", label: "AI Assistant", icon: BrainCircuit, badge: "AI" },
     { href: "/blog", label: "Blog", icon: Star },

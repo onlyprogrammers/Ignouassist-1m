@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { SlidingNavbar } from '@/components/sliding-navbar'
 import { Search, X, ChevronRight, Loader2 } from 'lucide-react'
 import Fuse from 'fuse.js'
+import { previousPapersCoursePath, previousPapersProgrammePath } from '@/lib/previous-paper-routes'
 
 interface ProgrammeOption {
   programme: string
@@ -165,9 +166,9 @@ export default function PreviousPapersHome() {
     setQuery('')
     setShowDropdown(false)
     if (s.type === 'programme') {
-      router.push(`/previouspapers/programme/${s.programmeSlug}`)
+      router.push(previousPapersProgrammePath(s.programmeSlug))
     } else {
-      router.push(`/previouspapers/course/${s.courseSlug}`)
+      router.push(previousPapersCoursePath(s.courseSlug))
     }
   }
 
@@ -207,10 +208,10 @@ export default function PreviousPapersHome() {
               IGNOU Previous Papers
             </p>
             <h1 className="mb-1 text-xl font-bold leading-snug tracking-tight text-white sm:text-3xl">
-              Search programmes, courses, and past question papers
+              Download IGNOU previous year question papers PDF
             </h1>
             <p className="mb-5 text-sm text-slate-400">
-              Find IGNOU previous year question papers by programme, course code, or subject name.
+              Search IGNOU TEE question papers by programme, course code, subject name, year, and session.
             </p>
 
             {/* Search input */}
@@ -327,19 +328,28 @@ export default function PreviousPapersHome() {
               <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">Programmes</p>
               <h2 className="text-base font-semibold text-white">Browse by programme</h2>
               <p className="mt-1 text-xs text-slate-400">
-                Search IGNOU programme abbreviations or full names, with fast autocomplete and instant navigation.
+                Open programme-wise IGNOU previous year question papers for BCA, MCA, BCOM, BAG, MCOM, and more.
               </p>
             </div>
             <div className="border-b border-slate-800 bg-slate-900 px-4 py-4 sm:rounded-xl sm:border">
               <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.35em] text-slate-500">Courses</p>
               <h2 className="text-base font-semibold text-white">Search by course code or subject name</h2>
               <p className="mt-1 text-xs text-slate-400">
-                Find the correct course quickly and view all previous papers grouped by year and session.
+                Find course-wise IGNOU question paper PDFs quickly and view papers grouped by June and December TEE sessions.
               </p>
             </div>
           </div>
 
           {/* ── Popular lists ── */}
+          <section className="mb-0 border-b border-slate-800 bg-slate-900 px-4 py-4 sm:mb-6 sm:rounded-xl sm:border sm:px-5">
+            <h2 className="text-base font-semibold text-white">IGNOU TEE question papers for exam preparation</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-400">
+              Use this archive to download IGNOU previous year question papers PDF for term-end exams. Search by
+              programme such as BCA, MCA, BCOM, BAG, or MCOM, or enter a course code like MCS-011, BCS-011, and
+              BEGLA-136 to view available June and December papers in one place.
+            </p>
+          </section>
+
           {loading ? (
             <div className="grid gap-0 sm:gap-4 sm:grid-cols-2">
               {Array.from({ length: 2 }).map((_, i) => (

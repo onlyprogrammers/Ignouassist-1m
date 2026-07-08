@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { ResourceSectionPage } from "@/components/resource-section-page"
+import { previousPapersPath } from "@/lib/previous-paper-routes"
 
 export default function ImportantQuestionsClient() {
   const [courseCode, setCourseCode] = useState("")
@@ -58,7 +59,7 @@ export default function ImportantQuestionsClient() {
         "AI-assisted generation",
       ]}
       relatedLinks={[
-        { label: "Previous Papers", href: "/previouspapers" },
+        { label: "Previous Papers", href: previousPapersPath },
         { label: "Practice MCQs", href: "/practice/mcqs" },
         { label: "AI Study Assistant", href: "/ai-study-assistant" },
       ]}

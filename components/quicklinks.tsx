@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { previousPapersPath } from '@/lib/previous-paper-routes';
 
 interface QuickLink {
     id: string;
@@ -16,7 +17,7 @@ const QuickLinks: React.FC = () => {
             icon: '📚',
             title: 'Previous Papers',
             description: 'Exam papers',
-            href: '/previouspapers',
+            href: previousPapersPath,
         },
         {
             id: 'assignments',

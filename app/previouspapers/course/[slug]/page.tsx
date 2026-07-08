@@ -24,6 +24,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { SlidingNavbar } from '@/components/sliding-navbar'
+import { previousPapersCoursePath, previousPapersPath, previousPapersProgrammePath } from '@/lib/previous-paper-routes'
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
 interface PaperRecord {
@@ -319,7 +320,7 @@ export default function PreviousPapersCoursePage() {
                 <BreadcrumbList>
                   <BreadcrumbItem>
                     <BreadcrumbLink asChild>
-                      <Link href="/previouspapers" className="text-xs text-slate-500 hover:text-slate-300">
+                      <Link href={previousPapersPath} className="text-xs text-slate-500 hover:text-slate-300">
                         Previous Papers
                       </Link>
                     </BreadcrumbLink>
@@ -328,7 +329,7 @@ export default function PreviousPapersCoursePage() {
                   <BreadcrumbItem>
                     <BreadcrumbLink asChild>
                       <Link
-                        href={course ? `/previouspapers/programme/${course.programmeSlug}` : '/previouspapers'}
+                        href={course ? previousPapersProgrammePath(course.programmeSlug) : previousPapersPath}
                         className="text-xs text-slate-500 hover:text-slate-300"
                       >
                         {course?.programmeCode ?? 'Programme'}
@@ -364,10 +365,10 @@ export default function PreviousPapersCoursePage() {
                     {course.course_code}
                   </span>
                   <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                    {course.course_name}
+                    IGNOU {course.course_code} Previous Year Question Papers PDF
                   </h1>
                   <p className="mt-1 text-xs text-slate-400">
-                    {course.programme} · {course.totalPapers} papers · {course.earliestYear}–{course.latestYear}
+                    {course.course_name} for {course.programme} - {course.totalPapers} papers from {course.earliestYear} to {course.latestYear}
                   </p>
                   {/* Action buttons — horizontal scroll on mobile, no wrap */}
                   <div className="mt-3 flex gap-2 overflow-x-auto pb-0.5 [-webkit-overflow-scrolling:touch]">
@@ -465,6 +466,17 @@ export default function PreviousPapersCoursePage() {
                 </div>
 
                 {/* ── Papers list ── */}
+                <section className="border-b border-slate-800 bg-slate-900 px-4 py-4 sm:rounded-xl sm:border sm:px-5">
+                  <h2 className="text-base font-semibold text-white">
+                    Download {course.course_code} IGNOU TEE question papers
+                  </h2>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">
+                    These {course.course_code} previous year question papers help you compare repeated topics,
+                    understand answer length, and practise the exam pattern for {course.course_name}. Choose a year or
+                    session below, then open or download the PDF.
+                  </p>
+                </section>
+
                 {filteredGroups.length ? (
                   filteredGroups.map((group) => (
                     <div key={group.year} className="border-b border-slate-800 bg-slate-900 px-4 py-4 sm:rounded-xl sm:border sm:px-5">
@@ -537,7 +549,7 @@ export default function PreviousPapersCoursePage() {
                       {course.relatedCourses.map((related) => (
                         <Link
                           key={related.courseSlug}
-                          href={`/previouspapers/course/${related.courseSlug}`}
+                          href={previousPapersCoursePath(related.courseSlug)}
                           className="group flex items-center gap-2.5 border-b border-slate-800 py-3 transition hover:bg-slate-800/30 last:border-b-0 sm:rounded-lg sm:border sm:bg-slate-950 sm:p-3"
                         >
                           <span className="shrink-0 rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-400">

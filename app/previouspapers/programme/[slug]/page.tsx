@@ -20,6 +20,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { SlidingNavbar } from '@/components/sliding-navbar'
+import { previousPapersCoursePath, previousPapersPath } from '@/lib/previous-paper-routes'
 
 interface ProgrammeCourseItem {
   course_code: string
@@ -119,7 +120,7 @@ export default function PreviousPapersProgrammePage() {
                 <BreadcrumbList>
                   <BreadcrumbItem>
                     <BreadcrumbLink asChild>
-                      <Link href="/previouspapers" className="text-xs text-slate-500 hover:text-slate-300">
+                      <Link href={previousPapersPath} className="text-xs text-slate-500 hover:text-slate-300">
                         Previous Papers
                       </Link>
                     </BreadcrumbLink>
@@ -155,10 +156,10 @@ export default function PreviousPapersProgrammePage() {
                       Programme
                     </p>
                     <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                      {programme.programme}
+                      IGNOU {programme.programmeCode} Previous Year Question Papers PDF
                     </h1>
                     <p className="mt-1 text-xs text-slate-400">
-                      {programme.totalCourses} courses · {programme.totalPapers} papers · latest {programme.latestYear}
+                      {programme.programme} - {programme.totalCourses} courses, {programme.totalPapers} papers, latest {programme.latestYear}
                     </p>
                   </div>
                   {/* Action buttons — scrollable row on mobile */}
@@ -197,12 +198,23 @@ export default function PreviousPapersProgrammePage() {
                 </div>
 
                 {/* Course grid */}
+                <section className="border-b border-slate-800 bg-slate-900 px-4 py-4 sm:rounded-xl sm:border sm:px-5">
+                  <h2 className="text-base font-semibold text-white">
+                    Programme-wise IGNOU previous year question papers
+                  </h2>
+                  <p className="mt-2 text-sm leading-6 text-slate-400">
+                    Browse {programme.programme} question paper PDFs course by course. Each course page groups IGNOU
+                    term-end exam papers by year and session so you can practise recent papers first and revise older
+                    papers when you need more coverage.
+                  </p>
+                </section>
+
                 {filteredCourses.length ? (
                   <div className="grid gap-0 sm:gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                     {filteredCourses.map((course) => (
                       <Link
                         key={course.courseSlug}
-                        href={`/previouspapers/course/${course.courseSlug}`}
+                        href={previousPapersCoursePath(course.courseSlug)}
                         className="group flex items-center gap-3 border-b border-slate-800 bg-slate-900 px-4 py-3 transition hover:bg-slate-800/60 last:border-b-0 sm:rounded-xl sm:border sm:px-3.5"
                       >
                         <span className="shrink-0 rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-300 group-hover:bg-slate-700">

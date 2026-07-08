@@ -3,6 +3,7 @@ import { ListChecks } from "lucide-react"
 
 import { ResourceSectionPage } from "@/components/resource-section-page"
 import { getCategoryById } from "@/lib/resource-sections"
+import { previousPapersPath } from "@/lib/previous-paper-routes"
 
 export const metadata: Metadata = {
   title: "IGNOU Practice Material – MCQs, Mock Tests & Flashcards",
@@ -23,7 +24,7 @@ export default function PracticePage() {
       hubItems={category.items}
       relatedLinks={[
         { label: "Important Questions", href: "/important-questions" },
-        { label: "Previous Papers", href: "/previouspapers" },
+        { label: "Previous Papers", href: previousPapersPath },
         { label: "AI Study Assistant", href: "/ai-study-assistant" },
       ]}
     />

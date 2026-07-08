@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, GraduationCap, Star } from "lucide-react";
+import { previousPapersPath } from "@/lib/previous-paper-routes";
 
 const quickLinks = [
   { label: "Assignments", href: "/assignments" },
   { label: "Study Notes", href: "/notes" },
-  { label: "Previous Papers", href: "/previouspapers" },
+  { label: "Previous Papers", href: previousPapersPath },
   { label: "Important Questions", href: "/important-questions" },
   { label: "Practice Material", href: "/practice" },
   { label: "AI Assistant", href: "/ai-study-assistant" },

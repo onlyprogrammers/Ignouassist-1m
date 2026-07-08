@@ -4,6 +4,7 @@ import { BookOpen } from "lucide-react"
 
 import { ResourceSectionPage } from "@/components/resource-section-page"
 import { Button } from "@/components/ui/button"
+import { previousPapersPath } from "@/lib/previous-paper-routes"
 
 export const metadata: Metadata = {
   title: "IGNOU Academics – Programmes & Courses",
@@ -24,7 +25,7 @@ export default function AcademicsPage() {
         { label: "Browse Materials", href: "/browse" },
         { label: "Assignments", href: "/assignments" },
         { label: "Notes", href: "/notes" },
-        { label: "Previous Papers", href: "/previouspapers" },
+        { label: "Previous Papers", href: previousPapersPath },
       ]}
       officialLink={{ label: "IGNOU Academics", href: "https://www.ignou.ac.in" }}
     >
@@ -33,7 +34,7 @@ export default function AcademicsPage() {
           { label: "Browse by Programme", href: "/browse", desc: "All programmes and materials" },
           { label: "Assignments", href: "/assignments", desc: "Solved assignments by semester" },
           { label: "Study Notes", href: "/notes", desc: "Notes by programme and course" },
-          { label: "Question Papers", href: "/previouspapers", desc: "Previous year papers" },
+          { label: "Question Papers", href: previousPapersPath, desc: "Previous year papers" },
           { label: "Resources Filter", href: "/resources", desc: "Filter all study materials" },
           { label: "Admissions", href: "/admissions", desc: "New student guides" },
         ].map((item) => (

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { previousPapersPath } from '@/lib/previous-paper-routes'
 
 export const metadata: Metadata = {
   title: 'IGNOU Previous Year Question Papers - TEE Papers PDF',
@@ -12,12 +13,12 @@ export const metadata: Metadata = {
     'IGNOU term end exam papers',
     'IGNOU past papers',
   ],
-  alternates: { canonical: '/previouspapers' },
+  alternates: { canonical: previousPapersPath },
   openGraph: {
     title: 'IGNOU Previous Year Question Papers',
     description: 'Search IGNOU previous year question papers by programme and course code.',
     type: 'website',
-    url: '/previouspapers',
+    url: previousPapersPath,
   },
 }
 

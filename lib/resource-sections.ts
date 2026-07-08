@@ -20,6 +20,7 @@ import {
   Video,
   Zap,
 } from "lucide-react"
+import { previousPapersPath } from "@/lib/previous-paper-routes"
 
 export type SectionStatus = "live" | "beta" | "coming-soon"
 
@@ -49,13 +50,13 @@ export const MAIN_RESOURCE_CATEGORIES: ResourceCategory[] = [
     title: "Previous Year Question Papers",
     description: "Every year, every session — organised by programme, course, and year.",
     icon: Calendar,
-    href: "/previouspapers",
+    href: previousPapersPath,
     items: [
       {
         id: "papers-browse",
         title: "Browse All Papers",
         description: "Search and download IGNOU previous year question papers.",
-        href: "/previouspapers",
+        href: previousPapersPath,
         icon: FileText,
         badge: "Live",
         status: "live",
@@ -410,7 +411,7 @@ export function getResourceByHref(href: string): ResourceItem | undefined {
 }
 
 export const ALL_SITEMAP_ROUTES = [
-  "/previouspapers",
+  previousPapersPath,
   "/assignments",
   "/assignments/formats/handwritten",
   "/assignments/formats/typed",

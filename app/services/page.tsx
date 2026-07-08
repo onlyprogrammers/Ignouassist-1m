@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { previousPapersPath } from '@/lib/previous-paper-routes'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -172,7 +173,7 @@ export default function ServicesPage() {
                   <li>• Free to access</li>
                   <li>• Regular updates</li>
                 </ul>
-                <Link href="/previouspapers">
+                <Link href={previousPapersPath}>
                   <Button size="sm" variant="outline" className="w-full md:w-auto text-xs">
                     View Papers <ArrowRight className="ml-1 h-3 w-3" />
                   </Button>

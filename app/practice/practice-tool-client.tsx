@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { ResourceSectionPage } from "@/components/resource-section-page"
+import { previousPapersPath } from "@/lib/previous-paper-routes"
 
 type PracticeMode = "mcq" | "flashcards" | "mock-tests"
 
@@ -86,7 +87,7 @@ export default function PracticeToolClient({ mode }: { mode: PracticeMode }) {
       relatedLinks={[
         { label: "All Practice Tools", href: "/practice" },
         { label: "AI Study Assistant", href: "/ai-study-assistant" },
-        { label: "Previous Papers", href: "/previouspapers" },
+        { label: "Previous Papers", href: previousPapersPath },
       ]}
     >
       <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
