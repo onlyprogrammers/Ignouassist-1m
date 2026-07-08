@@ -82,11 +82,9 @@ export function SlidingNavbar() {
     { href: previousPapersPath, label: "Question Papers", icon: Calendar, badge: "New" },
     { href: "/notes", label: "Notes", icon: BookOpen },
     { href: "/ai-study-assistant", label: "AI Assistant", icon: BrainCircuit, badge: "AI" },
-    { href: "/blog", label: "Blog", icon: Star },
     { href: "/materials", label: "Sell Materials", icon: Gift },
     { href: "/about", label: "About Us", icon: Users },
     { href: "/contact", label: "Contact", icon: Phone },
-    { href: "/faq", label: "FAQ", icon: HelpCircle },
   ]
 
   const serviceItems: NavItem[] = [
@@ -99,35 +97,38 @@ export function SlidingNavbar() {
     { href: "/videos", label: "Videos", icon: Video },
     { href: "/career-guidance", label: "Career Guidance", icon: GraduationCap },
     { href: "/support", label: "Support", icon: HelpCircle },
+    { href: "/blog", label: "Blog", icon: Star },
+    { href: "/faq", label: "FAQ", icon: HelpCircle },
+
   ]
 
   return (
     <>
       {/* Desktop Navigation */}
       <nav className="hidden lg:block border-b bg-white/95 backdrop-blur-sm sticky top-0 z-50 shadow-sm">
-        <div className="container mx-auto px-1 py-2">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center space-x-3 group">
+        <div className="mx-auto w-full max-w-[1440px] px-3 py-2 xl:px-5">
+          <div className="flex min-w-0 items-center justify-between gap-3">
+            <Link href="/" className="flex shrink-0 items-center group">
               
               <div>
                  <Image
                   
                     src={fulllogo}
                     alt="IGNOU STUDY GUIDE Logo"
-                    width={120}
+                    width={112}
                     height={40}
-                    className="object-contain"
+                    className="h-auto w-[98px] object-contain xl:w-[120px]"
                   />
                 
               </div>
             </Link>
 
-            <div className="flex items-center space-x-4">
+            <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5 xl:gap-2.5">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="text-sm text-gray-600 hover:text-blue-600">
+                  <Button variant="ghost" className="h-8 shrink-0 px-2 text-xs text-gray-600 hover:text-blue-600 xl:px-3 xl:text-sm">
                     Services
-                    <ChevronDown className="h-4 w-4" />
+                    <ChevronDown className="h-3.5 w-3.5" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-52">
@@ -145,12 +146,14 @@ export function SlidingNavbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="relative w-[max-content] group flex items-center space-x-1 text-gray-600 hover:text-blue-600 transition-all duration-300 font-smalls scale-80 hover:scale-100 text-sm"
+                  className={`group relative h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-gray-600 transition-all duration-300 hover:bg-blue-50 hover:text-blue-600 xl:px-2 xl:text-sm ${
+                    ["/about", "/contact", "/faq"].includes(item.href) ? "hidden xl:flex" : "flex"
+                  }`}
                 >
-                  <item.icon className="h-4 w-4" />
-                  <span>{item.label}</span>
+                  <item.icon className="h-3.5 w-3.5 xl:h-4 xl:w-4" />
+                  <span className="whitespace-nowrap">{item.label}</span>
                   {item.badge && (
-                    <Badge variant="secondary" className="ml-1 text-xs bg-blue-100 text-blue-700">
+                    <Badge variant="secondary" className="absolute -right-2 -top-1.5 h-3.5 rounded-full bg-blue-100 px-1 text-[8px] font-bold leading-none text-blue-700 ring-1 ring-white xl:-right-3">
                       {item.badge}
                     </Badge>
                   )}
@@ -159,9 +162,9 @@ export function SlidingNavbar() {
               ))}
             </div>
 
-            <div className="flex items-center space-x-1">
+            <div className="flex shrink-0 items-center gap-1">
               <Link href="/cart">
-                <Button variant="outline" className="relative hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent">
+                <Button variant="outline" className="relative h-8 px-2 hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent xl:px-3">
                   <ShoppingCart className="mr-0 h-4 w-4" />
                   
                   {cartCount > 0 && (
@@ -175,7 +178,7 @@ export function SlidingNavbar() {
                 <>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="outline" className="hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent">
+                      <Button variant="outline" className="h-8 px-2 hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent xl:px-3">
                         <UserCircle className="mr-1 h-4 w-4" />
                         Profile
                         <ChevronDown className="ml-1 h-3 w-3" />
@@ -212,13 +215,13 @@ export function SlidingNavbar() {
                   <Link href="/signin">
                     <Button
                       variant="outline"
-                      className="hover:bg-blue-50 text-xs hover:border-blue-300 transition-all duration-300 bg-transparent"
+                      className="h-8 px-2 hover:bg-blue-50 text-xs hover:border-blue-300 transition-all duration-300 bg-transparent xl:px-3"
                     >
                       Sign In
                     </Button>
                   </Link>
                   <Link href="/signup">
-                    <Button className="bg-gradient-to-r from-blue-600 to-purple-600 text-xs hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl">
+                    <Button className="h-8 bg-gradient-to-r from-blue-600 to-purple-600 px-2 text-xs hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl xl:px-3">
                       <Zap className="mr-1 h-1 w-1" />
                       Get Started
                     </Button>
@@ -289,7 +292,7 @@ export function SlidingNavbar() {
                           key={item.href}
                           href={item.href}
                           onClick={() => setIsOpen(false)}
-                          className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-blue-100 transition-all duration-300 group"
+                          className="group relative flex items-center space-x-2 rounded-lg px-3 py-2 transition-all duration-300 hover:bg-blue-100"
                           style={{ animationDelay: `${index * 50}ms` }}
                         >
                           <div className="p-1.5 rounded-lg bg-white shadow-sm group-hover:shadow-md transition-all duration-300">
@@ -300,7 +303,7 @@ export function SlidingNavbar() {
                               {item.label}
                             </span>
                             {item.badge && (
-                              <Badge variant="secondary" className="ml-1 text-xs bg-blue-100 text-blue-700">
+                              <Badge variant="secondary" className="absolute right-2 top-1.5 h-4 rounded-full bg-blue-100 px-1.5 text-[9px] font-bold leading-none text-blue-700">
                                 {item.badge}
                               </Badge>
                             )}

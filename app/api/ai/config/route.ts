@@ -16,7 +16,7 @@ export async function GET() {
     availableProviders: [
       {
         name: 'gemini',
-        model: 'gemini-1.5-pro',
+        model: process.env.AI_MODEL || 'gemini-1.5-flash',
         description: 'Google Generative AI - Gemini',
         requiresKey: true,
       },
@@ -41,6 +41,7 @@ export async function GET() {
     ],
     environment: {
       AI_PROVIDER: provider,
+      AI_MODEL: process.env.AI_MODEL || 'gemini-1.5-flash',
       OLLAMA_BASE_URL: process.env.OLLAMA_BASE_URL || 'http://localhost:11434',
     },
   })

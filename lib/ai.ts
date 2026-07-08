@@ -87,14 +87,14 @@ class AIClient {
       safetySettings: safetySettings as any,
     }
 
-    // Try the requested model first, then fall back to known working model names
-    const candidateModels = [
+    // Try the requested/env model first, then fall back to Gemini models that support generateContent.
+    const candidateModels = Array.from(new Set([
       options.model,
-      'gemini-1.5',
-      'gemini-1.0',
-      'chat-bison',
-      'text-bison-001',
-    ].filter(Boolean) as string[]
+      process.env.AI_MODEL,
+      'gemini-1.5-flash',
+      'gemini-1.5-pro',
+      'gemini-pro',
+    ].filter(Boolean) as string[]))
 
     let lastError: any = null
     for (const candidate of candidateModels) {
@@ -114,9 +114,7 @@ class AIClient {
         }
       } catch (err) {
         lastError = err
-        // If this was a 404 (model not found) try the next candidate.
-        // Otherwise keep trying other candidates; if all fail we'll rethrow.
-        console.warn(`Gemini model ${candidate} failed: ${err?.message || err}`)
+        console.warn(`Gemini model ${candidate} failed: ${err instanceof Error ? err.message : String(err)}`)
       }
     }
 
