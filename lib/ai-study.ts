@@ -173,12 +173,16 @@ Reference text if provided:
 ${text || "[No extra reference text provided]"}
 
 Required format:
-For each MCQ include:
-- Question
-- Four options
-- Correct answer
-- One-line explanation
-- Difficulty level`
+Use this exact plain-text format for every MCQ:
+Question 1: [question text]
+A) [option]
+B) [option]
+C) [option]
+D) [option]
+Answer: [A/B/C/D]
+Difficulty: [Easy/Medium/Hard]
+
+Please provide only questions, options, correct answer, and difficulty. Do not add comments, explanations, markdown tables, LaTeX, or anything else.`
 
     case "flashcards":
       return `${base}

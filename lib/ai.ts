@@ -87,13 +87,14 @@ class AIClient {
       safetySettings: safetySettings as any,
     }
 
-    // Try the requested/env model first, then fall back to Gemini models that support generateContent.
+    // Try the requested/env model first, then fall back to free-tier friendly Gemini Flash models.
     const candidateModels = Array.from(new Set([
       options.model,
       process.env.AI_MODEL,
-      'gemini-1.5-flash',
-      'gemini-1.5-pro',
-      'gemini-pro',
+      'gemini-3.5-flash',
+      'gemini-3.1-flash-lite',
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
     ].filter(Boolean) as string[]))
 
     let lastError: any = null
