@@ -293,5 +293,27 @@ create table if not exists ai_cache (
 create index if not exists ai_cache_query_course_idx
   on ai_cache (query, course_code);
 
+create table if not exists ai_generated_content (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references users(id) on delete set null,
+  content_type text not null,
+  title text not null,
+  prompt text not null default '',
+  content text not null,
+  structured jsonb not null default '{}'::jsonb,
+  programme text,
+  course_code text,
+  tags jsonb not null default '[]'::jsonb,
+  status text not null default 'saved' check (status in ('saved', 'published', 'archived')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists ai_generated_content_user_created_idx
+  on ai_generated_content (user_id, created_at desc);
+
+create index if not exists ai_generated_content_type_created_idx
+  on ai_generated_content (content_type, created_at desc);
+
 create index if not exists contact_messages_email_idx
   on contact_messages (email);

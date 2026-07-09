@@ -287,6 +287,12 @@ function parseFlashcards(content: string) {
   return cards.length ? cards : splitSections(content).flatMap((section) => section.items.map((item) => ({ front: section.title, back: item }))).slice(0, 12)
 }
 
+function getStructuredResult(result: AIResult) {
+  if (result.mode === "mcq") return { mcqs: parseMCQs(result.content) }
+  if (result.mode === "flashcards") return { flashcards: parseFlashcards(result.content) }
+  return { sections: splitSections(result.content) }
+}
+
 async function downloadPdf(title: string, content: string) {
   const { jsPDF } = await import("jspdf")
   const doc = new jsPDF({ unit: "pt", format: "a4" })
@@ -748,7 +754,21 @@ function ResultRenderer({ result }: { result: AIResult }) {
   return <PrettyResponse result={result} />
 }
 
-function AIResultPopup({ result, onClose }: { result: AIResult; onClose: () => void }) {
+function AIResultPopup({
+  result,
+  onClose,
+  onSave,
+  onCreateMore,
+  saving,
+  saveMessage,
+}: {
+  result: AIResult
+  onClose: () => void
+  onSave: () => void
+  onCreateMore: () => void
+  saving: boolean
+  saveMessage: string | null
+}) {
   const meta = MODE_META[result.mode]
 
   return (
@@ -771,6 +791,25 @@ function AIResultPopup({ result, onClose }: { result: AIResult; onClose: () => v
               <Button
                 type="button"
                 variant="outline"
+                onClick={onCreateMore}
+                className="hidden h-9 border-white/25 bg-white/10 text-xs text-white hover:bg-white/20 sm:inline-flex"
+              >
+                <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+                Create more
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onSave}
+                disabled={saving}
+                className="hidden h-9 border-white/25 bg-white text-xs text-slate-950 hover:bg-white/90 sm:inline-flex"
+              >
+                {saving ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Download className="mr-1.5 h-3.5 w-3.5" />}
+                Save
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
                 onClick={() => navigator.clipboard.writeText(result.content)}
                 className="hidden h-9 border-white/25 bg-white/10 text-xs text-white hover:bg-white/20 sm:inline-flex"
               >
@@ -787,9 +826,24 @@ function AIResultPopup({ result, onClose }: { result: AIResult; onClose: () => v
               </Button>
             </div>
           </div>
+          {saveMessage && (
+            <p className="mt-2 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white">
+              {saveMessage}
+            </p>
+          )}
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5 lg:px-6">
+          <div className="mb-3 grid gap-2 sm:hidden">
+            <Button type="button" onClick={onCreateMore} className={`bg-gradient-to-r ${meta.accent} text-white`}>
+              <Sparkles className="mr-2 h-4 w-4" />
+              Create more
+            </Button>
+            <Button type="button" variant="outline" onClick={onSave} disabled={saving}>
+              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+              Save to database
+            </Button>
+          </div>
           <ResultRenderer result={result} />
         </div>
       </div>
@@ -809,11 +863,14 @@ export default function AIStudyAssistantClient({ initialMode }: { initialMode?: 
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<AIResult | null>(null)
   const [showResultPopup, setShowResultPopup] = useState(false)
+  const [savingResult, setSavingResult] = useState(false)
+  const [saveMessage, setSaveMessage] = useState<string | null>(null)
+  const [lastPrompt, setLastPrompt] = useState("")
 
   const activeMeta = MODE_META[mode]
 
-  const generate = useCallback(async () => {
-    const prompt = question.trim()
+  const generate = useCallback(async (overridePrompt?: string) => {
+    const prompt = (overridePrompt ?? question).trim()
     if (!prompt && !courseCode.trim()) {
       setError("Enter a question or course topic.")
       return
@@ -822,6 +879,8 @@ export default function AIStudyAssistantClient({ initialMode }: { initialMode?: 
     setLoading(true)
     setError(null)
     setResult(null)
+    setSaveMessage(null)
+    setLastPrompt(prompt)
 
     try {
       const config = MODE_TO_TASK[mode]
@@ -879,6 +938,45 @@ export default function AIStudyAssistantClient({ initialMode }: { initialMode?: 
       setLoading(false)
     }
   }, [courseCode, mode, program, question])
+
+  const saveGeneratedContent = useCallback(async () => {
+    if (!result) return
+    setSavingResult(true)
+    setSaveMessage(null)
+    try {
+      const response = await fetch("/api/ai/generated-content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contentType: result.mode,
+          title: result.title,
+          prompt: lastPrompt,
+          content: result.content,
+          structured: getStructuredResult(result),
+          programme: program.trim() || undefined,
+          courseCode: courseCode.trim() || undefined,
+          tags: ["ai-generated", result.mode, courseCode.trim(), program.trim()].filter(Boolean),
+        }),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || "Unable to save AI content.")
+      setSaveMessage("Saved to database successfully.")
+    } catch (err) {
+      setSaveMessage(err instanceof Error ? err.message : "Unable to save AI content.")
+    } finally {
+      setSavingResult(false)
+    }
+  }, [courseCode, lastPrompt, program, result])
+
+  const createMoreContent = useCallback(() => {
+    if (!result) return
+    const basePrompt = lastPrompt || question || result.title
+    const morePrompt = `${basePrompt}
+
+Create more ${MODE_META[result.mode].label} for the same topic. Do not repeat the previous response. Keep the same output format.`
+    setQuestion(morePrompt)
+    void generate(morePrompt)
+  }, [generate, lastPrompt, question, result])
 
   return (
     <>
@@ -997,7 +1095,7 @@ export default function AIStudyAssistantClient({ initialMode }: { initialMode?: 
               <div className="flex justify-end">
                 <Button
                   type="button"
-                  onClick={generate}
+                  onClick={() => generate()}
                   disabled={loading}
                   className={`h-10 rounded-md bg-gradient-to-r ${activeMeta.accent} text-white shadow-lg hover:opacity-95`}
                 >
@@ -1022,7 +1120,14 @@ export default function AIStudyAssistantClient({ initialMode }: { initialMode?: 
       </section>
 
       {result && showResultPopup && (
-        <AIResultPopup result={result} onClose={() => setShowResultPopup(false)} />
+        <AIResultPopup
+          result={result}
+          onClose={() => setShowResultPopup(false)}
+          onSave={saveGeneratedContent}
+          onCreateMore={createMoreContent}
+          saving={savingResult}
+          saveMessage={saveMessage}
+        />
       )}
 
       {result && !showResultPopup && (
