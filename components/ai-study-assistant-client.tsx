@@ -986,15 +986,15 @@ Create more ${MODE_META[result.mode].label} for the same topic. Do not repeat th
             <Badge className="w-max rounded-md border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-50">
               AI Study Center
             </Badge>
-            <h1 className="mt-4 max-w-xl text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+            <h1 className="mt-4 max-w-xl text-2xl font-black tracking-tight text-slate-950 sm:text-4xl">
               AI answers that turn into study tools.
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
               Choose a format and the response becomes interactive: quizzes, flashcards, revision sheets, study plans,
               solved-paper layouts, and PDF-ready notes.
             </p>
 
-            <div className="mt-5 grid grid-cols-3 gap-2 sm:max-w-xl">
+            <div className="mt-3 grid grid-cols-3 gap-1 sm:max-w-xl">
               {QUICK_TOOLS.map((tool) => {
                 const meta = MODE_META[tool.mode]
                 return (
@@ -1002,7 +1002,7 @@ Create more ${MODE_META[result.mode].label} for the same topic. Do not repeat th
                     key={tool.label}
                     type="button"
                     onClick={() => setMode(tool.mode)}
-                    className={`group relative overflow-hidden rounded-xl border p-3 text-left transition hover:-translate-y-0.5 hover:shadow-md ${
+                    className={`flex gap-1 items-center justify-left group relative overflow-hidden rounded-xl border p-1 text-left transition hover:-translate-y-0.5 hover:shadow-md ${
                       mode === tool.mode
                         ? "border-blue-300 bg-white shadow-md"
                         : "border-slate-200 bg-white/70 hover:border-blue-200"
