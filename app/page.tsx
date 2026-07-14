@@ -41,6 +41,9 @@ import box5 from '@/components/images/logos/box5.png'
 import box6 from '@/components/images/logos/box6.png'
 import box7 from '@/components/images/logos/box7.png'
 import box8 from '@/components/images/logos/box8.png'
+import videos from '@/components/images/logos/videos.png'
+import ai from '@/components/images/logos/ai.png'
+import question from '@/components/images/logos/question.png'
 import Image from "next/image"
 import ProductSlider from "@/components/product"
 import BrowseMaterials from "@/components/browsemat"
@@ -121,7 +124,7 @@ function TestimonialsSection() {
             <Star className="h-3.5 w-3.5 fill-green-500 text-green-500" />
             Student Success Stories
           </span>
-          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 md:text-4xl">
             What Our Students Say
           </h2>
           <p className="mt-2 text-sm text-slate-500">
@@ -151,7 +154,7 @@ function TestimonialsSection() {
                   className={`
                     flex-shrink-0 cursor-pointer rounded-3xl border text-center transition-all duration-300
                     ${isCenter
-                      ? "z-10 w-[230px] border-blue-200 bg-white/70 shadow-xl backdrop-blur-md scale-100 md:w-[280px]"
+                      ? "z-10 w-[80vw] md:w-[230px] border-blue-200 bg-white/70 shadow-xl backdrop-blur-md scale-100 md:w-[280px]"
                       : "z-0 hidden w-[200px] border-slate-200/60 bg-white/40 shadow-sm backdrop-blur-sm scale-95 opacity-70 md:flex md:flex-col md:w-[230px]"
                     }
                   `}
@@ -265,7 +268,7 @@ export default function HomePage() {
           </div>
 
           {/* Mobile: 2-column grid, Desktop: 4-column grid */}
-          <div className="grid grid-cols-4 md:grid-cols-4 lg:grid-cols-5 gap-3 lg:gap-8">
+          <div className="grid grid-cols-5 md:grid-cols-10 lg:grid-cols-8 gap-1 lg:gap-4">
             {[
               {
                 icon: Trophy,
@@ -328,7 +331,7 @@ export default function HomePage() {
                 description: "Doubt solver, notes, MCQs, and flashcards powered by AI",
                 color: "violet",
                 badge: "New",
-                image: box7,
+                image: ai,
                 href: "/ai-study-assistant"
               },
               {
@@ -346,7 +349,7 @@ export default function HomePage() {
                 description: "Repeated questions and last-minute revision lists",
                 color: "amber",
                 badge: "Exam Prep",
-                image: box3,
+                image: question,
                 href: "/important-questions"
               },
              
@@ -356,13 +359,13 @@ export default function HomePage() {
                 description: "Topic explanations linked to course notes",
                 color: "rose",
                 badge: "Coming Soon",
-                image: box5,
+                image: videos,
                 href: "/videos"
               },
             ].map((service, index) => (
               <Card
                 key={index}
-                className="group hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border-0 shadow-lg overflow-hidden bg-gradient-to-br from-white to-gray-50 gap-1"
+                className="group hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border-0 shadow-sm overflow-hidden bg-gradient-to-br from-white to-gray-50 gap-1"
               >
                 <Link
                   href={service.href}
@@ -376,28 +379,9 @@ export default function HomePage() {
                       sizes="150px"
                       placeholder="blur"
                     />
-                    <div className="absolute right-auto top-0 md:top-1 md:right-1 lg:top-2 lg:right-2">
-                      <Badge
-                        className={`text-[9px] invisible md:visible lg:visible lg:text-sm bg-${service.color}-100 text-${service.color}-700 border-${service.color}-200`}
-
-                      >
-                        {service.badge}
-                      </Badge>
-                    </div>
+                    
                   </div>
-                  <CardHeader className="text-center p-2 lg:p-2">
-                    <div
-                      className={` flex flex w-[max-content] translate-x-[-10px] gap-1 h-auto lg:w-[max-content] lg:h-8 mx-auto mb-0 lg:mb-2 rounded-full bg-gradient-to-r from-${service.color}-100 to-${service.color}-200 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}
-                    >
-                      <service.icon className={`h-3 w-3 lg:h-4 lg:w-4 text-${service.color}-600`} />
-                      <CardTitle className="text-[7px] lg:text-lg mb-0 lg:mb-2 group-hover:text-blue-600 transition-colors" style={{ height: 'max-content' }}>
-                        {service.title}
-                      </CardTitle>
-                    </div>
-
-
-
-                  </CardHeader>
+                  
                 </Link>
 
               </Card>
@@ -410,9 +394,7 @@ export default function HomePage() {
       <section className="py-6 px-4 bg-gradient-to-br from-gray-50 to-blue-50">
         <div className="container mx-auto">
           <div className="flex items-center gap-3 mb-6">
-            <div className="w-5 h-5 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 border-2 border-blue-300 flex items-center justify-center shadow-lg">
-              <span className="text-xs">📚</span>
-            </div>
+            
             <div>
               <h2 className="text-lg md:text-xl font-bold text-gray-900">
                 Latest <span className="text-blue-600">Assignments</span>
