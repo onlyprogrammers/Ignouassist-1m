@@ -19,7 +19,6 @@ import {
   Search,
   CheckCircle,
   Star,
-  ArrowRight,
   Zap,
   Shield,
   Clock,
@@ -49,6 +48,7 @@ import QuickLinks from "@/components/quicklinks"
 import ResourceSuggestion from "@/components/ui/resourcesuggesion"
 import { ResourceHubGrid } from "@/components/resource-section-page"
 import { MAIN_RESOURCE_CATEGORIES } from "@/lib/resource-sections"
+import Footer from "@/components/ui/footer"
 
 /* ─── Testimonials ────────────────────────────────────────────── */
 const testimonials = [
@@ -685,85 +685,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-6 px-4">
-        <div className="container mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="col-span-2 md:col-span-1">
-              <div className="flex items-center space-x-2 mb-3">
-                <GraduationCap className="h-6 w-6 text-blue-400" />
-                <span className="text-xl font-bold">Ignou Study Guide</span>
-              </div>
-              <p className="text-gray-400 mb-3 leading-relaxed text-sm">
-                Your trusted partner for IGNOU academic success. We provide quality study materials, expert guidance,
-                and comprehensive support to help you achieve your educational goals.
-              </p>
-              <div className="flex space-x-2">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                ))}
-                <span className="text-gray-400 ml-2 text-sm">4.8/5 (2,500+ reviews)</span>
-              </div>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-3 text-base">Quick Links</h4>
-              <ul className="space-y-1 text-gray-400">
-                {["Assignments", "Study Notes", "Synopsis Help", "Grade Cards", "Exam Updates"].map((item) => (
-                  <li key={item}>
-                    <Link href="#" className="hover:text-white transition-colors flex items-center space-x-2 text-sm">
-                      <ArrowRight className="h-3 w-3" />
-                      <span>{item}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-3 text-base">Support</h4>
-              <ul className="space-y-1 text-gray-400">
-                {["Help Center", "Contact Us", "FAQ", "Live Chat", "WhatsApp Support"].map((item) => (
-                  <li key={item}>
-                    <Link href="#" className="hover:text-white transition-colors flex items-center space-x-2 text-sm">
-                      <ArrowRight className="h-3 w-3" />
-                      <span>{item}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-3 text-base">Contact Info</h4>
-              <div className="space-y-2 text-gray-400">
-                <div className="flex items-center space-x-2">
-                  <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center">
-                    <span className="text-xs">📞</span>
-                  </div>
-                  <span className="text-sm">+91 9876543210</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <div className="w-6 h-6 bg-green-600 rounded-full flex items-center justify-center">
-                    <span className="text-xs">📧</span>
-                  </div>
-                  <span className="text-sm">support@ignouHub.com</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <div className="w-6 h-6 bg-purple-600 rounded-full flex items-center justify-center">
-                    <span className="text-xs">📍</span>
-                  </div>
-                  <span className="text-sm">New Delhi, India</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-800 mt-6 pt-4 text-center text-gray-400">
-            <p className="text-sm">&copy; 2024 Ignou Study Guide. All rights reserved. Made with ❤️ for IGNOU students.</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   )
 }

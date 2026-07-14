@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight, ArrowRight, BookOpen, TrendingUp } from "lucide-react"
+import { ChevronLeft, ChevronRight, ArrowRight, BookOpen, TrendingUp, FileText, Newspaper, Library, Trophy, ClipboardList, GraduationCap } from "lucide-react"
 import slider1 from '@/components/images/logos/slider1.png'
 import slider2 from '@/components/images/logos/slider2.png'
 import slider3 from '@/components/images/logos/slider3.png'
@@ -16,9 +16,9 @@ export default function HeroSlider() {
   const slides = [
     {
       id: 1,
-      title: "Master Your IGNOU Journey",
-      subtitle: "Comprehensive Learning Platform",
-      description: "Access expertly curated study materials, assignments, and resources designed to help you succeed in your distance learning program.",
+      title: "IGNOU Study Help for Every Semester",
+      subtitle: "Trusted by IGNOU Students",
+      description: "Find solved assignments, notes, books, question papers, and exam updates made for IGNOU distance learners who want reliable study support.",
       image: slider1,
       stats: { students: "50K+", success: "95%", resources: "500+" },
       cta: "Start Learning",
@@ -27,9 +27,9 @@ export default function HeroSlider() {
     },
     {
       id: 2,
-      title: "Premium Assignments Solution",
+      title: "Solved Assignments You Can Trust",
       subtitle: "Expert-Verified Content",
-      description: "Get comprehensive assignments written by subject matter experts with detailed explanations and guaranteed accuracy for your academic success.",
+      description: "Get programme-wise IGNOU assignments with clear answers, updated formats, and quick access when submission deadlines are close.",
       image: slider2,
       stats: { assignments: "10K+", rating: "4.9★", delivery: "Instant" },
       cta: "Get Assignments",
@@ -38,9 +38,9 @@ export default function HeroSlider() {
     },
     {
       id: 3,
-      title: "Track Your Academic Progress",
+      title: "One Hub for Exams and Progress",
       subtitle: "Complete Academic Hub",
-      description: "View your grades, track assignments, access previous question papers, and connect with our student community all in one place.",
+      description: "Check grade cards, results, question papers, and study resources from one student-friendly place built around IGNOU exam cycles.",
       image: slider3,
       stats: { grades: "Real-time", community: "25K+", support: "24/7" },
       cta: "Access Dashboard",
@@ -64,6 +64,16 @@ export default function HeroSlider() {
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length)
   }
 
+  const quickChips = [
+    { label: "Assignments", href: "/assignments", icon: FileText },
+    { label: "Notes", href: "/notes", icon: Newspaper },
+    { label: "Question Papers", href: "/ignou-previous-year-question-papers", icon: ClipboardList },
+    { label: "Books", href: "/study-materials", icon: Library },
+    { label: "Results", href: "/results", icon: Trophy },
+    { label: "Grade Card", href: "/gradecard", icon: TrendingUp },
+    { label: "Admission", href: "/admissions", icon: GraduationCap },
+  ]
+
   return (
     <div className="relative h-auto md:h-[70vh] bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 overflow-hidden">
       {/* Background Pattern */}
@@ -74,12 +84,24 @@ export default function HeroSlider() {
       </div>
 
       <div className="relative z-10 container mx-auto px-1 pt-2 md:pt-2">
-        <div className="mx-auto max-w-xl rounded-xl border border-white/10 bg-white/95 p-1 shadow-2xl shadow-blue-950/30">
+        <div className="mx-auto max-w-3xl rounded-xl border border-white/10 bg-white/95 p-1.5 shadow-2xl shadow-blue-950/30">
           <SiteSearchBox
-            placeholder="Search assignments, notes, course codes, programmes..."
+            placeholder="Search subject code (BCS-012, MCS-011...)"
             buttonLabel=""
             inputClassName="border-0 bg-transparent focus-visible:ring-0"
           />
+          <div className="mt-1.5 flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide" aria-label="Popular study links">
+            {quickChips.map((chip) => (
+              <Link
+                key={chip.href}
+                href={chip.href}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+              >
+                <chip.icon className="h-3 w-3" />
+                {chip.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
 

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { Badge } from "@/components/ui/badge"
@@ -45,6 +45,8 @@ import {
   ListChecks,
   FileQuestion,
   Video,
+  Home,
+  Download,
 } from "lucide-react"
 
 type NavItem = {
@@ -59,6 +61,7 @@ export function SlidingNavbar() {
   const { user, loading: authLoading, logout } = useAuth()
   const [cartCount, setCartCount] = useState(0)
   const router = useRouter()
+  const pathname = usePathname()
 
   useEffect(() => {
     const updateCartCount = () => setCartCount(readCart().length)
@@ -78,13 +81,13 @@ export function SlidingNavbar() {
   }
 
   const navItems: NavItem[] = [
+    { href: "/browse", label: "Programs", icon: GraduationCap },
     { href: "/assignments", label: "Assignments", icon: FileText, badge: "Popular" },
-    { href: previousPapersPath, label: "Question Papers", icon: Calendar, badge: "New" },
     { href: "/notes", label: "Notes", icon: BookOpen },
+    { href: previousPapersPath, label: "Question Papers", icon: Calendar, badge: "New" },
+    { href: "/study-materials", label: "Books", icon: BookOpen },
     { href: "/ai-study-assistant", label: "AI Assistant", icon: BrainCircuit, badge: "AI" },
-    { href: "/materials", label: "Sell Materials", icon: Gift },
-    { href: "/about", label: "About Us", icon: Users },
-    { href: "/contact", label: "Contact", icon: Phone },
+    { href: "/blog", label: "Blog", icon: Star },
   ]
 
   const serviceItems: NavItem[] = [
@@ -100,6 +103,14 @@ export function SlidingNavbar() {
     { href: "/blog", label: "Blog", icon: Star },
     { href: "/faq", label: "FAQ", icon: HelpCircle },
 
+  ]
+
+  const bottomNavItems: NavItem[] = [
+    { href: "/", label: "Home", icon: Home },
+    { href: "/browse", label: "Study", icon: BookOpen },
+    { href: "/ai-study-assistant", label: "AI", icon: BrainCircuit },
+    { href: "/downloads", label: "Downloads", icon: Download },
+    { href: user ? "/profile" : "/signin?returnTo=%2Fprofile", label: "Profile", icon: UserCircle },
   ]
 
   return (
@@ -401,6 +412,27 @@ export function SlidingNavbar() {
               </Sheet>
             </div>
           </div>
+        </div>
+      </nav>
+
+      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-2 py-1.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur-sm lg:hidden" aria-label="Mobile bottom navigation">
+        <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
+          {bottomNavItems.map((item) => {
+            const active = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href.split("?")[0])
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={`flex min-h-11 flex-col items-center justify-center rounded-lg px-1 text-[10px] font-semibold transition ${
+                  active ? "bg-blue-50 text-blue-700" : "text-slate-500 hover:bg-slate-50 hover:text-blue-600"
+                }`}
+                aria-current={active ? "page" : undefined}
+              >
+                <item.icon className="mb-0.5 h-4 w-4" />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            )
+          })}
         </div>
       </nav>
     </>
