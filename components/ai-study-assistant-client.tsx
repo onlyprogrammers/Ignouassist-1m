@@ -11,10 +11,12 @@ import {
   Download,
   FileQuestion,
   FileText,
+  GitBranch,
   HelpCircle,
   Languages,
   Layers,
   Loader2,
+  PenLine,
   RotateCcw,
   Sparkles,
   Target,
@@ -68,8 +70,8 @@ const MODE_META: Record<
     accent: "from-slate-800 to-slate-950",
   },
   summary: {
-    label: "Pretty Notes",
-    helper: "Formatted notes with local PDF export",
+    label: "Visual Notes",
+    helper: "Poster-style study sheet with examples and key concepts",
     icon: BookOpen,
     accent: "from-violet-500 to-indigo-600",
   },
@@ -136,7 +138,7 @@ const STATIC_PROMPT_COMMENT: Partial<Record<OutputMode, string>> = {
   mcq:
     "Static instruction: Please provide only questions, four options, correct answer, and difficulty in this exact format: Question 1: ... A) ... B) ... C) ... D) ... Answer: A Difficulty: Medium. Do not add comments, explanations, markdown tables, LaTeX, or anything else.",
   summary:
-    "Static instruction: Convert the response into clean study notes with headings, short paragraphs, key points, examples, and quick revision bullets.",
+    "Static instruction: Create visual study-sheet notes, not a plain PDF outline. Use clear numbered headings, key terms, algorithms/steps, examples, flowchart-style process bullets, code snippets where useful, quick revision points, and exam-focused summary boxes.",
   "exam-answer":
     "Static instruction: Format as an exam-ready answer with definition, explanation, key points, examples, and conclusion.",
   "paper-solve":
@@ -390,6 +392,126 @@ function PrettyResponse({ result }: { result: AIResult }) {
             </div>
           </article>
         ))}
+      </div>
+    </div>
+  )
+}
+
+function VisualNotesSheet({ result }: { result: AIResult }) {
+  const sections = useMemo(() => splitSections(result.content), [result.content])
+  const conceptItems = sections.flatMap((section) => section.items).slice(0, 8)
+  const primarySections = sections.slice(0, 4)
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-blue-200 bg-[#edf8ff] shadow-[0_24px_70px_rgba(30,64,175,0.16)]">
+      <div className="relative overflow-hidden bg-gradient-to-br from-sky-50 via-cyan-50 to-indigo-100 px-4 py-5 sm:px-6">
+        <div className="pointer-events-none absolute inset-0 opacity-50 [background-image:linear-gradient(rgba(59,130,246,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(59,130,246,0.12)_1px,transparent_1px)] [background-size:28px_28px]" />
+        <div className="relative">
+          <div className="mx-auto mb-4 flex max-w-3xl items-center justify-center">
+            <div className="relative rounded-md border-2 border-slate-800 bg-white/80 px-4 py-2 text-center shadow-md">
+              <span className="absolute -left-8 top-1/2 h-0 w-0 -translate-y-1/2 border-y-[18px] border-r-[32px] border-y-transparent border-r-slate-800" />
+              <span className="absolute -right-8 top-1/2 h-0 w-0 -translate-y-1/2 border-y-[18px] border-l-[32px] border-y-transparent border-l-slate-800" />
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-950 sm:text-sm">
+                IGNOU {result.title}
+              </p>
+            </div>
+          </div>
+
+          <div className="text-center">
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-700">AI visual study notes</p>
+            <h2 className="mt-2 text-2xl font-black leading-tight text-slate-950 sm:text-4xl">
+              {result.title}
+            </h2>
+            <p className="mx-auto mt-3 max-w-2xl rounded-xl border border-blue-200 bg-white/70 px-4 py-3 text-sm font-semibold text-slate-700">
+              Structured for quick revision: definitions, steps, examples, diagrams-in-text, and exam-ready key points.
+            </p>
+          </div>
+
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {["Key Terms", "Steps", "Examples", "Exam Points"].map((label) => (
+              <span key={label} className="rounded-full border border-blue-200 bg-white/80 px-3 py-1 text-xs font-black text-blue-800 shadow-sm">
+                {label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-4 p-4 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="space-y-4">
+          {primarySections.map((section, index) => (
+            <article
+              key={`${section.title}-${index}`}
+              className="relative overflow-hidden rounded-2xl border border-cyan-200 bg-white/90 p-4 shadow-sm"
+            >
+              <div className="absolute right-3 top-3 text-cyan-100">
+                {index % 2 === 0 ? <GitBranch className="h-14 w-14" /> : <PenLine className="h-14 w-14" />}
+              </div>
+              <div className="relative">
+                <div className="mb-3 flex items-center gap-2">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-cyan-100 text-lg font-black text-slate-950">
+                    {index + 1}
+                  </span>
+                  <h3 className="rounded-lg bg-cyan-100 px-3 py-1 text-lg font-black uppercase leading-tight text-slate-950">
+                    {section.title}
+                  </h3>
+                </div>
+
+                <div className="space-y-2">
+                  {section.items.slice(0, 7).map((item, itemIndex) => (
+                    <div key={`${item}-${itemIndex}`} className="flex gap-2 text-sm leading-6 text-slate-800">
+                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-600" />
+                      <p className="font-medium">{item}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <aside className="space-y-4">
+          <div className="rounded-2xl border border-indigo-200 bg-white/90 p-4 shadow-sm">
+            <div className="mb-3 flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-indigo-600" />
+              <h3 className="text-lg font-black text-slate-950">Note Box</h3>
+            </div>
+            <div className="space-y-2">
+              {conceptItems.slice(0, 4).map((item, index) => (
+                <p key={`${item}-${index}`} className="rounded-xl bg-indigo-50 px-3 py-2 text-sm font-semibold leading-6 text-slate-800">
+                  {item}
+                </p>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-300 bg-slate-950 p-4 text-white shadow-sm">
+            <div className="mb-3 flex items-center gap-2">
+              <FileText className="h-5 w-5 text-cyan-300" />
+              <h3 className="text-lg font-black">Example / Flow</h3>
+            </div>
+            <div className="space-y-2 font-mono text-xs leading-6 text-cyan-50">
+              {conceptItems.slice(4, 8).map((item, index) => (
+                <p key={`${item}-${index}`}>
+                  <span className="text-cyan-300">Step {index + 1}:</span> {item}
+                </p>
+              ))}
+              {conceptItems.length < 5 && <p><span className="text-cyan-300">Tip:</span> Add course code and unit name for richer examples.</p>}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-pink-200 bg-pink-50 p-4 shadow-sm">
+            <h3 className="text-lg font-black text-slate-950">Key Concepts</h3>
+            <div className="mt-3 grid gap-2">
+              {conceptItems.slice(0, 5).map((item, index) => (
+                <div key={`concept-${index}`} className="flex items-start gap-2 text-sm font-bold text-slate-800">
+                  <span className="mt-1 text-pink-600">{"->"}</span>
+                  <span>{item.split(":")[0]}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   )
@@ -751,6 +873,7 @@ function ResultRenderer({ result }: { result: AIResult }) {
   if (result.mode === "flashcards") return <FlashcardInterface result={result} />
   if (result.mode === "study-plan") return <StudyPlanInterface result={result} />
   if (result.mode === "important-questions") return <ImportantQuestionsInterface result={result} />
+  if (result.mode === "summary") return <VisualNotesSheet result={result} />
   return <PrettyResponse result={result} />
 }
 
@@ -805,7 +928,7 @@ function AIResultPopup({
                 className="hidden h-9 border-white/25 bg-white text-xs text-slate-950 hover:bg-white/90 sm:inline-flex"
               >
                 {saving ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Download className="mr-1.5 h-3.5 w-3.5" />}
-                Save
+                {result.mode === "summary" || result.mode === "revision-sheet" ? "Publish notes" : "Save"}
               </Button>
               <Button
                 type="button"
@@ -827,9 +950,15 @@ function AIResultPopup({
             </div>
           </div>
           {saveMessage && (
-            <p className="mt-2 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white">
-              {saveMessage}
-            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold text-white">
+              <span>{saveMessage}</span>
+              <Link
+                href={`/search?q=${encodeURIComponent(result.title)}&type=notes`}
+                className="rounded-md bg-white px-2 py-1 text-[11px] font-black text-slate-950"
+              >
+                View in search
+              </Link>
+            </div>
           )}
         </div>
 
@@ -841,7 +970,7 @@ function AIResultPopup({
             </Button>
             <Button type="button" variant="outline" onClick={onSave} disabled={saving}>
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
-              Save to database
+              {result.mode === "summary" || result.mode === "revision-sheet" ? "Publish to Notes" : "Save to database"}
             </Button>
           </div>
           <ResultRenderer result={result} />
@@ -956,11 +1085,16 @@ export default function AIStudyAssistantClient({ initialMode }: { initialMode?: 
           programme: program.trim() || undefined,
           courseCode: courseCode.trim() || undefined,
           tags: ["ai-generated", result.mode, courseCode.trim(), program.trim()].filter(Boolean),
+          publishToNotes: result.mode === "summary" || result.mode === "revision-sheet",
         }),
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || "Unable to save AI content.")
-      setSaveMessage("Saved to database successfully.")
+      setSaveMessage(
+        data.material
+          ? "Saved and published to Notes. It can now appear in Notes and Search."
+          : "Saved to database successfully."
+      )
     } catch (err) {
       setSaveMessage(err instanceof Error ? err.message : "Unable to save AI content.")
     } finally {
@@ -991,7 +1125,7 @@ Create more ${MODE_META[result.mode].label} for the same topic. Do not repeat th
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
               Choose a format and the response becomes interactive: quizzes, flashcards, revision sheets, study plans,
-              solved-paper layouts, and PDF-ready notes.
+              solved-paper layouts, and visual study notes.
             </p>
 
             <div className="mt-3 grid grid-cols-3 gap-1 sm:max-w-xl">
@@ -1067,7 +1201,7 @@ Create more ${MODE_META[result.mode].label} for the same topic. Do not repeat th
                   >
                     <option value="exam-answer">Exam answer</option>
                     <option value="doubt">Doubt solver</option>
-                    <option value="summary">Pretty notes + PDF</option>
+                    <option value="summary">Visual notes</option>
                     <option value="mcq">Animated MCQs</option>
                     <option value="flashcards">Flashcards</option>
                     <option value="important-questions">Important questions</option>

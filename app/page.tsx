@@ -268,7 +268,7 @@ export default function HomePage() {
           </div>
 
           {/* Mobile: 2-column grid, Desktop: 4-column grid */}
-          <div className="grid grid-cols-5 md:grid-cols-10 lg:grid-cols-8 gap-1 lg:gap-4">
+          <div className="grid grid-cols-4 md:grid-cols-10 lg:grid-cols-8 gap-1 lg:gap-4">
             {[
               {
                 icon: Trophy,

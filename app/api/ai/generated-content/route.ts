@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
 import { queryOptional } from '@/lib/db'
+import { createMaterialListing } from '@/lib/materials'
 
 export const runtime = 'nodejs'
 
@@ -62,6 +63,7 @@ export async function POST(request: NextRequest) {
     const courseCode = String(body.courseCode || '').trim().toUpperCase()
     const structured = body.structured && typeof body.structured === 'object' ? body.structured : {}
     const tags = parseTags(body.tags)
+    const publishToNotes = Boolean(body.publishToNotes)
 
     if (!allowedTypes.has(contentType)) {
       return NextResponse.json({ error: 'Unsupported AI content type.' }, { status: 400 })
@@ -93,7 +95,41 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Database is not enabled or content could not be saved.' }, { status: 503 })
     }
 
-    return NextResponse.json({ success: true, item: result.rows[0] }, { status: 201 })
+    const savedItem = result.rows[0]
+    let material: { id: string } | 'duplicate' | null = null
+
+    if (publishToNotes && ['summary', 'notes', 'revision-sheet'].includes(contentType)) {
+      material = await createMaterialListing({
+        userId: session?.userId || undefined,
+        title,
+        description: prompt || `AI generated IGNOU notes${courseCode ? ` for ${courseCode}` : ''}.`,
+        materialType: 'notes',
+        programme: programme || undefined,
+        courseCode: courseCode || undefined,
+        subject: courseCode || undefined,
+        accessType: 'free',
+        pricePaise: 0,
+        fileUrl: `/api/ai/generated-content/${savedItem.id}`,
+        previewUrl: '/study-deals/notes.png',
+        thumbnailUrl: '/study-deals/notes.png',
+        tags: [...new Set(['ai-generated', 'visual-notes', ...tags])],
+        sellerName: 'AI Study Assistant',
+      })
+
+      if (material && material !== 'duplicate') {
+        await queryOptional(
+          `update marketplace_materials set status = 'approved', updated_at = now() where id = $1`,
+          [material.id],
+        )
+        await queryOptional(
+          `update ai_generated_content set status = 'published', updated_at = now() where id = $1`,
+          [savedItem.id],
+        )
+        savedItem.status = 'published'
+      }
+    }
+
+    return NextResponse.json({ success: true, item: savedItem, material }, { status: 201 })
   } catch (error) {
     console.error('AI generated content save failed:', error)
     return NextResponse.json({ error: 'AI generated content save failed.' }, { status: 500 })

@@ -2,10 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight, ArrowRight, BookOpen, TrendingUp, FileText, Newspaper, Library, Trophy, ClipboardList, GraduationCap } from "lucide-react"
-import slider1 from '@/components/images/logos/slider1.png'
-import slider2 from '@/components/images/logos/slider2.png'
-import slider3 from '@/components/images/logos/slider3.png'
+import { ChevronLeft, ChevronRight, TrendingUp, FileText, Newspaper, Library, Trophy, ClipboardList, GraduationCap } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { SiteSearchBox } from "@/components/site-search-box"
@@ -17,34 +14,19 @@ export default function HeroSlider() {
     {
       id: 1,
       title: "IGNOU Study Help for Every Semester",
-      subtitle: "Trusted by IGNOU Students",
-      description: "Find solved assignments, notes, books, question papers, and exam updates made for IGNOU distance learners who want reliable study support.",
-      image: slider1,
-      stats: { students: "50K+", success: "95%", resources: "500+" },
-      cta: "Start Learning",
-      ctaIcon: BookOpen,
+      image: "/hero-slides/ignou-study-help.png",
       href: "/browse"
     },
     {
       id: 2,
       title: "Solved Assignments You Can Trust",
-      subtitle: "Expert-Verified Content",
-      description: "Get programme-wise IGNOU assignments with clear answers, updated formats, and quick access when submission deadlines are close.",
-      image: slider2,
-      stats: { assignments: "10K+", rating: "4.9★", delivery: "Instant" },
-      cta: "Get Assignments",
-      ctaIcon: ArrowRight,
+      image: "/hero-slides/solved-assignments.png",
       href: "/assignments"
     },
     {
       id: 3,
       title: "One Hub for Exams and Progress",
-      subtitle: "Complete Academic Hub",
-      description: "Check grade cards, results, question papers, and study resources from one student-friendly place built around IGNOU exam cycles.",
-      image: slider3,
-      stats: { grades: "Real-time", community: "25K+", support: "24/7" },
-      cta: "Access Dashboard",
-      ctaIcon: TrendingUp,
+      image: "/hero-slides/exam-progress.png",
       href: "/gradecard"
     },
   ]
@@ -75,7 +57,7 @@ export default function HeroSlider() {
   ]
 
   return (
-    <div className="relative h-auto md:h-[70vh] bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 overflow-hidden">
+    <div className="relative h-auto bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0" style={{
@@ -105,80 +87,26 @@ export default function HeroSlider() {
         </div>
       </div>
 
-      {/* Slide Content - Merged */}
       <div className="relative h-full flex items-center justify-center py-4 md:py-0">
         <div className="container mx-auto px-3 w-full">
-          {/* Merged Container - Image with Text Overlay */}
-          <div className="relative w-full h-full md:h-96 rounded-xl overflow-hidden group">
-            {/* Background Image */}
+          <Link
+            href={slides[currentSlide].href}
+            className="relative block aspect-[3/2] w-full overflow-hidden rounded-xl border border-blue-900/50 shadow-2xl shadow-blue-950/30 transition group"
+            aria-label={slides[currentSlide].title}
+          >
             <Image
               src={slides[currentSlide].image}
               alt={slides[currentSlide].title}
-              className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              fill
+              priority={currentSlide === 0}
+              sizes="(max-width: 768px) 100vw, 1200px"
+              className="object-cover transition-transform lg:w-[70vw] duration-700 group-hover:scale-[1.02]"
             />
-
-            {/* Overlay Gradient */}
-            <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/80 to-slate-950/70" />
-
-            {/* Glowing Border */}
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-slate-600 rounded-xl blur opacity-30 group-hover:opacity-50 transition duration-700 pointer-events-none" />
-
-            {/* Content Overlay */}
-            <div className="relative h-full flex items-center px-4 md:px-8 py-4 md:py-6">
-              <div className="space-y-2 md:space-y-3 text-white max-w-lg">
-                {/* Badge */}
-                <div className="inline-block">
-                  <span className="text-[10px] sm:text-xs font-semibold text-blue-300 bg-blue-950/40 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border border-blue-900/50">
-                    {slides[currentSlide].subtitle}
-                  </span>
-                </div>
-
-                {/* Title */}
-                <h1 className="text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold leading-snug tracking-tight">
-                  {slides[currentSlide].title}
-                </h1>
-
-                {/* Description */}
-                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                  {slides[currentSlide].description}
-                </p>
-
-                {/* Stats - Compact */}
-                <div className="grid grid-cols-3 gap-2 pt-1 md:pt-2">
-                  {Object.entries(slides[currentSlide].stats).map(([key, value]) => (
-                    <div key={key} className="text-center">
-                      <div className="text-sm sm:text-base md:text-lg font-bold text-white">
-                        {value}
-                      </div>
-                      <div className="text-[10px] sm:text-xs text-slate-300 capitalize mt-0.5 truncate">
-                        {key}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* CTA Buttons - Compact */}
-                <div className="flex flex sm:flex-row gap-1.5 md:gap-2 pt-2 md:pt-3">
-                  <Link href={slides[currentSlide].href} className="flex-1 sm:flex-none">
-                    <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm rounded-md transition-all duration-300 shadow-lg hover:shadow-xl">
-                      {(() => {
-                        const IconComponent = slides[currentSlide].ctaIcon
-                        return <IconComponent className="mr-1 h-3 w-3" />
-                      })()}
-                      {slides[currentSlide].cta}
-                    </Button>
-                  </Link>
-
-                
-                </div>
-              </div>
-            </div>
-          </div>
+          </Link>
         </div>
       </div>
-<br />
-      {/* Navigation Controls - Compact */}
-      <div className="absolute bottom-3 md:bottom-4 left-0 right-0 flex items-center justify-center gap-2 md:gap-3">
+
+      <div className="absolute bottom-0 z-10 flex w-full items-center justify-center gap-2 pb-4 pt-1 md:gap-3">
         <Button
           variant="ghost"
           size="icon"
@@ -214,8 +142,7 @@ export default function HeroSlider() {
         </Button>
       </div>
 
-      {/* Progress Bar */}
-      <div className="absolute bottom-0 left-0 w-full h-0.5 bg-slate-700">
+      <div className="h-0.5 w-full bg-slate-700">
         <div
           className="h-full bg-gradient-to-r from-blue-600 to-blue-400 transition-all ease-linear"
           style={{ width: `${((currentSlide + 1) / slides.length) * 100}%`, transitionDuration: '5000ms' }}
