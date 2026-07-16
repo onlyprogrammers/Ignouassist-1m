@@ -31,7 +31,7 @@ export async function GET(
   return new NextResponse(item.content, {
     headers: {
       'content-type': 'text/plain; charset=utf-8',
-      'content-disposition': `inline; filename="${filename || 'ai-notes'}.txt"`,
+      'content-disposition': `attachment; filename="${filename || 'ai-notes'}.txt"`,
     },
   })
 }

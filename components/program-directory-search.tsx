@@ -122,7 +122,7 @@ export function ProgramDirectorySearch({
         </div>
 
         {filteredPopular.length > 0 ? (
-          <div className="grid grid-cols-4 md:grid-cols-5 lg:grid-cols-5 gap-3 md:gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 md:gap-6">
             {filteredPopular.map((program, idx) => (
               <Link key={program.code} href={`${basePath}/${program.slug}`}>
                 <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer border-0 shadow-lg hover:scale-105">
@@ -160,7 +160,7 @@ export function ProgramDirectorySearch({
         </div>
 
         {filteredOther.length > 0 ? (
-          <div className="grid grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 md:gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 md:gap-4">
             {filteredOther.map((program) => (
               <Link key={program.code} href={`${basePath}/${program.slug}`}>
                 <Card className="group hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105">

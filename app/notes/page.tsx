@@ -1,9 +1,11 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { SlidingNavbar } from "@/components/sliding-navbar"
-import { GraduationCap } from "lucide-react"
+import { ArrowRight, BookMarked, CheckCircle2, Download, GraduationCap, Search, Sparkles } from "lucide-react"
 import { getDistinctProgrammes } from "@/lib/materials"
 import { getAllProgrammes, getProgrammeFullName } from "@/lib/programmes"
 import { ProgramDirectorySearch } from "@/components/program-directory-search"
+import { Button } from "@/components/ui/button"
 
 type ProgrammeCountRow = { programme: string; count: string }
 
@@ -94,25 +96,72 @@ export default async function NotesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-cyan-50">
       <SlidingNavbar />
 
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-        <div className="container mx-auto px-4 py-4 lg:py-8">
-          <div className="text-center">
-            <div className="inline-flex items-center gap-2 bg-white/20 rounded-full px-4 py-2 mb-4">
-              <GraduationCap className="h-5 w-5" />
-              <span className="text-sm font-medium">NOTES</span>
+      <div className="border-b border-blue-100 bg-white">
+        <div className="container mx-auto grid gap-6 px-4 py-6 lg:grid-cols-[1fr_360px] lg:items-center lg:py-10">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-1.5 text-blue-700">
+              <GraduationCap className="h-4 w-4" />
+              <span className="text-xs font-bold uppercase tracking-wide">IGNOU Notes Library</span>
             </div>
-            <h1 className="text-lg lg:text-2xl font-bold mb-2">Find Your Program Notes</h1>
-            <p className="text-blue-100 text-sm lg:text-xl max-w-2xl mx-auto">
-              Download high-quality notes for all IGNOU programs with detailed solutions and explanations
+            <h1 className="mt-4 max-w-3xl text-2xl font-black leading-tight text-slate-950 sm:text-4xl">
+              Find programme-wise notes, AI study sheets, and downloadable PDFs faster.
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+              Browse verified uploads and AI-published notes by programme, semester, and course code. Every approved note opens on a material page with a direct local download button.
             </p>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+              <Button asChild className="h-11 rounded-md bg-blue-700 font-bold hover:bg-blue-800">
+                <Link href="/search?type=notes">
+                  <Search className="h-4 w-4" />
+                  Search Notes
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="h-11 rounded-md border-blue-200 bg-white font-bold text-blue-700 hover:bg-blue-50">
+                <Link href="/ai-study-assistant?mode=summary">
+                  <Sparkles className="h-4 w-4" />
+                  Create AI Notes
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          <div className="relative overflow-hidden rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-emerald-50 p-4 shadow-sm">
+            <img
+              src="/notes-hub-mark.svg"
+              alt="Notes library preview"
+              className="mx-auto h-52 w-full object-contain sm:h-64"
+            />
+            <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold text-slate-700">
+              <span className="rounded-md bg-white px-2 py-2 shadow-sm">Course wise</span>
+              <span className="rounded-md bg-white px-2 py-2 shadow-sm">PDF ready</span>
+              <span className="rounded-md bg-white px-2 py-2 shadow-sm">AI notes</span>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-4 lg:py-12">
+        <div className="mb-6 grid gap-3 sm:grid-cols-3">
+          {[
+            { icon: BookMarked, title: "Organized", text: "Programme and course-code browsing" },
+            { icon: Download, title: "Downloadable", text: "Files download from the app safely" },
+            { icon: CheckCircle2, title: "Reviewed", text: "Uploaded notes appear after approval" },
+          ].map((item) => (
+            <div key={item.title} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-700">
+                <item.icon className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block text-sm font-bold text-slate-950">{item.title}</span>
+                <span className="block text-xs leading-5 text-slate-500">{item.text}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+
         <ProgramDirectorySearch
           popularPrograms={popularPrograms}
           otherPrograms={otherPrograms}
@@ -127,7 +176,7 @@ export default async function NotesPage() {
           cardColors={CARD_COLORS}
         />
 
-        <div className="mt-16 bg-white rounded-2xl shadow-lg p-6 lg:p-8">
+        <div className="mt-10 rounded-lg border border-slate-200 bg-white p-5 shadow-sm lg:p-8">
           <div className="text-center mb-8">
             <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">Why Choose Our Notes?</h3>
             <p className="text-gray-600">Trusted by thousands of IGNOU students</p>
@@ -150,6 +199,19 @@ export default async function NotesPage() {
               <div className="text-3xl lg:text-4xl font-bold text-orange-600 mb-2">95%</div>
               <div className="text-gray-600">Success Rate</div>
             </div>
+          </div>
+
+          <div className="mt-8 flex flex-col items-center justify-between gap-3 rounded-lg bg-slate-950 p-4 text-white sm:flex-row">
+            <div>
+              <p className="text-sm font-bold">Uploaded a note or generated one with AI?</p>
+              <p className="mt-1 text-xs text-slate-300">Approved notes are searchable here and download through the fixed material download route.</p>
+            </div>
+            <Button asChild variant="outline" className="w-full shrink-0 rounded-md border-white/20 bg-transparent text-white hover:bg-white/10 sm:w-auto">
+              <Link href="/materials">
+                Upload / Manage
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

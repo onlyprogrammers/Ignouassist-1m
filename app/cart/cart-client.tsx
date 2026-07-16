@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { Download, Loader2, Trash2 } from "lucide-react"
+import { Download, Loader2, ShieldCheck, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CheckoutButton, CartMaterial, clearCart, readCart, removeFromCart, writeCart } from "@/components/material-actions"
 import { PaymentDownloads } from "@/components/payment-downloads"
@@ -96,7 +96,7 @@ export default function CartClient() {
   }
 
   return (
-    <section className="container mx-auto grid gap-6 px-4 py-8 lg:grid-cols-[1fr_340px]">
+    <section className="container mx-auto grid gap-6 px-4 py-6 sm:py-8 lg:grid-cols-[1fr_360px]">
       <div className="space-y-4">
         {searchParams.get("payment") === "success" && (
           <PaymentDownloads
@@ -114,7 +114,7 @@ export default function CartClient() {
         )}
 
         {displayItems.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-gray-300 bg-white p-10 text-center">
+          <div className="rounded-lg border border-dashed border-gray-300 bg-white p-6 text-center shadow-sm sm:p-10">
             <h2 className="text-lg font-semibold text-gray-900">Your cart is empty</h2>
             <p className="mt-2 text-sm text-gray-600">Add study materials from the marketplace or assignment pages.</p>
             <Button asChild className="mt-5">
@@ -123,9 +123,9 @@ export default function CartClient() {
           </div>
         ) : (
           displayItems.map((item) => (
-            <article key={item.id} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+            <article key={item.id} className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex gap-3">
+                <div className="flex min-w-0 gap-3">
                   <Link href={getMaterialPath({
                     id: item.id,
                     title: item.title,
@@ -140,8 +140,8 @@ export default function CartClient() {
                       className="h-full w-full object-cover"
                     />
                   </Link>
-                  <div className="min-w-0">
-                  <div className="mb-2 flex flex-wrap gap-2 text-xs text-gray-500">
+                  <div className="min-w-0 flex-1">
+                  <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-gray-500">
                     {item.materialType && <span className="rounded-md bg-blue-50 px-2 py-1 text-blue-700">{item.materialType}</span>}
                     {item.programme && <span>{item.programme}</span>}
                     {item.courseCode && <span>{item.courseCode}</span>}
@@ -154,7 +154,7 @@ export default function CartClient() {
                     programme: item.programme,
                     course_code: item.courseCode,
                     semester: item.semester,
-                  })} className="font-semibold text-gray-900 hover:text-blue-600">
+                  })} className="line-clamp-2 font-semibold text-gray-900 hover:text-blue-600">
                     {item.title}
                   </Link>
                   <p className="mt-2 text-sm font-bold text-gray-900">
@@ -162,10 +162,10 @@ export default function CartClient() {
                   </p>
                   </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
                   {item.pricePaise === 0 && item.fileUrl && (
-                    <Button asChild size="sm" variant="outline">
-                      <a href={`/api/materials/${item.id}/download`} target="_blank" rel="noopener noreferrer">
+                    <Button asChild size="sm" className="bg-emerald-600 hover:bg-emerald-700">
+                      <a href={`/api/materials/${item.id}/download`} download>
                         <Download className="h-4 w-4" />
                         Download
                       </a>
@@ -183,8 +183,11 @@ export default function CartClient() {
       </div>
 
       {displayItems.length > 0 && (
-        <aside className="h-fit rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-900">Order summary</h2>
+        <aside className="h-fit rounded-lg border border-gray-200 bg-white p-5 shadow-sm lg:sticky lg:top-24">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-5 w-5 text-emerald-600" />
+            <h2 className="text-lg font-semibold text-gray-900">Order summary</h2>
+          </div>
           <div className="mt-4 space-y-2 text-sm text-gray-600">
             <div className="flex justify-between">
               <span>Paid items</span>

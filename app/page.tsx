@@ -260,7 +260,7 @@ export default function HomePage() {
         <div className="container mx-auto">
           <div className="text-center mb-2">
             <Badge className="mb-2 bg-blue-100 text-blue-700">Our Services</Badge>
-            <h2 className="text-xl md:text-5xl font-bold text-gray-900 mb-2">
+            <h2 className="text-lg md:text-1xl md:text-5xl font-bold text-gray-900 mb-2">
               Everything You Need for
               <span className="text-blue-600"> IGNOU Success</span>
             </h2>
@@ -268,7 +268,7 @@ export default function HomePage() {
           </div>
 
           {/* Mobile: 2-column grid, Desktop: 4-column grid */}
-          <div className="grid grid-cols-4 md:grid-cols-10 lg:grid-cols-8 gap-1 lg:gap-4">
+          <div className="grid grid-cols-4 md:grid-cols-10 lg:grid-cols-8 gap-2 lg:gap-4">
             {[
               {
                 icon: Trophy,

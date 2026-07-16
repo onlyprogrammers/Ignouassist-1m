@@ -355,9 +355,18 @@ function PurchasePanel({
         ) : null}
 
         <div className="mt-4 space-y-3">
-          <CheckoutButton materialIds={[materialId]} returnPath={canonicalPath} className="[&_button]:h-12 [&_button]:rounded-md [&_button]:bg-blue-700 [&_button]:font-bold">
-            Buy Now
-          </CheckoutButton>
+          {isFree ? (
+            <Button asChild className="h-12 w-full rounded-md bg-emerald-600 font-bold hover:bg-emerald-700">
+              <a href={`/api/materials/${materialId}/download`} download>
+                <Download className="mr-2 h-5 w-5" />
+                Download Free PDF
+              </a>
+            </Button>
+          ) : (
+            <CheckoutButton materialIds={[materialId]} returnPath={canonicalPath} className="[&_button]:h-12 [&_button]:rounded-md [&_button]:bg-blue-700 [&_button]:font-bold">
+              Buy Now
+            </CheckoutButton>
+          )}
           <AddToCartButton item={cartItem} size="lg" label="Add to Cart" className="h-12 w-full justify-center rounded-md border-blue-600 bg-white font-bold text-blue-700 hover:bg-blue-50" />
         </div>
 

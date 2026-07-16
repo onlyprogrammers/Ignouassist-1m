@@ -1,6 +1,7 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useRef, useState } from "react"
+import type { RefObject } from "react"
 import Link from "next/link"
 import {
   ArrowRight,
@@ -295,7 +296,11 @@ function getStructuredResult(result: AIResult) {
   return { sections: splitSections(result.content) }
 }
 
-async function downloadPdf(title: string, content: string) {
+function pdfFilename(title: string) {
+  return `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "ai-notes"}.pdf`
+}
+
+async function createTextPdfBlob(title: string, content: string) {
   const { jsPDF } = await import("jspdf")
   const doc = new jsPDF({ unit: "pt", format: "a4" })
   const margin = 42
@@ -325,10 +330,84 @@ async function downloadPdf(title: string, content: string) {
     y += 15
   }
 
-  doc.save(`${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "ai-notes"}.pdf`)
+  return doc.output("blob")
 }
 
-function PrettyResponse({ result }: { result: AIResult }) {
+async function createDesignedPdfBlob(title: string, element: HTMLElement | null, fallbackContent: string) {
+  if (!element) return createTextPdfBlob(title, fallbackContent)
+
+  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+    import("html2canvas"),
+    import("jspdf"),
+  ])
+
+  const canvas = await html2canvas(element, {
+    backgroundColor: "#f8fafc",
+    scale: Math.min(window.devicePixelRatio || 2, 2),
+    useCORS: true,
+    logging: false,
+    ignoreElements: (node) => node instanceof HTMLElement && node.classList.contains("ai-export-hidden"),
+  })
+
+  const pdf = new jsPDF({ unit: "pt", format: "a4" })
+  const pageWidth = pdf.internal.pageSize.getWidth()
+  const pageHeight = pdf.internal.pageSize.getHeight()
+  const pageCanvasHeight = Math.floor(canvas.width * (pageHeight / pageWidth))
+  let sourceY = 0
+  let pageIndex = 0
+
+  while (sourceY < canvas.height) {
+    const sliceHeight = Math.min(pageCanvasHeight, canvas.height - sourceY)
+    const pageCanvas = document.createElement("canvas")
+    pageCanvas.width = canvas.width
+    pageCanvas.height = sliceHeight
+    const context = pageCanvas.getContext("2d")
+    if (!context) break
+
+    context.fillStyle = "#f8fafc"
+    context.fillRect(0, 0, pageCanvas.width, pageCanvas.height)
+    context.drawImage(canvas, 0, sourceY, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight)
+
+    if (pageIndex > 0) pdf.addPage()
+    const imageData = pageCanvas.toDataURL("image/png")
+    const imageHeight = (sliceHeight * pageWidth) / canvas.width
+    pdf.addImage(imageData, "PNG", 0, 0, pageWidth, imageHeight)
+
+    sourceY += sliceHeight
+    pageIndex += 1
+  }
+
+  return pdf.output("blob")
+}
+
+function saveBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}
+
+async function uploadPdfBlob(blob: Blob, title: string) {
+  const formData = new FormData()
+  formData.append("file", new File([blob], pdfFilename(title), { type: "application/pdf" }))
+
+  const response = await fetch("/api/uploads/direct", {
+    method: "POST",
+    body: formData,
+  })
+  const data = await response.json()
+  if (!response.ok) throw new Error(data.error || "Designed PDF upload failed.")
+  return {
+    fileUrl: String(data.fileUrl || ""),
+    thumbnailUrl: data.thumbnailUrl ? String(data.thumbnailUrl) : "",
+  }
+}
+
+function PrettyResponse({ result, onDownload }: { result: AIResult; onDownload?: () => void }) {
   const meta = MODE_META[result.mode]
   const sections = useMemo(() => splitSections(result.content), [result.content])
   const isPdfFriendly = result.mode !== "mcq"
@@ -346,7 +425,7 @@ function PrettyResponse({ result }: { result: AIResult }) {
               <h2 className="text-xl font-black">{result.title}</h2>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="ai-export-hidden flex gap-2">
             <Button
               type="button"
               variant="outline"
@@ -360,7 +439,7 @@ function PrettyResponse({ result }: { result: AIResult }) {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => downloadPdf(result.title, result.content)}
+                onClick={onDownload || (async () => saveBlob(await createTextPdfBlob(result.title, result.content), pdfFilename(result.title)))}
                 className="h-9 border-white/25 bg-white text-xs text-slate-950 hover:bg-white/90"
               >
                 <Download className="mr-1.5 h-3.5 w-3.5" />
@@ -517,14 +596,14 @@ function VisualNotesSheet({ result }: { result: AIResult }) {
   )
 }
 
-function MCQInterface({ result }: { result: AIResult }) {
+function MCQInterface({ result, onDownload }: { result: AIResult; onDownload?: () => void }) {
   const mcqs = useMemo(() => parseMCQs(result.content), [result.content])
   const [current, setCurrent] = useState(0)
   const [selected, setSelected] = useState<Record<number, string>>({})
   const [revealed, setRevealed] = useState<Record<number, boolean>>({})
   const [showResult, setShowResult] = useState(false)
 
-  if (!mcqs.length) return <PrettyResponse result={result} />
+  if (!mcqs.length) return <PrettyResponse result={result} onDownload={onDownload} />
 
   const active = mcqs[current]
   const selectedOption = selected[current]
@@ -797,7 +876,7 @@ function FlashcardInterface({ result }: { result: AIResult }) {
   )
 }
 
-function StudyPlanInterface({ result }: { result: AIResult }) {
+function StudyPlanInterface({ result, onDownload }: { result: AIResult; onDownload?: () => void }) {
   const sections = useMemo(() => splitSections(result.content), [result.content])
 
   return (
@@ -807,7 +886,7 @@ function StudyPlanInterface({ result }: { result: AIResult }) {
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-600">Study tracker</p>
           <h2 className="text-xl font-black text-slate-950">Your AI Study Plan</h2>
         </div>
-        <Button type="button" onClick={() => downloadPdf(result.title, result.content)}>
+        <Button type="button" onClick={onDownload} className="ai-export-hidden">
           <Download className="mr-2 h-4 w-4" />
           Download PDF
         </Button>
@@ -834,7 +913,7 @@ function StudyPlanInterface({ result }: { result: AIResult }) {
   )
 }
 
-function ImportantQuestionsInterface({ result }: { result: AIResult }) {
+function ImportantQuestionsInterface({ result, onDownload }: { result: AIResult; onDownload?: () => void }) {
   const sections = useMemo(() => splitSections(result.content), [result.content])
 
   return (
@@ -844,7 +923,7 @@ function ImportantQuestionsInterface({ result }: { result: AIResult }) {
           <p className="text-xs font-bold uppercase tracking-[0.24em] text-amber-600">Exam priority board</p>
           <h2 className="text-xl font-black text-slate-950">Important Questions</h2>
         </div>
-        <Button type="button" variant="outline" onClick={() => downloadPdf(result.title, result.content)}>
+        <Button type="button" variant="outline" onClick={onDownload} className="ai-export-hidden">
           <Download className="mr-2 h-4 w-4" />
           PDF
         </Button>
@@ -868,29 +947,35 @@ function ImportantQuestionsInterface({ result }: { result: AIResult }) {
   )
 }
 
-function ResultRenderer({ result }: { result: AIResult }) {
-  if (result.mode === "mcq") return <MCQInterface result={result} />
+function ResultRenderer({ result, onDownload }: { result: AIResult; onDownload?: () => void }) {
+  if (result.mode === "mcq") return <MCQInterface result={result} onDownload={onDownload} />
   if (result.mode === "flashcards") return <FlashcardInterface result={result} />
-  if (result.mode === "study-plan") return <StudyPlanInterface result={result} />
-  if (result.mode === "important-questions") return <ImportantQuestionsInterface result={result} />
+  if (result.mode === "study-plan") return <StudyPlanInterface result={result} onDownload={onDownload} />
+  if (result.mode === "important-questions") return <ImportantQuestionsInterface result={result} onDownload={onDownload} />
   if (result.mode === "summary") return <VisualNotesSheet result={result} />
-  return <PrettyResponse result={result} />
+  return <PrettyResponse result={result} onDownload={onDownload} />
 }
 
 function AIResultPopup({
   result,
   onClose,
   onSave,
+  onDownload,
   onCreateMore,
   saving,
+  downloading,
   saveMessage,
+  resultRef,
 }: {
   result: AIResult
   onClose: () => void
   onSave: () => void
+  onDownload: () => void
   onCreateMore: () => void
   saving: boolean
+  downloading: boolean
   saveMessage: string | null
+  resultRef: RefObject<HTMLDivElement | null>
 }) {
   const meta = MODE_META[result.mode]
 
@@ -923,11 +1008,21 @@ function AIResultPopup({
               <Button
                 type="button"
                 variant="outline"
-                onClick={onSave}
-                disabled={saving}
+                onClick={onDownload}
+                disabled={downloading}
                 className="hidden h-9 border-white/25 bg-white text-xs text-slate-950 hover:bg-white/90 sm:inline-flex"
               >
-                {saving ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Download className="mr-1.5 h-3.5 w-3.5" />}
+                {downloading ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Download className="mr-1.5 h-3.5 w-3.5" />}
+                {downloading ? "Making PDF" : "Download PDF"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onSave}
+                disabled={saving}
+                className="hidden h-9 border-white/25 bg-white/10 text-xs text-white hover:bg-white/20 sm:inline-flex"
+              >
+                {saving ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />}
                 {result.mode === "summary" || result.mode === "revision-sheet" ? "Publish notes" : "Save"}
               </Button>
               <Button
@@ -964,16 +1059,22 @@ function AIResultPopup({
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-5 lg:px-6">
           <div className="mb-3 grid gap-2 sm:hidden">
+            <Button type="button" onClick={onDownload} disabled={downloading} className="bg-white text-slate-950 hover:bg-slate-100">
+              {downloading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+              {downloading ? "Making PDF" : "Download PDF"}
+            </Button>
             <Button type="button" onClick={onCreateMore} className={`bg-gradient-to-r ${meta.accent} text-white`}>
               <Sparkles className="mr-2 h-4 w-4" />
               Create more
             </Button>
             <Button type="button" variant="outline" onClick={onSave} disabled={saving}>
-              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
               {result.mode === "summary" || result.mode === "revision-sheet" ? "Publish to Notes" : "Save to database"}
             </Button>
           </div>
-          <ResultRenderer result={result} />
+          <div ref={resultRef}>
+            <ResultRenderer result={result} onDownload={onDownload} />
+          </div>
         </div>
       </div>
     </div>
@@ -993,8 +1094,10 @@ export default function AIStudyAssistantClient({ initialMode }: { initialMode?: 
   const [result, setResult] = useState<AIResult | null>(null)
   const [showResultPopup, setShowResultPopup] = useState(false)
   const [savingResult, setSavingResult] = useState(false)
+  const [downloadingResult, setDownloadingResult] = useState(false)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [lastPrompt, setLastPrompt] = useState("")
+  const resultExportRef = useRef<HTMLDivElement>(null)
 
   const activeMeta = MODE_META[mode]
 
@@ -1068,11 +1171,35 @@ export default function AIStudyAssistantClient({ initialMode }: { initialMode?: 
     }
   }, [courseCode, mode, program, question])
 
+  const createCurrentDesignedPdf = useCallback(async () => {
+    if (!result) throw new Error("No AI response available.")
+    return createDesignedPdfBlob(result.title, resultExportRef.current, result.content)
+  }, [result])
+
+  const downloadCurrentPdf = useCallback(async () => {
+    if (!result) return
+    setDownloadingResult(true)
+    setSaveMessage(null)
+    try {
+      const blob = await createCurrentDesignedPdf()
+      saveBlob(blob, pdfFilename(result.title))
+    } catch (err) {
+      setSaveMessage(err instanceof Error ? err.message : "Could not create the designed PDF.")
+    } finally {
+      setDownloadingResult(false)
+    }
+  }, [createCurrentDesignedPdf, result])
+
   const saveGeneratedContent = useCallback(async () => {
     if (!result) return
     setSavingResult(true)
     setSaveMessage(null)
     try {
+      setSaveMessage("Creating designed PDF from the AI response...")
+      const pdfBlob = await createCurrentDesignedPdf()
+      setSaveMessage("Uploading designed PDF...")
+      const uploadedPdf = await uploadPdfBlob(pdfBlob, result.title)
+
       const response = await fetch("/api/ai/generated-content", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1084,6 +1211,8 @@ export default function AIStudyAssistantClient({ initialMode }: { initialMode?: 
           structured: getStructuredResult(result),
           programme: program.trim() || undefined,
           courseCode: courseCode.trim() || undefined,
+          pdfFileUrl: uploadedPdf.fileUrl,
+          pdfThumbnailUrl: uploadedPdf.thumbnailUrl || undefined,
           tags: ["ai-generated", result.mode, courseCode.trim(), program.trim()].filter(Boolean),
           publishToNotes: result.mode === "summary" || result.mode === "revision-sheet",
         }),
@@ -1092,15 +1221,15 @@ export default function AIStudyAssistantClient({ initialMode }: { initialMode?: 
       if (!response.ok) throw new Error(data.error || "Unable to save AI content.")
       setSaveMessage(
         data.material
-          ? "Saved and published to Notes. It can now appear in Notes and Search."
-          : "Saved to database successfully."
+          ? "Designed PDF saved and published to Notes. It can now appear in Notes and Search."
+          : "Designed PDF saved to database successfully."
       )
     } catch (err) {
       setSaveMessage(err instanceof Error ? err.message : "Unable to save AI content.")
     } finally {
       setSavingResult(false)
     }
-  }, [courseCode, lastPrompt, program, result])
+  }, [courseCode, createCurrentDesignedPdf, lastPrompt, program, result])
 
   const createMoreContent = useCallback(() => {
     if (!result) return
@@ -1136,7 +1265,7 @@ Create more ${MODE_META[result.mode].label} for the same topic. Do not repeat th
                     key={tool.label}
                     type="button"
                     onClick={() => setMode(tool.mode)}
-                    className={`flex gap-1 items-center justify-left group relative overflow-hidden rounded-xl border p-1 text-left transition hover:-translate-y-0.5 hover:shadow-md ${
+                    className={`group relative flex items-center justify-start gap-1 overflow-hidden rounded-xl border p-1 text-left transition hover:-translate-y-0.5 hover:shadow-md ${
                       mode === tool.mode
                         ? "border-blue-300 bg-white shadow-md"
                         : "border-slate-200 bg-white/70 hover:border-blue-200"
@@ -1258,9 +1387,12 @@ Create more ${MODE_META[result.mode].label} for the same topic. Do not repeat th
           result={result}
           onClose={() => setShowResultPopup(false)}
           onSave={saveGeneratedContent}
+          onDownload={downloadCurrentPdf}
           onCreateMore={createMoreContent}
           saving={savingResult}
+          downloading={downloadingResult}
           saveMessage={saveMessage}
+          resultRef={resultExportRef}
         />
       )}
 

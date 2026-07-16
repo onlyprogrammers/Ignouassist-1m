@@ -96,8 +96,7 @@ export default async function NotesProgramPage({ params }: { params: Promise<{ p
                       ) : (
                         <a
                           href={`/api/materials/${n.id}/download`}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          download
                           className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
                         >
                           <Download className="h-3 w-3" />

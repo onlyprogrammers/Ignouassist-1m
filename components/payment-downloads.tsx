@@ -69,8 +69,8 @@ export function PaymentDownloads({ sessionId }: { sessionId?: string }) {
       <p className="mb-3 text-sm font-medium text-green-800">Payment confirmed. Download your material:</p>
       <div className="space-y-2">
         {downloads.map((item) => (
-          <Button key={item.id} asChild className="w-full justify-start bg-green-600 hover:bg-green-700">
-            <a href={item.fileUrl} target="_blank" rel="noopener noreferrer">
+          <Button key={item.id} asChild className="h-auto min-h-11 w-full justify-start whitespace-normal bg-green-600 text-left hover:bg-green-700">
+            <a href={item.fileUrl} download>
               <Download className="h-4 w-4" />
               {item.title}
             </a>

@@ -62,6 +62,8 @@ export async function POST(request: NextRequest) {
     const programme = String(body.programme || body.program || '').trim()
     const courseCode = String(body.courseCode || '').trim().toUpperCase()
     const structured = body.structured && typeof body.structured === 'object' ? body.structured : {}
+    const pdfFileUrl = String(body.pdfFileUrl || '').trim()
+    const pdfThumbnailUrl = String(body.pdfThumbnailUrl || '').trim()
     const tags = parseTags(body.tags)
     const publishToNotes = Boolean(body.publishToNotes)
 
@@ -71,6 +73,12 @@ export async function POST(request: NextRequest) {
 
     if (!title || !content) {
       return NextResponse.json({ error: 'Title and content are required.' }, { status: 400 })
+    }
+
+    const structuredWithFiles = {
+      ...structured,
+      ...(pdfFileUrl ? { pdfFileUrl } : {}),
+      ...(pdfThumbnailUrl ? { pdfThumbnailUrl } : {}),
     }
 
     const result = await queryOptional(
@@ -84,7 +92,7 @@ export async function POST(request: NextRequest) {
         title,
         prompt,
         content,
-        JSON.stringify(structured),
+        JSON.stringify(structuredWithFiles),
         programme || null,
         courseCode || null,
         JSON.stringify(tags),
@@ -109,9 +117,9 @@ export async function POST(request: NextRequest) {
         subject: courseCode || undefined,
         accessType: 'free',
         pricePaise: 0,
-        fileUrl: `/api/ai/generated-content/${savedItem.id}`,
-        previewUrl: '/study-deals/notes.png',
-        thumbnailUrl: '/study-deals/notes.png',
+        fileUrl: pdfFileUrl || `/api/ai/generated-content/${savedItem.id}`,
+        previewUrl: pdfThumbnailUrl || '/study-deals/notes.png',
+        thumbnailUrl: pdfThumbnailUrl || '/study-deals/notes.png',
         tags: [...new Set(['ai-generated', 'visual-notes', ...tags])],
         sellerName: 'AI Study Assistant',
       })

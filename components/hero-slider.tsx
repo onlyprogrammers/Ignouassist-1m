@@ -87,7 +87,7 @@ export default function HeroSlider() {
         </div>
       </div>
 
-      <div className="relative h-full flex items-center justify-center py-4 md:py-0">
+      <div className="relative h-full lg:h-[60vh] md:scale-[.9] flex items-center justify-center py-4 md:py-0">
         <div className="container mx-auto px-3 w-full">
           <Link
             href={slides[currentSlide].href}
@@ -99,8 +99,8 @@ export default function HeroSlider() {
               alt={slides[currentSlide].title}
               fill
               priority={currentSlide === 0}
-              sizes="(max-width: 768px) 100vw, 1200px"
-              className="object-cover transition-transform lg:w-[70vw] duration-700 group-hover:scale-[1.02]"
+              
+              className="sm:h-[60vw] md:scale-70 lg:scale-[.6] transition-transform lg:h-[50vw] duration-700 group-hover:scale-[1.02]"
             />
           </Link>
         </div>

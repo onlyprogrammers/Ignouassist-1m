@@ -29,10 +29,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Select at least one material' }, { status: 400 })
     }
 
-    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-      return NextResponse.json({ error: 'Razorpay is not configured' }, { status: 503 })
-    }
-
     const materialResult = await queryOptional<CheckoutMaterial>(
       `select id, title, material_type, programme, course_code, semester, price_paise, currency
        from marketplace_materials
@@ -48,6 +44,10 @@ export async function POST(request: NextRequest) {
     const paidMaterials = materials.filter((material: CheckoutMaterial) => material.price_paise > 0)
     if (paidMaterials.length === 0) {
       return NextResponse.json({ free: true, url: '/cart?checkout=free' })
+    }
+
+    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
+      return NextResponse.json({ error: 'Razorpay is not configured' }, { status: 503 })
     }
 
     const authSession = await getCurrentSession(request)

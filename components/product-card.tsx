@@ -122,8 +122,7 @@ export default function ProductCard({
           {type === "free" ? (
             <a
               href={fileUrl ? `/api/materials/${id}/download` : "#"}
-              target="_blank"
-              rel="noopener noreferrer"
+              download
               className="flex items-center gap-1 rounded-lg bg-green-500 px-2 py-1 text-[9px] font-bold text-white transition hover:bg-green-600"
             >
               <Download className="h-2.5 w-2.5" />
