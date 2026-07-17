@@ -15,6 +15,7 @@ import {
   GraduationCap,
   Eye,
   MessageSquare,
+  Bot,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -22,6 +23,7 @@ import { cn } from '@/lib/utils'
 const links = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/analytics', label: 'Visitor Analytics', icon: Eye },
+  { href: '/admin/ai-import', label: 'AI PDF Import', icon: Bot },
   { href: '/admin/payments', label: 'Payments', icon: CreditCard },
   { href: '/admin/materials', label: 'Materials Approval', icon: FileCheck },
   { href: '/admin/users', label: 'Users', icon: Users },
