@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import {
   ArrowRight,
   BookOpen,
@@ -12,6 +13,8 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react'
+import MaterialShowcase, { type ShowcaseMaterial } from '@/components/material-showcase'
+import { getMaterialPath } from '@/lib/seo'
 
 const programs = [
   {
@@ -73,6 +76,25 @@ const programs = [
 ]
 
 export default function BrowseMaterials() {
+  const [materials, setMaterials] = useState<ShowcaseMaterial[]>([])
+
+  useEffect(() => {
+    let alive = true
+
+    fetch('/api/materials?status=approved&sort=created_at&limit=12&light=true')
+      .then((response) => response.ok ? response.json() : { materials: [] })
+      .then((data) => {
+        if (alive) setMaterials(Array.isArray(data.materials) ? data.materials : [])
+      })
+      .catch(() => {
+        if (alive) setMaterials([])
+      })
+
+    return () => {
+      alive = false
+    }
+  }, [])
+
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-blue-50/40 px-2 py-3 sm:px-4 sm:py-5 lg:py-8">
       <div className="mx-auto max-w-6xl">
@@ -156,6 +178,19 @@ export default function BrowseMaterials() {
             <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
+
+        {materials.length > 0 && (
+          <div className="mt-3 sm:mt-5">
+            <MaterialShowcase
+              title="Latest Materials"
+              subtitle="Freshly published PDFs from the marketplace."
+              materials={materials}
+              getHref={(material) => getMaterialPath(material)}
+              viewAllHref="/materials"
+              compact
+            />
+          </div>
+        )}
       </div>
     </section>
   )

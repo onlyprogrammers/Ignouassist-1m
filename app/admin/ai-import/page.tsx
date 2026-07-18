@@ -405,25 +405,16 @@ export default function AdminAiImportPage() {
     year: "2026",
   })
   const [advanced, setAdvanced] = useState(false)
-  const [results, setResults] = useState(seedResults)
-  const [selected, setSelected] = useState<string[]>(["pdf-1"])
+  const [results, setResults] = useState<PdfResult[]>([])
+  const [selected, setSelected] = useState<string[]>([])
   const [preview, setPreview] = useState<PdfResult | null>(null)
-  const [activeResultId, setActiveResultId] = useState("pdf-1")
+  const [activeResultId, setActiveResultId] = useState("")
   const [resultSearch, setResultSearch] = useState("")
   const [dragging, setDragging] = useState(false)
+  const [searching, setSearching] = useState(false)
   const [savingRecord, setSavingRecord] = useState(false)
-  const [savedRows, setSavedRows] = useState<ImportRow[]>(seedHistoryRows)
-  const [queue, setQueue] = useState<QueueItem[]>([
-    {
-      id: "queue-1",
-      title: "MCS-211 Design and Analysis of Algorithms Block Notes",
-      source: "egyankosh.ac.in",
-      progress: 72,
-      stage: "AI Processing",
-      status: "running",
-      logs: ["PDF downloaded", "SHA256 hash verified", "PyMuPDF extracted 19,420 words", "AI metadata running"],
-    },
-  ])
+  const [savedRows, setSavedRows] = useState<ImportRow[]>([])
+  const [queue, setQueue] = useState<QueueItem[]>([])
   const [aiJson, setAiJson] = useState(JSON.stringify(defaultAiJson, null, 2))
   const [notice, setNotice] = useState("Ready to search PDF sources.")
   const [page, setPage] = useState(1)
@@ -484,17 +475,45 @@ export default function AdminAiImportPage() {
     setForm((current) => ({ ...current, [key]: value }))
   }
 
-  function runSearch() {
-    const nextResults = buildSearchResults(form)
-    setResults(nextResults)
-    setSelected(nextResults.map((item) => item.id))
-    setActiveResultId(nextResults[0].id)
-    setPreview(null)
-    setResultSearch("")
-    setFilter("all")
-    setPage(1)
-    setAiJson(JSON.stringify(createAiJsonFromResult(nextResults[0]), null, 2))
-    setNotice(`Search complete. Built ${queries.length} Google PDF queries and found ${nextResults.length} PDF candidates.`)
+  async function runSearch() {
+    setSearching(true)
+    setNotice("Searching Google and validating direct PDF files...")
+    try {
+      const response = await fetch("/api/admin/ai-import/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || "Google PDF search failed.")
+
+      const nextResults = (Array.isArray(data.results) ? data.results : []) as PdfResult[]
+      setResults(nextResults)
+      setSelected(nextResults.map((item) => item.id))
+      setActiveResultId(nextResults[0]?.id || "")
+      setPreview(null)
+      setResultSearch("")
+      setFilter("all")
+      setPage(1)
+      if (nextResults[0]) {
+        setAiJson(JSON.stringify(createAiJsonFromResult(nextResults[0]), null, 2))
+      }
+      const warnings = Array.isArray(data.warnings) ? data.warnings.filter(Boolean).join(" ") : ""
+      const providers = data.providers && typeof data.providers === "object" ? data.providers as Record<string, boolean> : {}
+      const activeProviders = Object.entries(providers).filter(([, enabled]) => enabled).map(([name]) => name.toUpperCase())
+      const providerText = activeProviders.length > 0 ? ` Providers checked: ${activeProviders.join(", ")}.` : ""
+      const usedProvider = String(data.usedProvider || "")
+      const usedProviderText = usedProvider ? ` Used ${usedProvider}.` : ""
+      setNotice(
+        nextResults.length > 0
+          ? `Search complete. Found ${nextResults.length} verified PDF file${nextResults.length > 1 ? "s" : ""}.${usedProviderText}${providerText}${warnings ? ` ${warnings}` : ""}`
+          : `${warnings || "No direct PDF files passed validation. Try a course code like MCS-211 or add eGyankosh/IGNOU to the keyword."}${providerText}`,
+      )
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Google PDF search failed.")
+    } finally {
+      setSearching(false)
+    }
   }
 
   function clearSearch() {
@@ -636,20 +655,41 @@ export default function AdminAiImportPage() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || "Database save failed.")
 
-      setResults((items) => items.map((item) => item.id === activeResult.id ? { ...item, status: "imported" } : item))
+      const savedFileUrl = String(data.fileUrl || upload.fileUrl)
+      const savedThumbnailUrl = String(data.thumbnailUrl || upload.thumbnailUrl || "")
+      const savedMetadata = data.metadata && typeof data.metadata === "object" ? data.metadata as Record<string, any> : metadata
+
+      setResults((items) => items.map((item) => item.id === activeResult.id ? {
+        ...item,
+        status: "imported",
+        uploadedUrl: savedFileUrl,
+        thumbnailUrl: savedThumbnailUrl,
+        pages: Number(data.pageCount || item.pages || 0),
+        title: String(savedMetadata.title || item.title),
+        programme: String(savedMetadata.programme || item.programme),
+        courseCode: String(savedMetadata.courseCode || savedMetadata.course_code || item.courseCode),
+        subject: String(savedMetadata.subject || item.subject),
+      } : item))
+      setAiJson(JSON.stringify({
+        ...metadata,
+        ...savedMetadata,
+        file_url: savedFileUrl,
+        thumbnail_url: savedThumbnailUrl,
+        page_count: Number(data.pageCount || 0),
+      }, null, 2))
       setSavedRows((rows) => [
         {
           id: `saved-${Date.now()}`,
-          title: String(metadata.title || activeResult.title),
-          course: String(metadata.course_code || activeResult.courseCode),
-          programme: String(metadata.programme || activeResult.programme),
+          title: String(savedMetadata.title || metadata.title || activeResult.title),
+          course: String(savedMetadata.courseCode || metadata.course_code || activeResult.courseCode),
+          programme: String(savedMetadata.programme || metadata.programme || activeResult.programme),
           date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
           status: "Completed",
-          source: upload.fileUrl,
+          source: savedFileUrl,
         },
         ...rows,
       ])
-      setNotice(`Saved and published "${metadata.title || activeResult.title}". It is now live in materials and website search.`)
+      setNotice(`Saved, uploaded, analyzed, and published "${savedMetadata.title || metadata.title || activeResult.title}". The first-page thumbnail is ready for users.`)
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to save database record."
       setSavedRows((rows) => [
@@ -716,7 +756,8 @@ export default function AdminAiImportPage() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button onClick={runSearch} variant="outline" className="h-9 border-slate-700 bg-slate-950/40 text-xs text-slate-200 hover:bg-slate-800">
+            <Button onClick={runSearch} disabled={searching} variant="outline" className="h-9 border-slate-700 bg-slate-950/40 text-xs text-slate-200 hover:bg-slate-800 disabled:opacity-60">
+              {searching ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               Search Google PDFs
             </Button>
             <Button onClick={() => setNotice(`${savedRows.length} visible import history records are loaded below.`)} variant="outline" className="h-9 border-slate-700 bg-slate-950/40 text-xs text-slate-200 hover:bg-slate-800">
@@ -845,8 +886,8 @@ export default function AdminAiImportPage() {
               )}
 
               <div className="grid grid-cols-2 gap-2">
-                <Button onClick={runSearch} className="bg-blue-600 hover:bg-blue-700">
-                  <Search className="mr-2 h-4 w-4" />
+                <Button onClick={runSearch} disabled={searching} className="bg-blue-600 hover:bg-blue-700 disabled:opacity-60">
+                  {searching ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
                   Search PDFs
                 </Button>
                 <Button onClick={clearSearch} variant="outline" className="border-slate-700 bg-transparent text-slate-200 hover:bg-slate-800">
@@ -910,6 +951,13 @@ export default function AdminAiImportPage() {
             </div>
 
             <div className="space-y-3">
+              {visibleResults.length === 0 && (
+                <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/50 p-6 text-center">
+                  <FileSearch className="mx-auto h-8 w-8 text-slate-500" />
+                  <p className="mt-3 text-sm font-bold text-slate-200">No verified PDFs yet</p>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">Search Google PDFs or upload a PDF to start the import workflow.</p>
+                </div>
+              )}
               {visibleResults.map((item) => (
                 <article key={item.id} className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 transition hover:border-blue-500/50">
                   <div className="grid gap-3 lg:grid-cols-[24px_72px_1fr_auto] lg:items-center">
