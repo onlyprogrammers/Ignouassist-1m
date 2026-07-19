@@ -52,6 +52,7 @@ import ResourceSuggestion from "@/components/ui/resourcesuggesion"
 import { ResourceHubGrid } from "@/components/resource-section-page"
 import { MAIN_RESOURCE_CATEGORIES } from "@/lib/resource-sections"
 import Footer from "@/components/ui/footer"
+import AiImportedResources from "@/components/ai-imported-resources"
 
 /* ─── Testimonials ────────────────────────────────────────────── */
 const testimonials = [
@@ -408,7 +409,14 @@ export default function HomePage() {
 
       <BrowseMaterials />
 
-    
+      {/* AI-Imported Free Resources */}
+      <section className="bg-gradient-to-br from-blue-50 via-white to-violet-50">
+        <AiImportedResources
+          title="Free IGNOU Resources"
+          subtitle="PDFs sourced directly from eGyankosh and IGNOU's official portals — free to download."
+          limit={12}
+        />
+      </section>
 
       <ResourceSuggestion />
 

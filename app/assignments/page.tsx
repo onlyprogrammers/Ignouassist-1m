@@ -4,6 +4,7 @@ import { GraduationCap } from "lucide-react"
 import { getDistinctProgrammes } from "@/lib/materials"
 import { getAllProgrammes, getProgrammeFullName } from "@/lib/programmes"
 import { ProgramDirectorySearch } from "@/components/program-directory-search"
+import AiImportedResources from "@/components/ai-imported-resources"
 
 type ProgrammeCountRow = { programme: string; count: string }
 
@@ -130,7 +131,15 @@ export default async function AssignmentsPage() {
           cardColors={CARD_COLORS}
         />
 
-        <div className="mt-16 bg-white rounded-2xl shadow-lg p-6 lg:p-8">
+        {/* AI-imported assignment resources */}
+        <AiImportedResources
+          type="assignment"
+          limit={12}
+          title="Free AI-Found Assignments"
+          subtitle="Assignments sourced by our AI from eGyankosh and IGNOU official portals."
+        />
+
+        <div className="mt-6 bg-white rounded-2xl shadow-lg p-6 lg:p-8">
           <div className="text-center mb-8">
             <h3 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">Why Choose Our Assignments?</h3>
             <p className="text-gray-600">Trusted by thousands of IGNOU students</p>

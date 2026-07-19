@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { SlidingNavbar } from '@/components/sliding-navbar'
 import { MaterialsClient } from './materials-client'
+import AiImportedResources from '@/components/ai-imported-resources'
 
 export const metadata: Metadata = {
   title: 'IGNOU Study Material Marketplace - Assignments, Notes & Papers',
@@ -36,6 +37,15 @@ export default async function MaterialsPage() {
       </section>
       <div className="container mx-auto px-4 py-8">
         <MaterialsClient />
+      </div>
+
+      {/* AI-imported free resources */}
+      <div className="border-t border-slate-100 bg-gradient-to-br from-slate-50 to-blue-50">
+        <AiImportedResources
+          limit={12}
+          title="Free AI-Sourced Resources"
+          subtitle="PDFs found and verified by our AI from eGyankosh, webservices.ignou.ac.in and other official portals."
+        />
       </div>
     </main>
   )
