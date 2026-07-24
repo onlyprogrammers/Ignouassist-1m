@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Bot, BookOpen, Download, ExternalLink, FileText, Loader2, Sparkles } from 'lucide-react'
 import { getMaterialPath } from '@/lib/seo'
+import { materialThumbnailSrc } from '@/lib/thumbnail-url'
 
 type AiMaterial = {
   id: string
@@ -53,7 +54,7 @@ function typeLabel(type: string) {
 function MaterialCard({ m, compact }: { m: AiMaterial; compact?: boolean }) {
   const href = getMaterialPath(m)
   const isFree = m.price_paise === 0
-  const thumb = m.thumbnail_url || m.preview_url
+  const thumb = materialThumbnailSrc(m)
 
   return (
     <Link

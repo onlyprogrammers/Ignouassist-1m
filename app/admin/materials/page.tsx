@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   FileCheck, Loader2, CheckCircle, XCircle, ExternalLink,
-  Trash2, ChevronDown, ChevronUp, FileText, ImageIcon, X,
+  Trash2, ChevronDown, ChevronUp, FileText, ImageIcon, X, Image,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { materialPdfPreviewSrc, materialThumbnailSrc } from '@/lib/thumbnail-url'
 
 type Material = {
   id: string
@@ -38,16 +39,11 @@ function statusBadgeClass(status: string) {
   return map[status] || 'bg-slate-700 text-slate-300 border-slate-600'
 }
 
-function isPdf(url: string) {
-  return /\.pdf($|\?)/i.test(url) || url.includes('s3.') || url.includes('amazonaws.com')
-}
-
 // ── Detail Panel ──────────────────────────────────────────────────────────────
 
 function MaterialDetailPanel({ material, onClose }: { material: Material; onClose: () => void }) {
-  const embedSrc = isPdf(material.file_url)
-    ? `${material.file_url}#toolbar=1&view=FitH`
-    : `https://docs.google.com/viewer?url=${encodeURIComponent(material.file_url)}&embedded=true`
+  const thumbSrc = materialThumbnailSrc(material)
+  const embedSrc = materialPdfPreviewSrc(material.file_url)
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 p-4 overflow-y-auto">
@@ -104,11 +100,11 @@ function MaterialDetailPanel({ material, onClose }: { material: Material; onClos
             </div>
 
             {/* Thumbnail */}
-            {(material.thumbnail_url || material.preview_url) ? (
+            {thumbSrc ? (
               <div>
                 <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">Thumbnail</p>
                 <img
-                  src={material.thumbnail_url || material.preview_url || ''}
+                  src={thumbSrc}
                   alt="Thumbnail"
                   className="w-full max-h-48 object-contain rounded-lg border border-slate-700 bg-slate-900"
                 />
@@ -173,6 +169,8 @@ export default function AdminMaterialsPage() {
   const [deleting, setDeleting] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all')
   const [selectedMaterial, setSelectedMaterial] = useState<Material | null>(null)
+  const [backfilling, setBackfilling] = useState(false)
+  const [backfillMsg, setBackfillMsg] = useState('')
 
   async function load() {
     const res = await fetch('/api/admin/materials')
@@ -205,6 +203,41 @@ export default function AdminMaterialsPage() {
 
   useEffect(() => { load() }, [])
 
+  async function backfillThumbnails() {
+    setBackfilling(true)
+    setBackfillMsg('Generating thumbnails for materials without one…')
+    let totalProcessed = 0
+    let totalFailed = 0
+    try {
+      for (let round = 0; round < 20; round += 1) {
+        const res = await fetch('/api/admin/ai-import/scrape', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'backfill-thumbnails', batchSize: 5 }),
+        })
+        const data = await res.json()
+        if (!res.ok) {
+          setBackfillMsg(data.error || 'Backfill failed')
+          return
+        }
+        if (data.processed === 0) break
+        totalProcessed += data.processed
+        totalFailed += data.failed || 0
+        setBackfillMsg(`Generated ${totalProcessed} thumbnail${totalProcessed !== 1 ? 's' : ''}…`)
+      }
+      setBackfillMsg(
+        totalProcessed === 0
+          ? 'All materials already have thumbnails ✓'
+          : `Done: ${totalProcessed} thumbnail${totalProcessed !== 1 ? 's' : ''} generated${totalFailed > 0 ? `, ${totalFailed} failed` : ''}.`
+      )
+      await load()
+    } catch {
+      setBackfillMsg('Backfill failed — check console')
+    } finally {
+      setBackfilling(false)
+    }
+  }
+
   const filtered = filter === 'all' ? materials : materials.filter((m) => m.status === filter)
   const counts = {
     all: materials.length,
@@ -234,6 +267,23 @@ export default function AdminMaterialsPage() {
             <FileCheck className="h-6 w-6 text-green-400" /> Materials Approval
           </h1>
           <p className="text-slate-400 text-sm mt-1">Review and approve uploaded study materials</p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={backfillThumbnails}
+              disabled={backfilling}
+              className="border-cyan-700 text-cyan-300 hover:bg-cyan-900/20 h-8 text-xs gap-1.5"
+            >
+              {backfilling
+                ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                : <ImageIcon className="h-3.5 w-3.5" />}
+              {backfilling ? 'Generating…' : 'Generate Missing Thumbnails'}
+            </Button>
+            {backfillMsg && (
+              <span className="text-xs text-slate-400">{backfillMsg}</span>
+            )}
+          </div>
         </div>
 
         {/* Filter tabs */}
@@ -273,8 +323,8 @@ export default function AdminMaterialsPage() {
                       className="shrink-0 w-14 h-14 rounded-lg overflow-hidden border border-slate-700 bg-slate-800 cursor-pointer"
                       onClick={() => setSelectedMaterial(m)}
                     >
-                      {m.thumbnail_url || m.preview_url ? (
-                        <img src={m.thumbnail_url || m.preview_url || ''} alt="" className="w-full h-full object-cover" />
+                      {materialThumbnailSrc(m) ? (
+                        <img src={materialThumbnailSrc(m)} alt="" className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
                           <FileText className="h-6 w-6 text-slate-600" />

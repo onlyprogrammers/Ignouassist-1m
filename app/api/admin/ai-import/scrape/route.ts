@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
 import { queryOptional } from '@/lib/db'
 import { createMaterialListing } from '@/lib/materials'
+import { persistMaterialThumbnail } from '@/lib/material-thumbnail'
+import { fetchPdfBuffer } from '@/lib/pdf-fetch'
 import { getScrapeCache, saveScrapeCache } from '@/lib/scrape-cache'
 
 export const runtime = 'nodejs'
@@ -210,48 +212,65 @@ export async function POST(request: NextRequest) {
       // Check for duplicate
       const existingId = await checkDuplicate(fileUrl, type)
       if (existingId) {
+        let thumbnailUrl: string | null = null
+        const existingRow = await queryOptional<{ thumbnail_url: string | null }>(
+          `select thumbnail_url from marketplace_materials where id = $1 limit 1`,
+          [existingId],
+        )
+        thumbnailUrl = existingRow?.rows[0]?.thumbnail_url || null
+        if (!thumbnailUrl) {
+          const persisted = await persistMaterialThumbnail(existingId, fileUrl)
+          thumbnailUrl = persisted.thumbnailUrl
+        }
         await approveListing(existingId)
         return NextResponse.json({
           success: true,
           duplicate: true,
           listing: { id: existingId },
-          message: 'Material already exists — it has been approved.',
+          thumbnailUrl,
+          message: thumbnailUrl
+            ? 'Material already exists — thumbnail backfilled.'
+            : 'Material already exists — it has been approved.',
         })
       }
 
       // Download PDF buffer (needed for both verification and thumbnail)
-      // Cap at 25 MB — enough for any IGNOU material
       const MAX_PDF_BYTES = 25 * 1024 * 1024
       let pdfBuffer: Buffer | null = null
-      try {
-        const res = await fetchWithTimeout(fileUrl, {}, 25000)
-        if (res.ok || res.status === 206) {
-          const rawBuffer = Buffer.from(await res.arrayBuffer())
-          if (rawBuffer.length <= MAX_PDF_BYTES && rawBuffer.subarray(0, 512).includes(Buffer.from('%PDF-'))) {
-            pdfBuffer = rawBuffer
-          }
-        }
-      } catch {
-        // will fall back to HEAD verification below
+      let pdfDownloadError = ''
+      const fetched = await fetchPdfBuffer(fileUrl, { timeoutMs: 30000, maxBytes: MAX_PDF_BYTES })
+      if (fetched.ok) {
+        pdfBuffer = fetched.buffer
+      } else {
+        pdfDownloadError = fetched.error
       }
 
       // Verify PDF if buffer download failed
       if (!pdfBuffer) {
         const isPdf = body.verified === true || await verifyPdfUrl(fileUrl)
         if (!isPdf) {
-          return NextResponse.json({ error: 'URL does not point to a valid PDF file.' }, { status: 400 })
+          return NextResponse.json({
+            error: `URL does not point to a valid PDF file. Download attempt: ${pdfDownloadError}`,
+          }, { status: 400 })
         }
       }
 
       // Generate thumbnail from first page (best-effort — never blocks save)
       let thumbnailUrl: string | null = body.thumbnailUrl || body.previewUrl || null
+      let thumbnailError = ''
       if (!thumbnailUrl && pdfBuffer) {
         try {
           const { uploadPdfThumbnail } = await import('@/lib/s3-storage')
           thumbnailUrl = await uploadPdfThumbnail(pdfBuffer)
-        } catch (thumbErr) {
-          console.warn('Thumbnail generation failed (non-fatal):', thumbErr)
+          if (!thumbnailUrl) {
+            thumbnailError = 'S3 not configured or upload returned null'
+          }
+        } catch (thumbErr: any) {
+          thumbnailError = thumbErr?.message || 'Unknown thumbnail error'
+          console.error('Thumbnail generation error:', thumbErr)
         }
+      } else if (!thumbnailUrl && !pdfBuffer) {
+        thumbnailError = `PDF buffer not available (${pdfDownloadError})`
       }
 
       // Count pages from already-downloaded buffer
@@ -306,19 +325,24 @@ export async function POST(request: NextRequest) {
         listing,
         pageCount,
         thumbnailUrl,
-        message: `Saved and approved: ${title}${thumbnailUrl ? ' (with thumbnail)' : ''}`,
+        thumbnailError: thumbnailUrl ? undefined : thumbnailError,
+        message: `Saved and approved: ${title}${thumbnailUrl ? ' (with thumbnail)' : ` (no thumbnail: ${thumbnailError})`}`,
       }, { status: 201 })
     }
 
     // ── Action: bulk-save-urls ────────────────────────────────────────────────
-    // Save an array of PDFs without S3 upload
+    // Save an array of PDFs. Generates thumbnails for the first 5 items.
     if (action === 'bulk-save-urls') {
       const items = Array.isArray(body.items) ? body.items : []
       if (items.length === 0) {
         return NextResponse.json({ error: 'items array is required' }, { status: 400 })
       }
 
-      const results: Array<{ title: string; id?: string; status: string }> = []
+      const { uploadPdfThumbnail } = await import('@/lib/s3-storage')
+      const MAX_PDF_BYTES = 25 * 1024 * 1024
+      // Only generate thumbnails for first 5 items to stay within 60s timeout
+      const THUMB_LIMIT = 5
+      const results: Array<{ title: string; id?: string; status: string; thumbnailUrl?: string }> = []
 
       for (const item of items.slice(0, 30)) {
         const type = normalizeMaterialType(item.materialType || item.type || 'notes')
@@ -336,6 +360,22 @@ export async function POST(request: NextRequest) {
           continue
         }
 
+        // Try to generate thumbnail for early items
+        let thumbUrl: string | undefined
+        const savedSoFar = results.filter(r => r.status === 'saved').length
+        if (savedSoFar < THUMB_LIMIT) {
+          try {
+            const fetched = await fetchPdfBuffer(fileUrl, { timeoutMs: 20000, maxBytes: MAX_PDF_BYTES })
+            if (fetched.ok) {
+              const { uploadPdfThumbnail } = await import('@/lib/s3-storage')
+              const generated = await uploadPdfThumbnail(fetched.buffer)
+              if (generated) thumbUrl = generated
+            }
+          } catch {
+            // non-fatal — continue without thumbnail
+          }
+        }
+
         const listing = await createMaterialListing({
           title: item.title,
           description: item.description || item.paragraph || '',
@@ -347,14 +387,15 @@ export async function POST(request: NextRequest) {
           accessType: 'free',
           pricePaise: 0,
           fileUrl,
-          thumbnailUrl: item.thumbnailUrl || undefined,
+          thumbnailUrl: thumbUrl || item.thumbnailUrl || undefined,
+          previewUrl: thumbUrl || item.thumbnailUrl || undefined,
           tags: ['ignou', 'ai-import', item.programme?.toLowerCase(), code?.toLowerCase()].filter(Boolean) as string[],
           sellerName: 'Admin AI Import',
         })
 
         if (listing && listing !== 'duplicate') {
           await approveListing(listing.id)
-          results.push({ title: item.title, id: listing.id, status: 'saved' })
+          results.push({ title: item.title, id: listing.id, status: 'saved', thumbnailUrl: thumbUrl })
         } else {
           results.push({ title: item.title, status: 'duplicate' })
         }
@@ -362,8 +403,51 @@ export async function POST(request: NextRequest) {
 
       const saved = results.filter(r => r.status === 'saved').length
       const skipped = results.filter(r => r.status.startsWith('duplicate') || r.status.startsWith('skipped')).length
+      const withThumbs = results.filter(r => r.thumbnailUrl).length
 
-      return NextResponse.json({ success: true, saved, skipped, results })
+      return NextResponse.json({ success: true, saved, skipped, withThumbs, results })
+    }
+
+    // ── Action: backfill-thumbnails ───────────────────────────────────────────
+    // Generate thumbnails for up to 10 approved materials that have no thumbnail.
+    // Call repeatedly to process all records.
+    if (action === 'backfill-thumbnails') {
+      const batchSize = Math.min(Number(body.batchSize || 5), 10)
+      const rows = await queryOptional<{ id: string; file_url: string; title: string }>(
+        `select id, file_url, title
+         from marketplace_materials
+         where status = 'approved'
+           and coalesce(nullif(thumbnail_url, ''), nullif(preview_url, '')) is null
+           and (
+             file_url ilike '%.pdf%'
+             or file_url ilike '%/viewFile/%'
+             or file_url ilike '%ignou%'
+           )
+         order by created_at desc
+         limit $1`,
+        [batchSize]
+      )
+      const pending = rows?.rows ?? []
+      if (pending.length === 0) {
+        return NextResponse.json({ success: true, processed: 0, message: 'All materials already have thumbnails.' })
+      }
+
+      let processed = 0
+      let failed = 0
+      const log: string[] = []
+
+      for (const row of pending) {
+        const persisted = await persistMaterialThumbnail(row.id, row.file_url)
+        if (persisted.thumbnailUrl) {
+          processed++
+          log.push(`OK ${row.title}`)
+        } else {
+          failed++
+          log.push(`ERR ${row.title}: ${persisted.error || 'unknown'}`)
+        }
+      }
+
+      return NextResponse.json({ success: true, processed, failed, remaining: pending.length - processed, log })
     }
 
     // ── Action: generate-thumbnail ────────────────────────────────────────────
@@ -373,34 +457,14 @@ export async function POST(request: NextRequest) {
       if (!id || !thumbFileUrl) {
         return NextResponse.json({ error: 'id and fileUrl are required' }, { status: 400 })
       }
-      try {
-        const MAX_PDF_BYTES = 25 * 1024 * 1024
-        const thumbRes = await fetchWithTimeout(String(thumbFileUrl), {}, 25000)
-        if (!thumbRes.ok) {
-          return NextResponse.json({ error: `Could not fetch PDF (${thumbRes.status})` }, { status: 502 })
-        }
-        const buf = Buffer.from(await thumbRes.arrayBuffer())
-        if (buf.length > MAX_PDF_BYTES || !buf.subarray(0, 512).includes(Buffer.from('%PDF-'))) {
-          return NextResponse.json({ error: 'Not a valid PDF or file too large' }, { status: 400 })
-        }
-        const { uploadPdfThumbnail } = await import('@/lib/s3-storage')
-        const generatedUrl = await uploadPdfThumbnail(buf)
-        if (!generatedUrl) {
-          return NextResponse.json({ error: 'S3 not configured — cannot store thumbnail' }, { status: 503 })
-        }
-        await queryOptional(
-          `update marketplace_materials
-           set thumbnail_url = $1,
-               preview_url   = coalesce(nullif(preview_url, ''), $1),
-               updated_at    = now()
-           where id = $2`,
-          [generatedUrl, String(id)]
-        )
-        return NextResponse.json({ success: true, thumbnailUrl: generatedUrl })
-      } catch (err) {
-        console.error('generate-thumbnail failed:', err)
-        return NextResponse.json({ error: 'Thumbnail generation failed' }, { status: 500 })
+
+      const persisted = await persistMaterialThumbnail(String(id), String(thumbFileUrl))
+      if (!persisted.thumbnailUrl) {
+        const status = persisted.error?.includes('S3') ? 503 : 502
+        return NextResponse.json({ error: persisted.error || 'Thumbnail generation failed' }, { status })
       }
+
+      return NextResponse.json({ success: true, thumbnailUrl: persisted.thumbnailUrl })
     }
 
     return NextResponse.json({ error: `Unknown action: ${action}` }, { status: 400 })

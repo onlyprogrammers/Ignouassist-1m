@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Star,
 } from 'lucide-react'
+import { materialThumbnailSrc } from '@/lib/thumbnail-url'
 
 export interface ShowcaseMaterial {
   id: string
@@ -171,7 +172,15 @@ export default function MaterialShowcase({
         </div>
 
         <div className="-mx-2 flex snap-x gap-2 overflow-x-auto px-2 pb-2 sm:gap-2.5">
-          {visibleMaterials.map((material) => (
+          {visibleMaterials.map((material) => {
+            const thumbSrc = materialThumbnailSrc({
+              id: material.id,
+              thumbnail_url: material.thumbnail_url,
+              preview_url: material.preview_url,
+              file_url: material.file_url,
+            })
+
+            return (
             <Link
               href={getHref(material)}
               key={material.id}
@@ -179,9 +188,9 @@ export default function MaterialShowcase({
             >
               {/* Thumbnail */}
               <div className="relative h-[72px] shrink-0 sm:h-[88px]">
-                {material.thumbnail_url || material.preview_url ? (
+                {thumbSrc ? (
                   <img
-                    src={material.thumbnail_url || material.preview_url || ''}
+                    src={thumbSrc}
                     alt={material.title}
                     className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
                   />
@@ -233,7 +242,8 @@ export default function MaterialShowcase({
                 </div>
               </div>
             </Link>
-          ))}
+            )
+          })}
         </div>
 
         <div className="mt-3 flex items-center justify-center rounded-xl bg-slate-50 px-2 py-2 text-center text-[10px] font-medium text-slate-500 sm:text-xs">

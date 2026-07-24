@@ -50,15 +50,24 @@ export async function uploadBufferToS3(
   return publicS3Url(config, key)
 }
 
-export async function uploadPdfThumbnail(pdfBuffer: Buffer): Promise<string | null> {
+export async function uploadJpegThumbnail(jpegBuffer: Buffer): Promise<string | null> {
   const config = getS3StorageConfig()
   if (!config) return null
 
   try {
-    const { renderPdfFirstPageJpeg } = await import('@/lib/pdf-thumbnail')
-    const jpegBuffer = await renderPdfFirstPageJpeg(pdfBuffer)
     const key = `thumbnails/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`
     return await uploadBufferToS3(config, key, jpegBuffer, 'image/jpeg')
+  } catch (error) {
+    console.error('JPEG thumbnail upload failed:', error)
+    return null
+  }
+}
+
+export async function uploadPdfThumbnail(pdfBuffer: Buffer): Promise<string | null> {
+  try {
+    const { renderPdfFirstPageJpeg } = await import('@/lib/pdf-thumbnail')
+    const jpegBuffer = await renderPdfFirstPageJpeg(pdfBuffer)
+    return uploadJpegThumbnail(jpegBuffer)
   } catch (error) {
     console.error('PDF thumbnail upload failed:', error)
     return null

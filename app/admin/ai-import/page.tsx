@@ -101,8 +101,12 @@ function ResultCard({
       <div className="flex items-start gap-3">
         {/* Thumbnail or PDF icon */}
         <div className="flex h-14 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-700 bg-slate-800">
-          {item.thumbnailUrl ? (
-            <img src={item.thumbnailUrl} alt="" className="h-full w-full object-cover object-top" />
+          {(item.thumbnailUrl || (item.dbId && item.url)) ? (
+            <img
+              src={item.thumbnailUrl || `/api/materials/${item.dbId}/thumbnail`}
+              alt=""
+              className="h-full w-full object-cover object-top"
+            />
           ) : (
             <div className="flex flex-col items-center justify-center gap-0.5">
               <FileText className="h-4 w-4 text-slate-400" />
@@ -304,7 +308,10 @@ export default function AdminAiImportPage() {
         status: isDuplicate ? "duplicate" : "saved",
         url: item.url,
       })
-      setNotice(isDuplicate ? `Already in DB: "${item.title}"` : `Saved: "${item.title}"${savedThumb ? " — thumbnail generated ✓" : " (no thumbnail — S3 may not be configured)"}`)
+      setNotice(isDuplicate
+        ? `Already in DB: "${item.title}"`
+        : `Saved: "${item.title}"${savedThumb ? " — thumbnail generated ✓" : ` — no thumbnail (${data.thumbnailError || "S3 may not be configured"})`}`
+      )
     } catch (err: any) {
       setNotice(err.message || "Save failed.")
     } finally {

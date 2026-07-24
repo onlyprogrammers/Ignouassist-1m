@@ -4,6 +4,7 @@ import type React from "react"
 import { useState, useRef, useEffect } from "react"
 import { ChevronRight } from "lucide-react"
 import ProductCard from "./product-card"
+import { materialThumbnailSrc } from '@/lib/thumbnail-url'
 
 interface Assignment {
   id: string
@@ -146,7 +147,7 @@ function dbToAssignment(item: DbAssignment): Assignment {
     reviews: 0,
     downloads: 0,
     description: item.description || "",
-    image: item.thumbnail_url || item.preview_url || "/placeholder.svg",
+    image: materialThumbnailSrc(item) || '/placeholder.svg',
     category: "assignment",
     fileUrl: item.file_url,
   }

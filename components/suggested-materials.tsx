@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import ProductCard from '@/components/product-card'
+import { materialThumbnailSrc } from '@/lib/thumbnail-url'
 
 interface SuggestedMaterial {
   id: string
@@ -82,7 +83,7 @@ export default function SuggestedMaterials({
             reviews={material.review_count ?? 0}
             downloads={material.download_count ?? 0}
             description={material.description || 'Quick review material for exam preparation.'}
-            image={material.thumbnail_url || material.preview_url || '/placeholder.svg'}
+            image={materialThumbnailSrc(material) || '/placeholder.svg'}
             category={
               material.material_type === 'notes'
                 ? 'note'
