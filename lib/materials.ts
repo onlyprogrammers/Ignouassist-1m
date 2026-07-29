@@ -34,6 +34,11 @@ export async function getMaterialListings(
   limit = 60,
   summary = false,
 ) {
+  // Skip database queries during build time to prevent timeouts
+  if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NEXT_PHASE === 'phase-export') {
+    return []
+  }
+
   const params: QueryValue[] = []
   let where = status === 'all' ? 'where 1=1' : `where status = $${params.push(status)}`
 
