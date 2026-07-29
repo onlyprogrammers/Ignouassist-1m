@@ -8,6 +8,7 @@ import Link from "next/link"
 import { getMaterialListings } from "@/lib/materials"
 import Footer from "@/components/ui/footer"
 import { getMaterialPath } from "@/lib/seo"
+import { materialThumbnailSrc } from "@/lib/thumbnail-url"
 
 export async function generateMetadata({ params }: { params: Promise<{ program: string }> }): Promise<Metadata> {
   const { program } = await params
@@ -122,12 +123,14 @@ export default async function AssignmentCategoryPage({ params }: { params: Promi
                     <span className="text-xs text-gray-400">{items.length} assignment{items.length !== 1 ? 's' : ''}</span>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {items.map((assignment: any) => (
+                    {items.map((assignment: any) => {
+                      const thumbnailSrc = materialThumbnailSrc(assignment)
+                      return (
                       <article key={assignment.id} className="rounded-xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition overflow-hidden">
-                        {(assignment.thumbnail_url || assignment.preview_url) && (
+                        {thumbnailSrc && (
                           <div className="relative h-36 overflow-hidden bg-gray-100">
                             <img
-                              src={assignment.thumbnail_url || assignment.preview_url || ''}
+                              src={thumbnailSrc}
                               alt={assignment.title}
                               className="w-full h-full object-cover"
                             />
@@ -141,7 +144,7 @@ export default async function AssignmentCategoryPage({ params }: { params: Promi
                         )}
                         <div className="p-4">
                           <div className="mb-2 flex flex-wrap gap-1.5 text-xs">
-                            {!assignment.thumbnail_url && !assignment.preview_url && (
+                            {!thumbnailSrc && (
                               <span className="rounded-md bg-fuchsia-50 px-2 py-1 text-fuchsia-700 font-medium">{assignment.material_type}</span>
                             )}
                             {assignment.programme && <span className="rounded-md bg-gray-100 px-2 py-1 text-gray-600">{assignment.programme}</span>}
@@ -191,7 +194,8 @@ export default async function AssignmentCategoryPage({ params }: { params: Promi
                           </div>
                         </div>
                       </article>
-                    ))}
+                      )
+                    })}
                   </div>
                 </div>
               ))}

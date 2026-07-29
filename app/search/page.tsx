@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { searchMaterialListings } from "@/lib/materials"
 import { getAllProgrammes } from "@/lib/programmes"
+import { materialThumbnailSrc } from "@/lib/thumbnail-url"
 
 export const metadata: Metadata = {
   title: "Search IGNOU Materials - Notes, Assignments & Papers",
@@ -274,7 +275,7 @@ function MaterialGrid({
           reviews={0}
           downloads={0}
           description={item.description || ""}
-          image={item.thumbnail_url || item.preview_url || "/placeholder.svg?height=200&width=300"}
+          image={materialThumbnailSrc(item) || "/placeholder.svg?height=200&width=300"}
           category={category}
           fileUrl={item.file_url}
         />

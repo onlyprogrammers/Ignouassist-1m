@@ -7,6 +7,7 @@ import {
   ShieldCheck, Download, Eye, ShoppingCart,
 } from "lucide-react"
 import { getMaterialPath } from "@/lib/seo"
+import { materialThumbnailSrc } from "@/lib/thumbnail-url"
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
 interface Subject {
@@ -108,14 +109,15 @@ function SubjectCard({
 function MaterialCard({ material }: { material: DbMaterialRow }) {
   const isFree = material.price_paise === 0
   const href = getMaterialPath(material)
+  const thumbnailSrc = materialThumbnailSrc(material)
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
       {/* Thumbnail */}
       <Link href={href} className="relative block h-24 shrink-0 overflow-hidden bg-slate-50">
-        {material.thumbnail_url || material.preview_url ? (
+        {thumbnailSrc ? (
           <img
-            src={material.thumbnail_url || material.preview_url || ""}
+            src={thumbnailSrc}
             alt={material.title}
             className="h-full w-full object-cover object-top transition group-hover:scale-105"
           />

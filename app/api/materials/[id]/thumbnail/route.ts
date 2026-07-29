@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { queryOptional } from '@/lib/db'
 import { generateThumbnailJpeg, persistMaterialThumbnail } from '@/lib/material-thumbnail'
 import { uploadJpegThumbnail } from '@/lib/s3-storage'
+import { isLikelyImageUrl } from '@/lib/thumbnail-url'
 
 export const runtime = 'nodejs'
 export const maxDuration = 30
@@ -29,7 +30,9 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: 'Material not found' }, { status: 404 })
   }
 
-  const stored = material.thumbnail_url || material.preview_url
+  const stored = material.thumbnail_url || (
+    material.preview_url && isLikelyImageUrl(material.preview_url) ? material.preview_url : null
+  )
   if (stored) {
     return NextResponse.redirect(stored, 302)
   }
@@ -68,9 +71,6 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
       return NextResponse.redirect(persisted.thumbnailUrl, 302)
     }
 
-    return NextResponse.json(
-      { error: persisted.error || 'Thumbnail generation failed' },
-      { status: 502 },
-    )
+    return NextResponse.redirect(new URL('/placeholder.jpg', _request.url), 302)
   }
 }

@@ -7,6 +7,7 @@ import { SlidingNavbar } from "@/components/sliding-navbar"
 import ProductCard from "@/components/product-card"
 import Link from "next/link"
 import { getMaterialListings } from "@/lib/materials"
+import { materialThumbnailSrc } from "@/lib/thumbnail-url"
 
 type MaterialRow = Awaited<ReturnType<typeof getMaterialListings>>[number]
 
@@ -226,7 +227,7 @@ export default async function SemesterNotesPage({
                 reviews={0}
                 downloads={0}
                 description={note.description || ''}
-                image={note.thumbnail_url || note.preview_url || "/placeholder.svg?height=200&width=300"}
+                image={materialThumbnailSrc(note) || "/placeholder.svg?height=200&width=300"}
                 category="note"
                 fileUrl={note.file_url}
               />

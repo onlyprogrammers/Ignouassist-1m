@@ -9,6 +9,7 @@ import {
 } from "@/lib/materials"
 import AssignmentsProgramClient from "./client"
 import { getMaterialPath } from "@/lib/seo"
+import { materialThumbnailSrc } from "@/lib/thumbnail-url"
 
 type MaterialRow = Awaited<ReturnType<typeof getMaterialListings>>[number]
 
@@ -106,7 +107,7 @@ export default async function ProgramPage({
                     className="block h-32 overflow-hidden bg-gray-50"
                   >
                     <img
-                      src={a.thumbnail_url || a.preview_url || "/placeholder.svg"}
+                      src={materialThumbnailSrc(a) || "/placeholder.svg"}
                       alt={a.title}
                       className="h-full w-full object-cover transition hover:scale-105"
                     />

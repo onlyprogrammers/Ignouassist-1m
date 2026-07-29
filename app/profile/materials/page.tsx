@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { materialThumbnailSrc } from "@/lib/thumbnail-url"
 
 type Material = {
   id: string
@@ -10,6 +11,7 @@ type Material = {
   status: string
   material_type: string
   price_paise: number
+  file_url?: string | null
   preview_url?: string | null
   thumbnail_url?: string | null
 }
@@ -34,7 +36,7 @@ export default function ProfileMaterialsPage() {
           <div key={m.id} className="rounded-lg border p-3">
             <div className="flex gap-3">
               <img
-                src={m.thumbnail_url || m.preview_url || "/placeholder.svg"}
+                src={materialThumbnailSrc(m) || "/placeholder.svg"}
                 alt={`${m.title} thumbnail`}
                 className="h-14 w-14 rounded-md border object-cover"
               />

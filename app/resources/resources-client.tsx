@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { getMaterialPath } from '@/lib/seo'
 import MaterialShowcase from '@/components/material-showcase'
+import { materialThumbnailSrc } from '@/lib/thumbnail-url'
 
 type Material = {
   id: string
@@ -392,14 +393,16 @@ export default function ResourcesClient() {
                   <div className="flex-1 h-px bg-gray-200" />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {items.map((m) => (
+                  {items.map((m) => {
+                    const thumbnailSrc = materialThumbnailSrc(m)
+                    return (
                     <article
                       key={m.id}
                       className={`rounded-xl border shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5 overflow-hidden ${typeCardColor(m.material_type)}`}
                     >
-                      {(m.thumbnail_url || m.preview_url) && (
+                      {thumbnailSrc && (
                         <div className="relative h-32 overflow-hidden bg-gray-100">
-                          <img src={m.thumbnail_url || m.preview_url || ''} alt={m.title} className="w-full h-full object-cover" />
+                          <img src={thumbnailSrc} alt={m.title} className="w-full h-full object-cover" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                           <div className="absolute bottom-2 left-2 flex gap-1.5">
                             <span className={`text-[10px] font-semibold rounded-full px-2 py-0.5 ${typeBadge(m.material_type)}`}>
@@ -414,7 +417,7 @@ export default function ResourcesClient() {
                         </div>
                       )}
                       <div className="p-3">
-                        {!m.thumbnail_url && !m.preview_url && (
+                        {!thumbnailSrc && (
                           <div className="flex items-center gap-2 mb-2">
                             <div className={`shrink-0 h-8 w-8 rounded-lg flex items-center justify-center ${typeIconBg(m.material_type)}`}>
                               <TypeIcon type={m.material_type} className="h-4 w-4" />
@@ -473,7 +476,8 @@ export default function ResourcesClient() {
                         </div>
                       </div>
                     </article>
-                  ))}
+                    )
+                  })}
                 </div>
               </div>
             ))}

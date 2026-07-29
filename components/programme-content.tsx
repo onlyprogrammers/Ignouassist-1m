@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
 import { getMaterialPath } from '@/lib/seo'
+import { materialThumbnailSrc } from '@/lib/thumbnail-url'
 
 type Material = {
   id: string
@@ -71,7 +72,7 @@ export function ProgrammeContent({ materialType, heading }: Props) {
             <div key={m.id} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2">
               <Link href={getMaterialPath(m)} className="block overflow-hidden rounded-lg border border-gray-100 bg-gray-50">
                 <img
-                  src={m.thumbnail_url || m.preview_url || "/placeholder.svg"}
+                  src={materialThumbnailSrc(m) || "/placeholder.svg"}
                   alt={`${m.title} thumbnail`}
                   className="h-28 w-full object-cover"
                 />

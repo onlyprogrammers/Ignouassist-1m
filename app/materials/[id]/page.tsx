@@ -25,6 +25,7 @@ import { PaymentDownloads } from "@/components/payment-downloads"
 import Footer from "@/components/ui/footer"
 import { getMaterialById, getMaterialListings } from "@/lib/materials"
 import { absoluteUrl, getMaterialCanonicalPath, getMaterialDescription, getMaterialPath, getMaterialSlug } from "@/lib/seo"
+import { materialThumbnailSrc } from "@/lib/thumbnail-url"
 
 type PageProps = {
   params: Promise<{ id: string }>
@@ -47,6 +48,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 
   const description = getMaterialDescription(material)
   const canonical = getMaterialCanonicalPath(material)
+  const socialImage = materialThumbnailSrc(material)
 
   return {
     title: `${material.title} | IGNOU ${material.material_type}`,
@@ -67,15 +69,15 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       description,
       type: "article",
       url: absoluteUrl(canonical),
-      images: material.thumbnail_url || material.preview_url
-        ? [{ url: material.thumbnail_url || material.preview_url || "", alt: material.title }]
+      images: socialImage
+        ? [{ url: socialImage, alt: material.title }]
         : undefined,
     },
     twitter: {
       card: "summary_large_image",
       title: material.title,
       description,
-      images: material.thumbnail_url || material.preview_url ? [material.thumbnail_url || material.preview_url || ""] : undefined,
+      images: socialImage ? [socialImage] : undefined,
     },
   }
 }
@@ -113,7 +115,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
   const printedPrice = Math.max(229, Math.ceil(price * 2.6))
   const printedOriginalPrice = Math.max(349, printedPrice + 120)
   const isFree = material.price_paise <= 0
-  const coverImage = material.thumbnail_url || material.preview_url || "/placeholder.jpg"
+  const coverImage = materialThumbnailSrc(material) || "/placeholder.jpg"
   const rating = material.rating ? material.rating.toFixed(1) : "4.6"
   const reviewCount = material.review_count || 128
   const boughtCount = Math.max(325, material.download_count || 0)
@@ -437,7 +439,7 @@ function CompactRail({ title, href, materials }: { title: string; href: string; 
       <div className="grid gap-3 lg:grid-cols-5">
         {materials.map((item) => (
           <Link key={item.id} href={getMaterialPath(item)} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition hover:border-blue-200 hover:shadow-md lg:block">
-            <img src={item.thumbnail_url || item.preview_url || "/placeholder.jpg"} alt="" className="h-20 w-14 rounded object-cover lg:hidden" />
+            <img src={materialThumbnailSrc(item) || "/placeholder.jpg"} alt="" className="h-20 w-14 rounded object-cover lg:hidden" />
             <div>
               <Badge className="mb-1 rounded bg-blue-600 px-1.5 py-0.5 text-[10px] text-white">New</Badge>
               <h3 className="line-clamp-1 text-sm font-bold text-slate-900">{item.course_code || item.title}</h3>
@@ -455,10 +457,11 @@ function CompactRail({ title, href, materials }: { title: string; href: string; 
 function RailCard({ material }: { material: RailMaterial }) {
   const price = material.price_paise / 100
   const original = Math.max(Math.ceil(price * 1.67), price + 60)
+  const thumbnailSrc = materialThumbnailSrc(material) || "/placeholder.jpg"
   return (
     <Link href={getMaterialPath(material)} className="group block rounded-lg border border-slate-200 bg-white p-3 transition hover:border-blue-200 hover:shadow-md">
       <div className="relative mx-auto aspect-[4/3] w-full max-w-[190px] overflow-hidden rounded bg-slate-100">
-        <img src={material.thumbnail_url || material.preview_url || "/placeholder.jpg"} alt={material.title} className="h-full w-full object-cover transition group-hover:scale-105" />
+        <img src={thumbnailSrc} alt={material.title} className="h-full w-full object-cover transition group-hover:scale-105" />
       </div>
       <h3 className="mt-3 line-clamp-1 text-sm font-bold text-slate-950">{material.course_code || material.title}</h3>
       <p className="line-clamp-1 text-sm text-slate-700">{cleanTitle(material.title, material.course_code)}</p>

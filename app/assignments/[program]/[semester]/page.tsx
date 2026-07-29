@@ -7,6 +7,7 @@ import { SlidingNavbar } from "@/components/sliding-navbar"
 import ProductCard from "@/components/product-card"
 import Link from "next/link"
 import { getMaterialListings } from "@/lib/materials"
+import { materialThumbnailSrc } from "@/lib/thumbnail-url"
 
 type MaterialRow = Awaited<ReturnType<typeof getMaterialListings>>[number]
 
@@ -230,7 +231,7 @@ export default async function SemesterAssignmentsPage({
                 reviews={0}
                 downloads={0}
                 description={assignment.description ?? ''}
-                image={assignment.thumbnail_url || assignment.preview_url || '/placeholder.svg'}
+                image={materialThumbnailSrc(assignment) || '/placeholder.svg'}
                 category="assignment"
                 fileUrl={assignment.file_url}
               />

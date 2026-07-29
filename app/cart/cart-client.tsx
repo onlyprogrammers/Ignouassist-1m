@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { CheckoutButton, CartMaterial, clearCart, readCart, removeFromCart, writeCart } from "@/components/material-actions"
 import { PaymentDownloads } from "@/components/payment-downloads"
 import { getMaterialPath } from "@/lib/seo"
+import { materialThumbnailSrc } from "@/lib/thumbnail-url"
 
 type DbMaterial = {
   id: string
@@ -63,7 +64,7 @@ export default function CartClient() {
         materialType: dbItem?.material_type ?? item.materialType,
         pricePaise: dbItem?.price_paise ?? item.pricePaise,
         fileUrl: dbItem?.file_url,
-        image: dbItem?.thumbnail_url ?? dbItem?.preview_url ?? item.image,
+        image: dbItem ? materialThumbnailSrc(dbItem) || item.image : item.image,
       }
     })
   }, [items, resolved])

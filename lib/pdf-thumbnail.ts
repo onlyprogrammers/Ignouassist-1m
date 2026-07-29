@@ -74,6 +74,35 @@ export async function renderPdfFirstPageJpeg(
 
   // Dynamic imports keep these heavy native modules out of the client bundle
   const { createCanvas } = await import('@napi-rs/canvas')
+  class NapiCanvasFactory {
+    create(width: number, height: number) {
+      if (width <= 0 || height <= 0) {
+        throw new Error('Invalid canvas size')
+      }
+
+      const canvas = createCanvas(width, height)
+      const context = canvas.getContext('2d')
+      if (!context) {
+        throw new Error('Could not create canvas 2D context')
+      }
+
+      return { canvas, context }
+    }
+
+    reset(canvasAndContext: ReturnType<NapiCanvasFactory['create']>, width: number, height: number) {
+      if (width <= 0 || height <= 0) {
+        throw new Error('Invalid canvas size')
+      }
+
+      canvasAndContext.canvas.width = width
+      canvasAndContext.canvas.height = height
+    }
+
+    destroy(canvasAndContext: ReturnType<NapiCanvasFactory['create']>) {
+      canvasAndContext.canvas.width = 0
+      canvasAndContext.canvas.height = 0
+    }
+  }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const pdfjsLib: any = await import('pdfjs-dist/build/pdf.mjs')
 
@@ -84,11 +113,12 @@ export async function renderPdfFirstPageJpeg(
 
   let lastError: unknown
   for (const workerSrc of WORKER_URLS) {
-    // MUST be set before getDocument — pdfjs 4.x throws if this is empty
+    // MUST be set before getDocument - pdfjs 4.x throws if this is empty
     pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc
 
     try {
       const loadingTask = pdfjsLib.getDocument({
+        canvasFactory: new NapiCanvasFactory(),
         data: new Uint8Array(pdfBuffer),
         useWorkerFetch: false,
         isEvalSupported: false,

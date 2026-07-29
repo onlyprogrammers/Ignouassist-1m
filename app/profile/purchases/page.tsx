@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Download } from "lucide-react"
+import { materialThumbnailSrc } from "@/lib/thumbnail-url"
 
 type Purchase = {
   id: string
@@ -36,7 +37,7 @@ export default function PurchasesPage() {
           <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
             <div className="flex min-w-0 items-center gap-3">
               <img
-                src={item.thumbnail_url || item.preview_url || "/placeholder.svg"}
+                src={materialThumbnailSrc({ id: item.material_id || item.id, thumbnail_url: item.thumbnail_url, preview_url: item.preview_url, file_url: item.file_url }) || "/placeholder.svg"}
                 alt={`${item.title || "Material"} thumbnail`}
                 className="h-12 w-12 rounded-md border object-cover"
               />
