@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import type { ReactElement, ReactNode } from "react"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
+
+export const maxDuration = 60 // Allow up to 60 seconds for metadata generation
 import {
   BookOpen,
   CheckCircle,
