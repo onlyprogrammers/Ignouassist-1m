@@ -36,7 +36,10 @@ export type DbMaterial = {
 
 const DEFAULT_RDS_HOST = 'database-1.c3qckuwyatfg.ap-south-1.rds.amazonaws.com'
 const DEFAULT_RDS_REGION = 'ap-south-1'
-const DEFAULT_QUERY_TIMEOUT_MS = Number(process.env.PG_QUERY_TIMEOUT_MS || 8000)
+const DEFAULT_QUERY_TIMEOUT_MS = Number(process.env.PG_QUERY_TIMEOUT_MS || 30000)
+const DEFAULT_IDLE_TIMEOUT_MS = Number(process.env.PG_IDLE_TIMEOUT_MS || 60000)
+const DEFAULT_POOL_MAX = Number(process.env.PG_POOL_MAX || 20)
+const DEFAULT_POOL_MIN = Number(process.env.PG_POOL_MIN || 2)
 
 const globalForDb = globalThis as typeof globalThis & {
   pgPool?: Pool
@@ -72,9 +75,11 @@ async function buildPoolConfig() {
     return {
       connectionString: process.env.DATABASE_URL,
       ssl,
-      max: Number(process.env.PG_POOL_MAX || 5),
-      idleTimeoutMillis: 30_000,
+      max: DEFAULT_POOL_MAX,
+      min: DEFAULT_POOL_MIN,
+      idleTimeoutMillis: DEFAULT_IDLE_TIMEOUT_MS,
       connectionTimeoutMillis: DEFAULT_QUERY_TIMEOUT_MS,
+      statement_timeout: DEFAULT_QUERY_TIMEOUT_MS,
     }
   }
 
@@ -100,9 +105,11 @@ async function buildPoolConfig() {
     user,
     password,
     ssl,
-    max: Number(process.env.PG_POOL_MAX || 5),
-    idleTimeoutMillis: 30_000,
+    max: DEFAULT_POOL_MAX,
+    min: DEFAULT_POOL_MIN,
+    idleTimeoutMillis: DEFAULT_IDLE_TIMEOUT_MS,
     connectionTimeoutMillis: DEFAULT_QUERY_TIMEOUT_MS,
+    statement_timeout: DEFAULT_QUERY_TIMEOUT_MS,
   }
 }
 
@@ -114,6 +121,18 @@ export async function getPool(): Promise<Pool> {
   if (!globalForDb.pgPool) {
     const { Pool } = require('pg') as typeof import('pg')
     globalForDb.pgPool = new Pool(await buildPoolConfig())
+    
+    // Run migrations only once during initialization
+    if (!globalForDb.dbMigrationsDone) {
+      const client = await globalForDb.pgPool.connect()
+      try {
+        await runMigrations(client)
+      } catch (error) {
+        console.error('Initial migrations failed:', error)
+      } finally {
+        client.release()
+      }
+    }
   }
 
   return globalForDb.pgPool
@@ -341,7 +360,6 @@ export async function query<T = Record<string, unknown>>(sql: string, params: Qu
   const pool = await getPool()
   const client = await pool.connect()
   try {
-    await runMigrations(client)
     return (await client.query(sql, params)) as QueryResult<T>
   } finally {
     client.release()
