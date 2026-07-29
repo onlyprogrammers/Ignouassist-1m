@@ -1,39 +1,32 @@
-import fs from 'fs'
 import path from 'path'
+import { createRequire } from 'module'
 import { pathToFileURL } from 'url'
 import sharp from 'sharp'
+
+const require = createRequire(import.meta.url)
+
+const WORKER_MODULE_CANDIDATES = [
+  'pdfjs-dist/build/pdf.worker.min.mjs',
+  'pdfjs-dist/build/pdf.worker.mjs',
+]
 
 /**
  * Resolve one or more pdf.js worker URLs.
  *
  * The worker MUST be supplied as a URL string for pdfjs 4.x. In Next.js app routes,
- * a local file:// URL can fail during dynamic import inside the server bundle, so we
- * prefer a data: URL generated from the installed worker module and allow an override.
+ * a file:// URL is the most reliable fallback because it avoids the app-route module
+ * resolution edge cases that can occur with bare relative paths.
  */
 function getPdfjsWorkerUrls(): string[] {
   const configuredWorkerSrc = process.env.PDFJS_WORKER_SRC?.trim()
   const urls = [configuredWorkerSrc].filter(Boolean) as string[]
 
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const resolvedWorkerPath = require.resolve('pdfjs-dist/build/pdf.worker.min.mjs') as string
-    const workerSource = fs.readFileSync(resolvedWorkerPath, 'utf8')
-    urls.push(`data:text/javascript;base64,${Buffer.from(workerSource).toString('base64')}`)
-  } catch {
+  for (const moduleName of WORKER_MODULE_CANDIDATES) {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const resolvedWorkerPath = require.resolve('pdfjs-dist/build/pdf.worker.min.mjs') as string
+      const resolvedWorkerPath = require.resolve(moduleName) as string
       urls.push(pathToFileURL(resolvedWorkerPath).href)
     } catch {
-      // Fallback to the package directory if the worker cannot be read directly.
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        const pkgPath = require.resolve('pdfjs-dist/package.json') as string
-        const workerPath = path.join(path.dirname(pkgPath), 'build', 'pdf.worker.min.mjs')
-        urls.push(pathToFileURL(workerPath).href)
-      } catch {
-        // Ignore and let pdf.js surface a more specific error.
-      }
+      // Ignore unsupported candidates and fall back to the next one.
     }
   }
 
@@ -42,20 +35,26 @@ function getPdfjsWorkerUrls(): string[] {
 
 const WORKER_URLS = getPdfjsWorkerUrls()
 
-async function registerPdfjsWorkerHandler(): Promise<string | null> {
+async function registerPdfjsWorkerHandler(pdfjsLib: { GlobalWorkerOptions?: { workerSrc?: string } }): Promise<string | null> {
   if ((globalThis as typeof globalThis & { pdfjsWorker?: { WorkerMessageHandler?: unknown } }).pdfjsWorker?.WorkerMessageHandler) {
     return null
   }
 
-  for (const workerSrc of WORKER_URLS) {
+  for (const moduleName of WORKER_MODULE_CANDIDATES) {
     try {
-      const pdfWorkerModule = await import(workerSrc)
+      const pdfWorkerModule = await import(moduleName)
       const workerMessageHandler = (pdfWorkerModule as { WorkerMessageHandler?: unknown }).WorkerMessageHandler
       if (workerMessageHandler) {
         ;(globalThis as typeof globalThis & { pdfjsWorker?: { WorkerMessageHandler?: unknown } }).pdfjsWorker = {
           WorkerMessageHandler: workerMessageHandler,
         }
-        return workerSrc
+
+        const matchingWorkerUrl = WORKER_URLS.find((workerUrl) => workerUrl.includes(path.basename(moduleName)))
+        if (matchingWorkerUrl && pdfjsLib.GlobalWorkerOptions) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = matchingWorkerUrl
+        }
+
+        return matchingWorkerUrl ?? null
       }
     } catch {
       // Keep trying the next worker source.
@@ -78,7 +77,7 @@ export async function renderPdfFirstPageJpeg(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const pdfjsLib: any = await import('pdfjs-dist/build/pdf.mjs')
 
-  const registeredWorkerSrc = await registerPdfjsWorkerHandler()
+  const registeredWorkerSrc = await registerPdfjsWorkerHandler(pdfjsLib)
   if (registeredWorkerSrc) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = registeredWorkerSrc
   }

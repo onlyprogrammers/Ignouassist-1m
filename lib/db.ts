@@ -119,9 +119,22 @@ export async function getPool(): Promise<Pool> {
   return globalForDb.pgPool
 }
 
+function loadSchemaSql() {
+  const schemaPath = path.join(process.cwd(), 'db', 'schema.sql')
+  return fs.readFileSync(schemaPath, 'utf8')
+}
+
 async function runMigrations(client: PoolClient) {
   if (globalForDb.dbMigrationsDone) return
-  globalForDb.dbMigrationsDone = true
+
+  const schemaSql = loadSchemaSql()
+
+  try {
+    await client.query(schemaSql)
+    console.log('Database schema initialized from db/schema.sql')
+  } catch (error) {
+    console.error('Database schema initialization from db/schema.sql failed:', error)
+  }
 
   const statements = [
     `alter table users alter column password_hash drop not null`,
@@ -320,6 +333,8 @@ async function runMigrations(client: PoolClient) {
       console.error('Database migration skipped:', error)
     }
   }
+
+  globalForDb.dbMigrationsDone = true
 }
 
 export async function query<T = Record<string, unknown>>(sql: string, params: QueryValue[] = []) {

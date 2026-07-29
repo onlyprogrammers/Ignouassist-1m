@@ -79,6 +79,26 @@ async function getRdsAuthToken({ region, host, port, user }) {
 }
 
 async function main() {
+  const ssl = getSslConfig()
+
+  if (process.env.DATABASE_URL) {
+    const client = new Client({
+      connectionString: process.env.DATABASE_URL,
+      ssl,
+    })
+
+    const schema = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8')
+
+    await client.connect()
+    try {
+      await client.query(schema)
+      console.log('Database schema is ready.')
+    } finally {
+      await client.end()
+    }
+    return
+  }
+
   const region = process.env.AWS_REGION || process.env.RDS_REGION || DEFAULT_RDS_REGION
   const host = process.env.RDS_HOST || process.env.PGHOST || DEFAULT_RDS_HOST
   const user = process.env.RDS_USER || process.env.PGUSER || 'postgres'
@@ -100,7 +120,7 @@ async function main() {
     database,
     user,
     password,
-    ssl: getSslConfig(),
+    ssl,
   })
 
   const schema = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8')
