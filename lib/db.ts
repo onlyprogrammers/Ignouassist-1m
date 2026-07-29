@@ -36,11 +36,16 @@ export type DbMaterial = {
 
 const DEFAULT_RDS_HOST = 'database-1.c3qckuwyatfg.ap-south-1.rds.amazonaws.com'
 const DEFAULT_RDS_REGION = 'ap-south-1'
-const DEFAULT_QUERY_TIMEOUT_MS = Number(process.env.PG_QUERY_TIMEOUT_MS || 8000)
+const DEFAULT_QUERY_TIMEOUT_MS = Number(process.env.PG_QUERY_TIMEOUT_MS || 30000)
+const DEFAULT_IDLE_TIMEOUT_MS = Number(process.env.PG_IDLE_TIMEOUT_MS || 60000)
+const DEFAULT_POOL_MAX = Number(process.env.PG_POOL_MAX || 20)
+const DEFAULT_POOL_MIN = Number(process.env.PG_POOL_MIN || 2)
 
 const globalForDb = globalThis as typeof globalThis & {
   pgPool?: Pool
   dbMigrationsDone?: boolean
+  lastConnectionFailure?: number
+  failureCount?: number
 }
 
 export function isDbEnabled() {
@@ -72,9 +77,11 @@ async function buildPoolConfig() {
     return {
       connectionString: process.env.DATABASE_URL,
       ssl,
-      max: Number(process.env.PG_POOL_MAX || 5),
-      idleTimeoutMillis: 30_000,
+      max: DEFAULT_POOL_MAX,
+      min: DEFAULT_POOL_MIN,
+      idleTimeoutMillis: DEFAULT_IDLE_TIMEOUT_MS,
       connectionTimeoutMillis: DEFAULT_QUERY_TIMEOUT_MS,
+      statement_timeout: DEFAULT_QUERY_TIMEOUT_MS,
     }
   }
 
@@ -100,9 +107,11 @@ async function buildPoolConfig() {
     user,
     password,
     ssl,
-    max: Number(process.env.PG_POOL_MAX || 5),
-    idleTimeoutMillis: 30_000,
+    max: DEFAULT_POOL_MAX,
+    min: DEFAULT_POOL_MIN,
+    idleTimeoutMillis: DEFAULT_IDLE_TIMEOUT_MS,
     connectionTimeoutMillis: DEFAULT_QUERY_TIMEOUT_MS,
+    statement_timeout: DEFAULT_QUERY_TIMEOUT_MS,
   }
 }
 
@@ -112,11 +121,97 @@ export async function getPool(): Promise<Pool> {
   }
 
   if (!globalForDb.pgPool) {
-    const { Pool } = require('pg') as typeof import('pg')
-    globalForDb.pgPool = new Pool(await buildPoolConfig())
+    try {
+      const { Pool } = require('pg') as typeof import('pg')
+      const poolConfig = await buildPoolConfig()
+      globalForDb.pgPool = new Pool(poolConfig)
+      
+      // Set up error handlers for connection issues
+      globalForDb.pgPool.on('error', (err: Error) => {
+        console.error('[db] Unexpected pool error:', err)
+      })
+      
+      // Run migrations asynchronously in the background (non-blocking) - but only at runtime, not during build
+      if (!globalForDb.dbMigrationsDone && !isBuildPhase()) {
+        // Fire and forget - don't await, don't block pool initialization
+        runMigrationsInBackground().catch((err) => {
+          console.error('[db] Background migrations failed:', err)
+        })
+      }
+    } catch (err) {
+      console.error('[db] Failed to initialize pool:', err)
+      // During build, if we can't connect, that's okay - just skip
+      if (isBuildPhase()) {
+        console.warn('[db] Skipping pool initialization during build phase')
+        // Return a dummy pool-like object that will handle queries gracefully
+        globalForDb.pgPool = {
+          connect: async () => {
+            throw new Error('Database not available during build')
+          },
+          query: async () => {
+            throw new Error('Database not available during build')
+          },
+        } as any
+      } else {
+        throw err
+      }
+    }
   }
 
   return globalForDb.pgPool
+}
+
+async function runMigrationsInBackground() {
+  // Give the pool a moment to initialize
+  await new Promise(resolve => setTimeout(resolve, 100))
+  
+  if (globalForDb.dbMigrationsDone) return
+  
+  try {
+    const pool = globalForDb.pgPool
+    if (!pool) return
+    
+    const client = await pool.connect()
+    try {
+      await runMigrations(client)
+    } finally {
+      client.release()
+    }
+  } catch (error) {
+    console.error('[db] Background migrations error:', error)
+  }
+}
+
+function trackConnectionFailure() {
+  globalForDb.failureCount = (globalForDb.failureCount || 0) + 1
+  globalForDb.lastConnectionFailure = Date.now()
+}
+
+function resetConnectionFailures() {
+  globalForDb.failureCount = 0
+  globalForDb.lastConnectionFailure = undefined
+}
+
+function isBuildPhase(): boolean {
+  // Check if we're in Next.js build phase (Vercel builds, `next build`, etc.)
+  return (
+    process.env.NEXT_PHASE === 'phase-production-build' ||
+    process.env.NEXT_PHASE === 'phase-export' ||
+    process.env.NEXT_PHASE === 'phase-development' && process.env.npm_lifecycle_event === 'build'
+  )
+}
+
+function isPoolHealthy(): boolean {
+  const now = Date.now()
+  const lastFailure = globalForDb.lastConnectionFailure
+  const failureCount = globalForDb.failureCount || 0
+  
+  // If more than 5 failures in the last 10 seconds, pool is unhealthy
+  if (failureCount > 5 && lastFailure && (now - lastFailure) < 10000) {
+    return false
+  }
+  
+  return true
 }
 
 function loadSchemaSql() {
@@ -337,15 +432,62 @@ async function runMigrations(client: PoolClient) {
   globalForDb.dbMigrationsDone = true
 }
 
+const QUERY_RETRY_ATTEMPTS = 3
+const QUERY_RETRY_DELAY_MS = 100
+
 export async function query<T = Record<string, unknown>>(sql: string, params: QueryValue[] = []) {
-  const pool = await getPool()
-  const client = await pool.connect()
-  try {
-    await runMigrations(client)
-    return (await client.query(sql, params)) as QueryResult<T>
-  } finally {
-    client.release()
+  let lastError: Error | null = null
+  
+  for (let attempt = 1; attempt <= QUERY_RETRY_ATTEMPTS; attempt++) {
+    const pool = await getPool()
+    let client
+    
+    try {
+      client = await pool.connect()
+      const result = (await client.query(sql, params)) as QueryResult<T>
+      // Success - reset failure counter
+      resetConnectionFailures()
+      return result
+    } catch (error) {
+      lastError = error as Error
+      trackConnectionFailure()
+      
+      const errorMsg = String((error as Error)?.message || '')
+      console.error(`[db] Query attempt ${attempt}/${QUERY_RETRY_ATTEMPTS} failed:`, {
+        message: errorMsg,
+        sql: sql.substring(0, 100),
+      })
+      
+      // If it's a connection error and we have retries left, wait and retry
+      const isConnectionError = 
+        errorMsg.includes('timeout') || 
+        errorMsg.includes('terminated') || 
+        errorMsg.includes('ECONNREFUSED') ||
+        errorMsg.includes('ENOTFOUND')
+      
+      if (isConnectionError && attempt < QUERY_RETRY_ATTEMPTS) {
+        // Exponential backoff: 100ms, 200ms, 400ms
+        const delay = QUERY_RETRY_DELAY_MS * Math.pow(2, attempt - 1)
+        await new Promise(resolve => setTimeout(resolve, delay))
+        continue
+      }
+      
+      // For non-connection errors or last attempt, throw immediately
+      if (!isConnectionError) {
+        throw error
+      }
+    } finally {
+      if (client) {
+        try {
+          client.release()
+        } catch (e) {
+          console.error('[db] Error releasing client:', e)
+        }
+      }
+    }
   }
+  
+  throw lastError || new Error('Query failed after retries')
 }
 
 export async function queryOptional<T = Record<string, unknown>>(sql: string, params: QueryValue[] = []) {
@@ -356,7 +498,16 @@ export async function queryOptional<T = Record<string, unknown>>(sql: string, pa
   try {
     return await query<T>(sql, params)
   } catch (error) {
-    console.error('Database query failed:', error)
+    // Log but don't throw - this is an optional query
+    const errorMsg = String((error as Error)?.message || '')
+    if (errorMsg.includes('timeout') || errorMsg.includes('terminated')) {
+      console.warn('[db] Optional query connection failed (will retry on next attempt):', {
+        message: errorMsg,
+        sql: (typeof sql === 'string' ? sql.substring(0, 100) : 'unknown'),
+      })
+    } else {
+      console.error('[db] Optional query failed:', error)
+    }
     return null
   }
 }

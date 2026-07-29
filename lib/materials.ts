@@ -34,6 +34,11 @@ export async function getMaterialListings(
   limit = 60,
   summary = false,
 ) {
+  // Skip database queries during build time to prevent timeouts
+  if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NEXT_PHASE === 'phase-export') {
+    return []
+  }
+
   const params: QueryValue[] = []
   let where = status === 'all' ? 'where 1=1' : `where status = $${params.push(status)}`
 
@@ -123,6 +128,11 @@ export async function getMaterialsByIds(ids: string[], status = 'approved') {
 }
 
 export async function getMaterialCountsByProgramme(programme: string, materialType?: string) {
+  // Skip database queries during build time to prevent timeouts
+  if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NEXT_PHASE === 'phase-export') {
+    return []
+  }
+
   const params: QueryValue[] = ['approved', programme.toUpperCase()]
   let typeFilter = ''
 
@@ -145,6 +155,12 @@ export async function getMaterialCountsByProgramme(programme: string, materialTy
 }
 
 export async function getDistinctProgrammes(materialType?: string) {
+  // Skip database queries during build time to prevent timeouts
+  // NEXT_PHASE is set by Next.js during build/export phases
+  if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NEXT_PHASE === 'phase-export') {
+    return []
+  }
+
   const params: QueryValue[] = ['approved']
   let typeFilter = ''
   if (materialType) {
@@ -248,6 +264,11 @@ export async function searchMaterialListings(query: string, options: MaterialSea
 }
 
 export async function getDistinctDbSemesters(programme: string, materialType?: string) {
+  // Skip database queries during build time to prevent timeouts
+  if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NEXT_PHASE === 'phase-export') {
+    return []
+  }
+
   const params: QueryValue[] = ['approved', programme.toUpperCase()]
   let typeFilter = ''
   if (materialType) {
@@ -265,6 +286,11 @@ export async function getDistinctDbSemesters(programme: string, materialType?: s
 }
 
 export async function getNullSemesterCourses(programme: string, materialType?: string) {
+  // Skip database queries during build time to prevent timeouts
+  if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NEXT_PHASE === 'phase-export') {
+    return []
+  }
+
   const params: QueryValue[] = ['approved', programme.toUpperCase()]
   let typeFilter = ''
   if (materialType) {

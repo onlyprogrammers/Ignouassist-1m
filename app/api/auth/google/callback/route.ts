@@ -59,6 +59,27 @@ async function verifyIdentity(idToken: string) {
   return identity
 }
 
+async function upsertGoogleUserWithRetry(identity: any, maxRetries: number = 3): Promise<any> {
+  let lastError: Error | null = null
+  
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      return await upsertGoogleUser(identity)
+    } catch (error) {
+      lastError = error as Error
+      console.error(`Google user upsert attempt ${attempt}/${maxRetries} failed:`, error)
+      
+      // Exponential backoff: 100ms, 300ms, 900ms
+      if (attempt < maxRetries) {
+        const delayMs = 100 * Math.pow(3, attempt - 1)
+        await new Promise(resolve => setTimeout(resolve, delayMs))
+      }
+    }
+  }
+  
+  throw lastError || new Error('Google account could not be saved after retries')
+}
+
 export async function GET(request: NextRequest) {
   try {
     const code = request.nextUrl.searchParams.get('code')
@@ -76,7 +97,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.redirect(new URL('/signin?error=google_email_unverified', request.url))
     }
 
-    const user = await upsertGoogleUser(identity)
+    const user = await upsertGoogleUserWithRetry(identity)
     if (!user) {
       throw new Error('Google account could not be saved')
     }

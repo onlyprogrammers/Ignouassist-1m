@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { queryOptional } from '@/lib/db'
 
 export const runtime = 'nodejs'
+export const maxDuration = 60 // Allow up to 60 seconds for this endpoint
 
 /**
  * GET /api/materials/ai-imported

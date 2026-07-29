@@ -3,6 +3,7 @@ import { createMaterialListing, getMaterialListings, getMaterialsByIds } from '@
 import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
 
 export const runtime = 'nodejs'
+export const maxDuration = 60 // Allow up to 60 seconds for this endpoint
 
 export async function GET(request: NextRequest) {
   const requestedType = request.nextUrl.searchParams.get('type') || undefined
