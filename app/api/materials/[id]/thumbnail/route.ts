@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { queryOptional } from '@/lib/db'
-import { generateThumbnailJpeg, persistMaterialThumbnail } from '@/lib/material-thumbnail'
+import { generateThumbnailJpeg } from '@/lib/material-thumbnail'
 import { uploadJpegThumbnail } from '@/lib/s3-storage'
 import { isLikelyImageUrl } from '@/lib/thumbnail-url'
 
@@ -9,7 +9,19 @@ export const maxDuration = 30
 
 type RouteParams = { params: Promise<{ id: string }> }
 
-export async function GET(_request: NextRequest, { params }: RouteParams) {
+function redirectTo(url: string, request: NextRequest) {
+  return NextResponse.redirect(new URL(url, request.url), 302)
+}
+
+function isSelfThumbnailRoute(url: string, request: NextRequest, materialId: string) {
+  try {
+    return new URL(url, request.url).pathname === `/api/materials/${materialId}/thumbnail`
+  } catch {
+    return false
+  }
+}
+
+export async function GET(request: NextRequest, { params }: RouteParams) {
   const { id } = await params
 
   const result = await queryOptional<{
@@ -33,8 +45,8 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
   const stored = material.thumbnail_url || (
     material.preview_url && isLikelyImageUrl(material.preview_url) ? material.preview_url : null
   )
-  if (stored) {
-    return NextResponse.redirect(stored, 302)
+  if (stored && !isSelfThumbnailRoute(stored, request, id)) {
+    return redirectTo(stored, request)
   }
 
   try {
@@ -53,7 +65,7 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
       )
     }
 
-    return new NextResponse(new Uint8Array(jpeg), {
+    return new NextResponse(jpeg, {
       status: 200,
       headers: {
         'Content-Type': 'image/jpeg',
@@ -64,13 +76,6 @@ export async function GET(_request: NextRequest, { params }: RouteParams) {
     })
   } catch (error) {
     console.error(`Material thumbnail generation failed (${id}):`, error)
-
-    // Retry via shared helper in case the caller wants DB persistence details.
-    const persisted = await persistMaterialThumbnail(material.id, material.file_url)
-    if (persisted.thumbnailUrl) {
-      return NextResponse.redirect(persisted.thumbnailUrl, 302)
-    }
-
-    return NextResponse.redirect(new URL('/placeholder.jpg', _request.url), 302)
+    return redirectTo('/placeholder.svg', request)
   }
 }
