@@ -121,21 +121,40 @@ export async function getPool(): Promise<Pool> {
   }
 
   if (!globalForDb.pgPool) {
-    const { Pool } = require('pg') as typeof import('pg')
-    const poolConfig = await buildPoolConfig()
-    globalForDb.pgPool = new Pool(poolConfig)
-    
-    // Set up error handlers for connection issues
-    globalForDb.pgPool.on('error', (err: Error) => {
-      console.error('[db] Unexpected pool error:', err)
-    })
-    
-    // Run migrations asynchronously in the background (non-blocking)
-    if (!globalForDb.dbMigrationsDone) {
-      // Fire and forget - don't await, don't block pool initialization
-      runMigrationsInBackground().catch((err) => {
-        console.error('[db] Background migrations failed:', err)
+    try {
+      const { Pool } = require('pg') as typeof import('pg')
+      const poolConfig = await buildPoolConfig()
+      globalForDb.pgPool = new Pool(poolConfig)
+      
+      // Set up error handlers for connection issues
+      globalForDb.pgPool.on('error', (err: Error) => {
+        console.error('[db] Unexpected pool error:', err)
       })
+      
+      // Run migrations asynchronously in the background (non-blocking) - but only at runtime, not during build
+      if (!globalForDb.dbMigrationsDone && !isBuildPhase()) {
+        // Fire and forget - don't await, don't block pool initialization
+        runMigrationsInBackground().catch((err) => {
+          console.error('[db] Background migrations failed:', err)
+        })
+      }
+    } catch (err) {
+      console.error('[db] Failed to initialize pool:', err)
+      // During build, if we can't connect, that's okay - just skip
+      if (isBuildPhase()) {
+        console.warn('[db] Skipping pool initialization during build phase')
+        // Return a dummy pool-like object that will handle queries gracefully
+        globalForDb.pgPool = {
+          connect: async () => {
+            throw new Error('Database not available during build')
+          },
+          query: async () => {
+            throw new Error('Database not available during build')
+          },
+        } as any
+      } else {
+        throw err
+      }
     }
   }
 
@@ -171,6 +190,15 @@ function trackConnectionFailure() {
 function resetConnectionFailures() {
   globalForDb.failureCount = 0
   globalForDb.lastConnectionFailure = undefined
+}
+
+function isBuildPhase(): boolean {
+  // Check if we're in Next.js build phase (Vercel builds, `next build`, etc.)
+  return (
+    process.env.NEXT_PHASE === 'phase-production-build' ||
+    process.env.NEXT_PHASE === 'phase-export' ||
+    process.env.NEXT_PHASE === 'phase-development' && process.env.npm_lifecycle_event === 'build'
+  )
 }
 
 function isPoolHealthy(): boolean {
