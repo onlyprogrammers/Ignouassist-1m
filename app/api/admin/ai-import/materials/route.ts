@@ -5,6 +5,7 @@ import { queryOptional } from '@/lib/db'
 import { createMaterialListing } from '@/lib/materials'
 import { getAIClient } from '@/lib/ai'
 import { getS3StorageConfig, uploadBufferToS3, uploadPdfThumbnail } from '@/lib/s3-storage'
+import { uploadToImgbb } from '@/lib/imgbb'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -249,6 +250,22 @@ export async function POST(request: NextRequest) {
     const storageKey = `materials/ai-import/${sha256.slice(0, 16)}-${safeFilePart(analyzed.courseCode || analyzed.title)}.pdf`
     const storedFileUrl = await uploadBufferToS3(config, storageKey, pdfBuffer, 'application/pdf')
     const thumbnailUrl = await uploadPdfThumbnail(pdfBuffer)
+    let hostedThumbnailUrl = thumbnailUrl || String(body.previewUrl || '').trim()
+
+    // Optionally push the thumbnail to Imgbb for public hosting and use that URL
+    if (process.env.IMGBB_API_KEY && thumbnailUrl) {
+      try {
+        const imgbbResult = await uploadToImgbb({
+          image: thumbnailUrl,
+          name: `ai-import-${sha256.slice(0, 8)}`,
+        })
+        const imgbbData = imgbbResult?.data || imgbbResult
+        const imgbbUrl = imgbbData?.url || imgbbData?.display_url || imgbbData?.image?.url || imgbbData?.image?.display_url
+        if (imgbbUrl) hostedThumbnailUrl = String(imgbbUrl)
+      } catch (err) {
+        console.warn('Imgbb upload failed:', err)
+      }
+    }
     const finalTags = Array.from(new Set([...tags, ...analyzed.keywords, `sha256:${sha256}`].filter(Boolean)))
 
     const listing = await createMaterialListing({
@@ -268,8 +285,8 @@ export async function POST(request: NextRequest) {
       pricePaise,
       currency: String(body.currency || 'INR').trim().toUpperCase(),
       fileUrl: storedFileUrl,
-      previewUrl: thumbnailUrl || String(body.previewUrl || '').trim(),
-      thumbnailUrl: thumbnailUrl || String(body.thumbnailUrl || body.previewUrl || '').trim(),
+      previewUrl: hostedThumbnailUrl,
+      thumbnailUrl: hostedThumbnailUrl,
       tags: finalTags,
       sellerName: String(body.sellerName || 'Admin AI Import').trim(),
       sellerEmail: String(body.sellerEmail || '').trim(),

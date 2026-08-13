@@ -171,6 +171,13 @@ export default async function AssignmentCategoryPage({ params }: { params: Promi
                                 <Eye className="h-3 w-3" />
                                 View
                               </Link>
+                              <Link
+                                href={`/ai-study-assistant?mode=paper-solve&program=${encodeURIComponent(assignment.programme || '')}&courseCode=${encodeURIComponent(assignment.course_code || '')}&question=${encodeURIComponent(`${assignment.title}\n\n${assignment.file_url || ''}`)}`}
+                                className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 transition"
+                              >
+                                <CheckCircle2 className="h-3 w-3" />
+                                Solve
+                              </Link>
                               {assignment.price_paise > 0 ? (
                                 <Link
                                   href={getMaterialPath(assignment)}

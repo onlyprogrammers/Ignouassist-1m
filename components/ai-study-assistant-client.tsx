@@ -1081,14 +1081,14 @@ function AIResultPopup({
   )
 }
 
-export default function AIStudyAssistantClient({ initialMode }: { initialMode?: string }) {
+export default function AIStudyAssistantClient({ initialMode, initialProgram, initialCourseCode, initialQuestion }: { initialMode?: string; initialProgram?: string; initialCourseCode?: string; initialQuestion?: string }) {
   const resolvedInitial =
     initialMode && initialMode in MODE_TO_TASK ? (initialMode as OutputMode) : "exam-answer"
 
-  const [program, setProgram] = useState("")
-  const [courseCode, setCourseCode] = useState("")
+  const [program, setProgram] = useState(initialProgram || "")
+  const [courseCode, setCourseCode] = useState(initialCourseCode || "")
   const [mode, setMode] = useState<OutputMode>(resolvedInitial)
-  const [question, setQuestion] = useState("")
+  const [question, setQuestion] = useState(initialQuestion || "")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<AIResult | null>(null)

@@ -13,16 +13,21 @@ export const metadata: Metadata = {
 }
 
 type PageProps = {
-  searchParams: Promise<{ mode?: string }>
+  searchParams: Promise<{ mode?: string; program?: string; courseCode?: string; question?: string }>
 }
 
 export default async function AIStudyAssistantPage({ searchParams }: PageProps) {
-  const { mode } = await searchParams
+  const { mode, program, courseCode, question } = await searchParams
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <SlidingNavbar />
-      <AIStudyAssistantClient initialMode={mode} />
+      <AIStudyAssistantClient
+        initialMode={mode}
+        initialProgram={program}
+        initialCourseCode={courseCode}
+        initialQuestion={question}
+      />
     </main>
   )
 }
