@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { uploadToImgbb } from '../../../../lib/imgbb';
+import { uploadToImgbb } from '@/lib/imgbb';
 
 export async function POST(req: Request) {
   try {
