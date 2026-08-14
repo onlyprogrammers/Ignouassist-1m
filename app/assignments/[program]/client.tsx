@@ -70,36 +70,36 @@ function SubjectCard({
   return (
     <button
       onClick={onClick}
-      className={`group min-w-[170px] snap-start rounded-2xl border p-4 text-left shadow-sm transition hover:-translate-y-0.5 sm:min-w-[200px] ${
+      className={`group min-w-[120px] snap-start rounded-2xl border p-3 text-left shadow-sm transition hover:-translate-y-0.5 sm:min-w-[140px] ${
         active
           ? "border-violet-300 bg-violet-50 shadow-violet-100"
           : "border-slate-200 bg-white hover:border-blue-200 hover:shadow-md"
       }`}
     >
       {/* Icon area */}
-      <div className={`mb-3 flex h-14 items-center justify-center rounded-xl ${active ? "bg-violet-100" : "bg-slate-50 group-hover:bg-blue-50"}`}>
-        <FileText className={`h-7 w-7 ${active ? "text-violet-600" : "text-blue-400 group-hover:text-blue-500"}`} />
+      <div className={`mb-2 flex h-10 items-center justify-center rounded-xl ${active ? "bg-violet-100" : "bg-slate-50 group-hover:bg-blue-50"}`}>
+        <FileText className={`h-5 w-5 ${active ? "text-violet-600" : "text-blue-400 group-hover:text-blue-500"}`} />
       </div>
 
       {/* Badge */}
-      <div className="mb-2 flex justify-end">
-        <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-orange-600">
+      <div className="mb-1 flex justify-end">
+        <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[8px] font-black uppercase tracking-wide text-orange-600">
           Assignment
         </span>
       </div>
 
       {/* Code */}
-      <p className="text-center text-xs font-black uppercase text-slate-800">{subject.code}</p>
+      <p className="text-center text-[10px] font-black uppercase text-slate-800">{subject.code}</p>
       {/* Name */}
-      <p className="mt-0.5 line-clamp-2 text-center text-[10px] leading-tight text-slate-500">{subject.name}</p>
+      <p className="mt-0.5 line-clamp-2 text-center text-[9px] leading-tight text-slate-500">{subject.name}</p>
 
       {/* Footer */}
-      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5">
-        <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-0.5 text-[9px] font-semibold text-slate-500">
+      <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-1.5">
+        <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-1.5 py-0.5 text-[8px] font-semibold text-slate-500">
           <Database className="h-2.5 w-2.5" />
           {count > 0 ? `${count} available` : "View"}
         </span>
-        <ChevronRight className={`h-3.5 w-3.5 transition ${active ? "text-violet-500" : "text-slate-300 group-hover:translate-x-0.5 group-hover:text-blue-500"}`} />
+        <ChevronRight className={`h-3 w-3 transition ${active ? "text-violet-500" : "text-slate-300 group-hover:translate-x-0.5 group-hover:text-blue-500"}`} />
       </div>
     </button>
   )
