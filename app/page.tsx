@@ -263,7 +263,7 @@ export default function HomePage() {
             <Badge className="mb-2 bg-blue-100 text-blue-700">Our Services</Badge>
             <h2 className="text-lg md:text-1xl md:text-5xl font-bold text-gray-900 mb-2">
               Everything You Need for
-              <span className="text-blue-600"> IGNOU Success</span>
+              <span className="text-blue-600">IGNOU Success</span>
             </h2>
 
           </div>

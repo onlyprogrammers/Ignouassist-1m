@@ -77,9 +77,7 @@ function SubjectCard({
       }`}
     >
       {/* Icon area */}
-      <div className={`mb-2 flex h-10 items-center justify-center rounded-xl ${active ? "bg-violet-100" : "bg-slate-50 group-hover:bg-blue-50"}`}>
-        <FileText className={`h-5 w-5 ${active ? "text-violet-600" : "text-blue-400 group-hover:text-blue-500"}`} />
-      </div>
+      
 
       {/* Badge */}
       <div className="mb-1 flex justify-end">
