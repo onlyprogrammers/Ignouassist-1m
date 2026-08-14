@@ -129,11 +129,25 @@ async function runMigrations(client: PoolClient) {
 
   const schemaSql = loadSchemaSql()
 
+  // Prevent concurrent migration runs from different connections which can
+  // cause deadlocks. Use a PostgreSQL advisory lock to serialize migrations.
+  const ADVISORY_LOCK_KEY = 987654321
   try {
-    await client.query(schemaSql)
-    console.log('Database schema initialized from db/schema.sql')
-  } catch (error) {
-    console.error('Database schema initialization from db/schema.sql failed:', error)
+    await client.query('select pg_advisory_lock($1)', [ADVISORY_LOCK_KEY])
+    if (!globalForDb.dbMigrationsDone) {
+      try {
+        await client.query(schemaSql)
+        console.log('Database schema initialized from db/schema.sql')
+      } catch (error) {
+        console.error('Database schema initialization from db/schema.sql failed:', error)
+      }
+    }
+  } finally {
+    try {
+      await client.query('select pg_advisory_unlock($1)', [ADVISORY_LOCK_KEY])
+    } catch (unlockErr) {
+      console.error('Failed to release advisory lock:', unlockErr)
+    }
   }
 
   const statements = [
