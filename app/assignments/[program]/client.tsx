@@ -1,58 +1,64 @@
-"use client"
+"use client";
 
-import { useState, useRef } from "react"
-import Link from "next/link"
+import { useState, useRef } from "react";
+import Link from "next/link";
 import {
-  CalendarDays, ChevronRight, FileText, Database,
-  ShieldCheck, Download, Eye, ShoppingCart,
-} from "lucide-react"
-import { getMaterialPath } from "@/lib/seo"
-import { materialThumbnailSrc } from "@/lib/thumbnail-url"
+  CalendarDays,
+  ChevronRight,
+  FileText,
+  Database,
+  ShieldCheck,
+  Download,
+  Eye,
+  ShoppingCart,
+} from "lucide-react";
+import { getMaterialPath } from "@/lib/seo";
+import { materialThumbnailSrc } from "@/lib/thumbnail-url";
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
 interface Subject {
-  code: string
-  name: string
+  code: string;
+  name: string;
 }
 
 interface Semester {
-  id: string
-  name: string
-  subjects: Subject[]
+  id: string;
+  name: string;
+  subjects: Subject[];
 }
 
 interface ProgrammeData {
-  code: string
-  name: string
-  semesters: Semester[]
+  code: string;
+  name: string;
+  semesters: Semester[];
 }
 
 export interface DbMaterialRow {
-  id: string
-  title: string
-  description: string | null
-  material_type: string
-  programme: string | null
-  course_code: string | null
-  semester: string | null
-  price_paise: number
-  file_url: string
-  preview_url?: string | null
-  thumbnail_url?: string | null
-  seller_name?: string | null
-  download_count?: number
-  rating?: number
-  review_count?: number
-  access_type?: string
-  subject?: string | null
+  id: string;
+  title: string;
+  description: string | null;
+  material_type: string;
+  programme: string | null;
+  course_code: string | null;
+  semester: string | null;
+  price_paise: number;
+  file_url: string;
+  preview_url?: string | null;
+  thumbnail_url?: string | null;
+  seller_name?: string | null;
+  download_count?: number;
+  rating?: number;
+  review_count?: number;
+  access_type?: string;
+  subject?: string | null;
 }
 
 interface Props {
-  programmeData: ProgrammeData
-  dbCounts: Record<string, number>
-  programSlug: string
+  programmeData: ProgrammeData;
+  dbCounts: Record<string, number>;
+  programSlug: string;
   /** Materials for the currently visible semester (loaded server-side for first sem, client-fetched for others) */
-  initialMaterials?: DbMaterialRow[]
+  initialMaterials?: DbMaterialRow[];
 }
 
 /* ─── Subject card (left-hand scrollable grid) ───────────────────────────── */
@@ -62,57 +68,47 @@ function SubjectCard({
   onClick,
   active,
 }: {
-  subject: Subject
-  count: number
-  onClick: () => void
-  active: boolean
+  subject: Subject;
+  count: number;
+  onClick: () => void;
+  active: boolean;
 }) {
   return (
     <button
       onClick={onClick}
-      className={`group min-w-[120px] snap-start rounded-2xl border p-3 text-left shadow-sm transition hover:-translate-y-0.5 sm:min-w-[140px] ${
+      className={`flex no-wrap group min-w-[120px] snap-start rounded-2xl border p-3 text-left shadow-sm transition hover:-translate-y-0.5 sm:min-w-[120px] ${
         active
-          ? "border-violet-300 bg-violet-50 shadow-violet-100"
+          ? "border-violet-600 bg-violet-50 shadow-violet-100"
           : "border-slate-200 bg-white hover:border-blue-200 hover:shadow-md"
       }`}
     >
-      {/* Icon area */}
-      
-
-      {/* Badge */}
-      <div className="mb-1 flex justify-end">
-        <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[8px] font-black uppercase tracking-wide text-orange-600">
-          Assignment
-        </span>
-      </div>
-
-      {/* Code */}
-      <p className="text-center text-[10px] font-black uppercase text-slate-800">{subject.code}</p>
-      {/* Name */}
-      <p className="mt-0.5 line-clamp-2 text-center text-[9px] leading-tight text-slate-500">{subject.name}</p>
-
-      {/* Footer */}
-      <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-1.5">
-        <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-1.5 py-0.5 text-[8px] font-semibold text-slate-500">
+   
+      <div className="relative w-full h-full flex no-wrap items-center justify-between border-t border-slate-100 ">
+        <p className="text-center z-10 text-[10px] font-black uppercase text-slate-800">
+          {subject.code}
+        </p>
+        <span className="absolute right-[-10px] border-green-500 top-[-15px] inline-flex items-center gap-1 rounded-lg bg-slate-100 px-1.5 py-0.5 text-[8px] font-semibold text-slate-500">
           <Database className="h-2.5 w-2.5" />
           {count > 0 ? `${count} available` : "View"}
         </span>
-        <ChevronRight className={`h-3 w-3 transition ${active ? "text-violet-500" : "text-slate-300 group-hover:translate-x-0.5 group-hover:text-blue-500"}`} />
       </div>
     </button>
-  )
+  );
 }
 
 /* ─── Material card (right-hand panel) ──────────────────────────────────── */
 function MaterialCard({ material }: { material: DbMaterialRow }) {
-  const isFree = material.price_paise === 0
-  const href = getMaterialPath(material)
-  const thumbnailSrc = materialThumbnailSrc(material)
+  const isFree = material.price_paise === 0;
+  const href = getMaterialPath(material);
+  const thumbnailSrc = materialThumbnailSrc(material);
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
       {/* Thumbnail */}
-      <Link href={href} className="relative block h-24 shrink-0 overflow-hidden bg-slate-50">
+      <Link
+        href={href}
+        className="relative block h-24 shrink-0 overflow-hidden bg-slate-50"
+      >
         {thumbnailSrc ? (
           <img
             src={thumbnailSrc}
@@ -129,7 +125,9 @@ function MaterialCard({ material }: { material: DbMaterialRow }) {
           Assignment
         </span>
         {/* Price badge */}
-        <span className={`absolute right-2 top-2 rounded-md px-1.5 py-0.5 text-[8px] font-black leading-none ${isFree ? "bg-green-500 text-white" : "bg-slate-900/80 text-white"}`}>
+        <span
+          className={`absolute right-2 top-2 rounded-md px-1.5 py-0.5 text-[8px] font-black leading-none ${isFree ? "bg-green-500 text-white" : "bg-slate-900/80 text-white"}`}
+        >
           {isFree ? "Free" : `₹${material.price_paise / 100}`}
         </span>
         {/* Color bar */}
@@ -139,7 +137,9 @@ function MaterialCard({ material }: { material: DbMaterialRow }) {
       {/* Body */}
       <div className="flex flex-1 flex-col px-3 py-2 gap-1">
         {material.course_code && (
-          <span className="text-[9px] font-black uppercase tracking-wide text-slate-400">{material.course_code}</span>
+          <span className="text-[9px] font-black uppercase tracking-wide text-slate-400">
+            {material.course_code}
+          </span>
         )}
         <Link href={href}>
           <h3 className="line-clamp-2 text-[11px] font-bold leading-tight text-slate-900 group-hover:text-blue-600 transition-colors">
@@ -183,7 +183,7 @@ function MaterialCard({ material }: { material: DbMaterialRow }) {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 /* ─── Main Client Component ──────────────────────────────────────────────── */
@@ -194,84 +194,92 @@ export default function AssignmentsProgramClient({
   initialMaterials = [],
 }: Props) {
   const [activeSemesterId, setActiveSemesterId] = useState<string>(
-    programmeData.semesters[0]?.id ?? ""
-  )
-  const [activeSubjectCode, setActiveSubjectCode] = useState<string | null>(null)
-  const [materials, setMaterials] = useState<DbMaterialRow[]>(initialMaterials)
-  const [loadingMaterials, setLoadingMaterials] = useState(false)
-  const materialsRef = useRef<HTMLDivElement>(null)
+    programmeData.semesters[0]?.id ?? "",
+  );
+  const [activeSubjectCode, setActiveSubjectCode] = useState<string | null>(
+    null,
+  );
+  const [materials, setMaterials] = useState<DbMaterialRow[]>(initialMaterials);
+  const [loadingMaterials, setLoadingMaterials] = useState(false);
+  const materialsRef = useRef<HTMLDivElement>(null);
 
   const selectedSemester =
     programmeData.semesters.find((s) => s.id === activeSemesterId) ??
-    programmeData.semesters[0]
+    programmeData.semesters[0];
 
   const getSemesterCount = (sem: Semester) =>
-    sem.subjects.reduce((sum, s) => sum + (dbCounts[s.code] ?? 0), 0)
+    sem.subjects.reduce((sum, s) => sum + (dbCounts[s.code] ?? 0), 0);
 
   /* Fetch materials for a subject */
   async function selectSubject(code: string) {
-    setActiveSubjectCode(code)
-    setLoadingMaterials(true)
+    setActiveSubjectCode(code);
+    setLoadingMaterials(true);
     try {
       const res = await fetch(
-        `/api/materials?type=assignment&programme=${encodeURIComponent(programSlug.toUpperCase())}&status=approved&limit=20`
-      )
-      const data = await res.json()
-      const all: DbMaterialRow[] = data.materials ?? []
+        `/api/materials?type=assignment&programme=${encodeURIComponent(programSlug.toUpperCase())}&status=approved&limit=20`,
+      );
+      const data = await res.json();
+      const all: DbMaterialRow[] = data.materials ?? [];
       // Filter to this course code
       const filtered = all.filter(
-        (m) => m.course_code?.toUpperCase() === code.toUpperCase()
-      )
-      setMaterials(filtered.length > 0 ? filtered : all)
+        (m) => m.course_code?.toUpperCase() === code.toUpperCase(),
+      );
+      setMaterials(filtered.length > 0 ? filtered : all);
     } catch {
-      setMaterials([])
+      setMaterials([]);
     } finally {
-      setLoadingMaterials(false)
+      setLoadingMaterials(false);
       // Scroll to materials panel on mobile
       setTimeout(() => {
-        materialsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
-      }, 100)
+        materialsRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "nearest",
+        });
+      }, 100);
     }
   }
 
   /* Switch semester — load all materials for programme */
   async function switchSemester(id: string) {
-    setActiveSemesterId(id)
-    setActiveSubjectCode(null)
-    setLoadingMaterials(true)
+    setActiveSemesterId(id);
+    setActiveSubjectCode(null);
+    setLoadingMaterials(true);
     try {
       const res = await fetch(
-        `/api/materials?type=assignment&programme=${encodeURIComponent(programSlug.toUpperCase())}&status=approved&limit=20`
-      )
-      const data = await res.json()
-      setMaterials(data.materials ?? [])
+        `/api/materials?type=assignment&programme=${encodeURIComponent(programSlug.toUpperCase())}&status=approved&limit=20`,
+      );
+      const data = await res.json();
+      setMaterials(data.materials ?? []);
     } catch {
-      setMaterials([])
+      setMaterials([]);
     } finally {
-      setLoadingMaterials(false)
+      setLoadingMaterials(false);
     }
   }
 
-  const displayedMaterials =
-    activeSubjectCode
-      ? materials.filter(
-          (m) => !m.course_code || m.course_code.toUpperCase() === activeSubjectCode.toUpperCase()
-        )
-      : materials
+  const displayedMaterials = activeSubjectCode
+    ? materials.filter(
+        (m) =>
+          !m.course_code ||
+          m.course_code.toUpperCase() === activeSubjectCode.toUpperCase(),
+      )
+    : materials;
 
   return (
     <div className="mx-auto max-w-7xl px-3 py-5 lg:py-7">
       {/* ── Browse by Semester heading ── */}
       <div className="mb-3 flex items-center gap-2">
         <CalendarDays className="h-5 w-5 text-violet-600" />
-        <h2 className="text-base font-black text-slate-950 lg:text-lg">Browse by Semester</h2>
+        <h2 className="text-base font-black text-slate-950 lg:text-lg">
+          Browse by Semester
+        </h2>
       </div>
 
       {/* ── Semester tabs (horizontal scroll) ── */}
       <div className="-mx-3 mb-5 flex snap-x gap-3 overflow-x-auto px-3 pb-1 scrollbar-hide">
         {programmeData.semesters.map((sem) => {
-          const active = activeSemesterId === sem.id
-          const count = getSemesterCount(sem)
+          const active = activeSemesterId === sem.id;
+          const count = getSemesterCount(sem);
           return (
             <button
               key={sem.id}
@@ -291,12 +299,14 @@ export default function AssignmentsProgramClient({
               </span>
               <span>
                 <span className="block text-sm font-black">{sem.name}</span>
-                <span className={`block text-[11px] ${active ? "text-white/80" : "text-slate-500"}`}>
+                <span
+                  className={`block text-[11px] ${active ? "text-white/80" : "text-slate-500"}`}
+                >
                   {count || sem.subjects.length} Materials
                 </span>
               </span>
             </button>
-          )
+          );
         })}
       </div>
 
@@ -331,7 +341,10 @@ export default function AssignmentsProgramClient({
             {loadingMaterials ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="h-52 animate-pulse rounded-2xl bg-slate-100" />
+                  <div
+                    key={i}
+                    className="h-52 animate-pulse rounded-2xl bg-slate-100"
+                  />
                 ))}
               </div>
             ) : displayedMaterials.length > 0 ? (
@@ -342,7 +355,8 @@ export default function AssignmentsProgramClient({
                       {activeSubjectCode}
                     </span>
                     <span className="text-[11px] text-slate-400">
-                      {displayedMaterials.length} material{displayedMaterials.length !== 1 ? "s" : ""} found
+                      {displayedMaterials.length} material
+                      {displayedMaterials.length !== 1 ? "s" : ""} found
                     </span>
                     <button
                       onClick={() => setActiveSubjectCode(null)}
@@ -402,5 +416,5 @@ export default function AssignmentsProgramClient({
         </div>
       )}
     </div>
-  )
+  );
 }

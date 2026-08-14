@@ -169,7 +169,7 @@ export default function AiImportedResources({
         {/* Cards */}
         <div className={`grid gap-2 ${compact
           ? 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-6'
-          : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'
+          : 'grid-cols-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6'
         }`}>
           {materials.map((m) => (
             <MaterialCard key={m.id} m={m} compact={compact} />
