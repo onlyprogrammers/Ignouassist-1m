@@ -42,9 +42,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     return NextResponse.json({ error: 'Material not found' }, { status: 404 })
   }
 
-  const stored = material.thumbnail_url || (
-    material.preview_url && isLikelyImageUrl(material.preview_url) ? material.preview_url : null
-  )
+  const stored = [material.thumbnail_url, material.preview_url].find((url) => url && isLikelyImageUrl(url)) || null
   if (stored && !isSelfThumbnailRoute(stored, request, id)) {
     return redirectTo(stored, request)
   }
@@ -65,7 +63,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       )
     }
 
-    return new NextResponse(jpeg, {
+    return new NextResponse(new Uint8Array(jpeg), {
       status: 200,
       headers: {
         'Content-Type': 'image/jpeg',

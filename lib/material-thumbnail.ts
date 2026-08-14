@@ -20,7 +20,7 @@ export async function persistMaterialThumbnail(
     const thumbnailUrl = await uploadJpegThumbnail(jpeg)
 
     if (!thumbnailUrl) {
-      return { thumbnailUrl: null, error: 'S3 not configured or upload returned null' }
+      return { thumbnailUrl: null, error: 'Thumbnail storage not configured or upload returned null' }
     }
 
     await queryOptional(

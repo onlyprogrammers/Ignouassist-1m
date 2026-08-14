@@ -1,4 +1,4 @@
-import { isLikelyPdfUrl } from '@/lib/pdf-fetch'
+import { isLikelyImageUrl, isLikelyPdfUrl } from '@/lib/material-url'
 
 type MaterialLike = {
   id: string
@@ -9,13 +9,15 @@ type MaterialLike = {
 
 /** Stored thumbnail URL, or on-demand API fallback for PDF materials. */
 export function materialThumbnailSrc(material: MaterialLike): string {
-  if (material.thumbnail_url) return material.thumbnail_url
-
-  if (material.preview_url && isLikelyImageUrl(material.preview_url)) {
-    return material.preview_url
+  for (const stored of [material.thumbnail_url, material.preview_url]) {
+    if (!stored) continue
+    if (isLikelyImageUrl(stored) || isMaterialThumbnailApiUrl(stored, material.id)) {
+      return stored
+    }
   }
 
   if (
+    (material.thumbnail_url && isLikelyPdfUrl(material.thumbnail_url)) ||
     (material.file_url && isLikelyPdfUrl(material.file_url)) ||
     (material.preview_url && isLikelyPdfUrl(material.preview_url))
   ) {
@@ -25,8 +27,10 @@ export function materialThumbnailSrc(material: MaterialLike): string {
   return ''
 }
 
-export function isLikelyImageUrl(url: string) {
-  return /\.(?:avif|gif|jpe?g|png|svg|webp)($|[?#])/i.test(url)
+export { isLikelyImageUrl }
+
+function isMaterialThumbnailApiUrl(url: string, materialId: string) {
+  return url.includes(`/api/materials/${materialId}/thumbnail`)
 }
 
 export function materialPdfPreviewSrc(fileUrl: string): string {

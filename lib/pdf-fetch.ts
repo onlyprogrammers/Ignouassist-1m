@@ -1,3 +1,5 @@
+import { isLikelyPdfUrl } from '@/lib/material-url'
+
 const DEFAULT_MAX_BYTES = 25 * 1024 * 1024
 
 const IGNOU_HOSTS = [
@@ -79,6 +81,4 @@ export async function fetchPdfBuffer(
   }
 }
 
-export function isLikelyPdfUrl(url: string) {
-  return /\.pdf($|[?#])/i.test(url) || url.includes('/viewFile/')
-}
+export { isLikelyPdfUrl }
