@@ -366,7 +366,7 @@ export default function HomePage() {
             ].map((service, index) => (
               <Card
                 key={index}
-                className="group hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border-0 shadow-sm overflow-hidden bg-gradient-to-br from-white to-gray-50 gap-1"
+                className="group shadow-inner shadow-gray-400 hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2 border-0 shadow-sm overflow-hidden bg-gradient-to-br from-white to-gray-50 gap-1"
               >
                 <Link
                   href={service.href}
