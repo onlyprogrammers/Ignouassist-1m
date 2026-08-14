@@ -105,15 +105,19 @@ export async function uploadBufferToS3(
     responseChecksumValidation: 'WHEN_REQUIRED',
   })
 
-  await s3.send(
-    new PutObjectCommand({
-      Bucket: config.bucket,
-      Key: key,
-      Body: body,
-      ContentType: contentType,
-      ACL: 'public-read',
-    }),
-  )
+  try {
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: config.bucket,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+        ACL: 'public-read',
+      }),
+    )
+  } catch (error) {
+    throw new Error(`S3 upload failed: ${describeS3Error(error)}`)
+  }
 
   return publicS3Url(config, key)
 }
@@ -146,6 +150,47 @@ export async function uploadPdfThumbnail(pdfBuffer: Buffer): Promise<string | nu
     return uploadJpegThumbnail(jpegBuffer)
   } catch (error) {
     console.error(`PDF thumbnail upload failed: ${error instanceof Error ? error.message : 'Unknown error'}`)
+    return null
+  }
+}
+
+export async function uploadBufferToPdfRest(body: Buffer, filename?: string): Promise<string | null> {
+  const apiKey = process.env.PDFREST_API_KEY || 'ef936796-1013-4cb0-80b2-f7a5bae2538a'
+  const url = process.env.PDFREST_UPLOAD_URL || 'https://api.pdfrest.com/upload'
+
+  try {
+    const formData = new FormData()
+    const name = filename || `upload-${Date.now()}.bin`
+    // Node 18+ supports Blob; FormData will accept a Blob or Buffer via Blob
+    const blob = new Blob([body])
+    formData.append('file', blob, name)
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Api-Key': apiKey,
+      },
+      body: formData as any,
+    })
+
+    const payload = await res.json().catch(() => null)
+    if (!res.ok) {
+      console.error('PdfRest upload failed', { status: res.status, payload })
+      return null
+    }
+
+    // Try common response shapes
+    if (payload && typeof payload === 'object') {
+      if (payload.url) return String(payload.url)
+      if (payload.fileUrl) return String(payload.fileUrl)
+      if (payload.result && payload.result.url) return String(payload.result.url)
+      // Fallback: return JSON string
+      return JSON.stringify(payload)
+    }
+
+    return null
+  } catch (error) {
+    console.error('PdfRest upload error:', error)
     return null
   }
 }

@@ -144,7 +144,7 @@ export function SlidingNavbar() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start" className="w-52">
                   {serviceItems.map((item) => (
-                    <DropdownMenuItem key={item.href} asChild>
+                    <DropdownMenuItem key={`${item.href}-${item.label}`} asChild>
                       <Link href={item.href} className="flex w-full items-center gap-2">
                         <item.icon className="h-4 w-4 text-blue-600" />
                         <span>{item.label}</span>
@@ -155,7 +155,7 @@ export function SlidingNavbar() {
               </DropdownMenu>
               {navItems.map((item) => (
                 <Link
-                  key={item.href}
+                  key={`${item.href}-${item.label}`}
                   href={item.href}
                   className={`group relative h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs font-medium text-gray-600 transition-all duration-300 hover:bg-blue-50 hover:text-blue-600 xl:px-2 xl:text-sm ${
                     ["/about", "/contact", "/faq"].includes(item.href) ? "hidden xl:flex" : "flex"
@@ -300,7 +300,7 @@ export function SlidingNavbar() {
                     <div className="space-y-1 px-3">
                       {[...serviceItems, ...navItems].map((item, index) => (
                         <Link
-                          key={item.href}
+                          key={`${item.href}-${item.label}`}
                           href={item.href}
                           onClick={() => setIsOpen(false)}
                           className="group relative flex items-center space-x-2 rounded-lg px-3 py-2 transition-all duration-300 hover:bg-blue-100"

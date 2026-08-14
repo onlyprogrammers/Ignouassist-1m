@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getS3StorageConfig, uploadBufferToS3, uploadPdfThumbnail } from '@/lib/s3-storage'
+import { getS3StorageConfig, uploadBufferToS3, uploadPdfThumbnail, uploadBufferToPdfRest } from '@/lib/s3-storage'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -34,7 +34,20 @@ export async function POST(request: NextRequest) {
     const folder = contentType.startsWith('image/') ? 'thumbnails' : 'materials'
     const key = `${folder}/${Date.now()}-${safeName}`
 
-    const fileUrl = await uploadBufferToS3(config, key, buffer, contentType)
+    let fileUrl: string | null = null
+    try {
+      fileUrl = await uploadBufferToS3(config, key, buffer, contentType)
+    } catch (error) {
+      console.error('S3 upload failed, attempting PdfRest fallback:', error instanceof Error ? error.message : error)
+      // Attempt PdfRest upload as a fallback
+      const fallback = await uploadBufferToPdfRest(buffer, String(file.name))
+      if (fallback) {
+        fileUrl = fallback
+      } else {
+        // rethrow original error for outer handler to catch
+        throw error
+      }
+    }
 
     let thumbnailUrl: string | null = null
     if (contentType === 'application/pdf') {
