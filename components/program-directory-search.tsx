@@ -115,28 +115,28 @@ export function ProgramDirectorySearch({
         </div>
       </div>
 
-      <div className="mb-8">
-        <div className="text-center mb-4">
-          <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4">{popularTitle}</h2>
-          <p className="text-gray-600 text-lg">{popularDescription}</p>
+      <div className="mb-6">
+        <div className="mb-3 text-center">
+          <h2 className="text-lg font-black text-gray-900 lg:text-2xl">{popularTitle}</h2>
+          <p className="mt-1 text-sm text-gray-600">{popularDescription}</p>
         </div>
 
         {filteredPopular.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 md:gap-6">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 md:grid-cols-5 md:gap-4">
             {filteredPopular.map((program, idx) => (
-              <Link key={program.code} href={`${basePath}/${program.slug}`}>
-                <Card className="group hover:shadow-xl transition-all duration-300 cursor-pointer border-0 shadow-lg hover:scale-105">
-                  <CardContent className="p-3 md:p-6 text-center">
+              <Link key={program.code} href={`${basePath}/${program.slug}`} className="rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300">
+                <Card className="group h-full cursor-pointer border-slate-200 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
+                  <CardContent className="p-2.5 text-center md:p-4">
                     <div
-                      className={`w-12 h-12 md:w-16 md:h-16 ${cardColors[idx % cardColors.length].color} rounded-full flex items-center justify-center mx-auto mb-2 md:mb-4 group-hover:scale-110 transition-transform`}
+                      className={`mx-auto mb-2 flex h-9 w-9 items-center justify-center rounded-lg md:h-12 md:w-12 ${cardColors[idx % cardColors.length].color} transition-transform group-hover:scale-105`}
                     >
-                      <span className="text-white font-bold text-sm md:text-lg">{program.code}</span>
+                      <span className="text-[10px] font-bold text-white md:text-sm">{program.code}</span>
                     </div>
-                    <h3 className="font-bold text-gray-900 text-xs md:text-sm mb-1 md:mb-2 line-clamp-2 group-hover:text-blue-600 transition-colors">
+                    <h3 className="mb-1 line-clamp-2 text-[10px] font-bold leading-tight text-gray-900 transition-colors group-hover:text-blue-600 md:text-xs">
                       {program.name}
                     </h3>
                     {(program.count ?? 0) > 0 && (
-                      <div className="text-xs text-gray-500 flex items-center justify-center gap-1">
+                      <div className="flex items-center justify-center gap-1 text-[9px] text-gray-500 md:text-xs">
                         <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
                         <span>{program.count} {countLabel}</span>
                       </div>
@@ -154,23 +154,23 @@ export function ProgramDirectorySearch({
       </div>
 
       <div>
-        <div className="text-center mb-8">
-          <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4">{allTitle}</h2>
-          <p className="text-gray-600 text-lg">{allDescription}</p>
+        <div className="mb-4 text-center">
+          <h2 className="text-lg font-black text-gray-900 lg:text-2xl">{allTitle}</h2>
+          <p className="mt-1 text-sm text-gray-600">{allDescription}</p>
         </div>
 
         {filteredOther.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 md:gap-4">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 md:gap-3">
             {filteredOther.map((program) => (
-              <Link key={program.code} href={`${basePath}/${program.slug}`}>
-                <Card className="group hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-105">
-                  <CardContent className="p-3 md:p-4 text-center">
-                    <div className="w-10 h-10 md:w-12 md:h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-2 group-hover:bg-blue-100 transition-colors">
-                      <span className="text-gray-600 font-semibold text-xs md:text-sm group-hover:text-blue-600">
+              <Link key={program.code} href={`${basePath}/${program.slug}`} className="rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300">
+                <Card className="group h-full cursor-pointer border-slate-200 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
+                  <CardContent className="p-2.5 text-center md:p-3">
+                    <div className="mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 transition-colors group-hover:bg-blue-100 md:h-10 md:w-10">
+                      <span className="text-[10px] font-semibold text-gray-600 group-hover:text-blue-600 md:text-xs">
                         {program.code}
                       </span>
                     </div>
-                    <h3 className="font-medium text-gray-900 text-xs line-clamp-2 group-hover:text-blue-600 transition-colors">
+                    <h3 className="line-clamp-2 text-[10px] font-medium leading-tight text-gray-900 transition-colors group-hover:text-blue-600 md:text-xs">
                       {program.name}
                     </h3>
                     {(program.count ?? 0) > 0 && (

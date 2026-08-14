@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   const mine = request.nextUrl.searchParams.get('mine') === 'true'
   const ids = request.nextUrl.searchParams.get('ids')
   const sortBy = request.nextUrl.searchParams.get('sort') === 'popular' ? 'popular' : 'created_at'
-  const limit = Math.min(Math.max(Number(request.nextUrl.searchParams.get('limit') || '20'), 1), 100)
+  const limit = Math.min(Math.max(Number(request.nextUrl.searchParams.get('limit') || '12'), 1), 60)
   const light = request.nextUrl.searchParams.get('light') === 'true'
   const recommended = request.nextUrl.searchParams.get('recommended') === 'true'
 

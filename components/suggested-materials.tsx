@@ -67,7 +67,7 @@ export default function SuggestedMaterials({
         )}
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:gap-4">
         {materials.map((material) => (
           <ProductCard
             key={material.id}

@@ -681,13 +681,13 @@ export function MaterialsClient() {
     'text-blue-700 bg-blue-50 border-blue-200'
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
       {/* ── Left: Form ── */}
-      <div className="flex flex-col gap-6">
-        <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <div className="mb-5 flex items-center gap-2">
-            <Upload className="h-5 w-5 text-blue-600" />
-            <h2 className="text-xl font-semibold text-gray-900">Upload material</h2>
+      <div className="flex flex-col gap-4">
+        <section className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:p-5">
+          <div className="mb-4 flex items-center gap-2">
+            <Upload className="h-4 w-4 text-blue-600 sm:h-5 sm:w-5" />
+            <h2 className="text-base font-bold text-gray-900 sm:text-lg">Upload material</h2>
           </div>
 
           {isLoggedIn === null && (
@@ -1060,10 +1060,10 @@ export function MaterialsClient() {
 
         {/* My uploads */}
         {isLoggedIn && (
-          <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <section className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:p-5">
             <div className="mb-4 flex items-center gap-2">
               <CheckCircle className="h-5 w-5 text-green-600" />
-              <h2 className="text-lg font-semibold text-gray-900">Your uploads</h2>
+              <h2 className="text-base font-semibold text-gray-900">Your uploads</h2>
             </div>
             {myMaterialsLoading ? (
               <div className="flex justify-center py-4">
@@ -1100,11 +1100,11 @@ export function MaterialsClient() {
       </div>
 
       {/* ── Right: Preview ── */}
-      <div className="flex flex-col gap-4">
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+        <div className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm sm:p-5">
           <div className="mb-4 flex items-center gap-2">
             <Eye className="h-5 w-5 text-indigo-500" />
-            <h2 className="text-lg font-semibold text-gray-900">Preview</h2>
+            <h2 className="text-base font-semibold text-gray-900">Preview</h2>
             <span className="text-xs text-gray-400 ml-auto">First page of your PDF</span>
           </div>
           <PreviewPanel
@@ -1121,7 +1121,7 @@ export function MaterialsClient() {
         </div>
 
         {/* Tips */}
-        <div className="rounded-xl border border-indigo-100 bg-indigo-50 p-4 space-y-2">
+        <div className="rounded-lg border border-indigo-100 bg-indigo-50 p-3 space-y-2 sm:p-4">
           <p className="text-sm font-semibold text-indigo-800">Tips</p>
           <ul className="text-xs text-indigo-700 space-y-1 list-disc list-inside">
             <li>Use <strong>Upload a file</strong> to upload a PDF directly from your device.</li>

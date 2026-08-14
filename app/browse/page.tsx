@@ -75,10 +75,10 @@ export default function BrowsePage() {
 
       {/* Header */}
       <div className="bg-white border-b">
-        <div className="container mx-auto px-2 lg:px-4 py-6 lg:py-12">
+        <div className="container mx-auto px-3 py-5 lg:px-4 lg:py-8">
           <div className="text-center">
-            <h1 className="text-2xl lg:text-4xl font-bold text-gray-900 mb-4">Browse Study Materials</h1>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <h1 className="mb-2 text-xl font-black text-gray-900 lg:text-3xl">Browse Study Materials</h1>
+            <p className="mx-auto max-w-2xl text-sm text-gray-600 lg:text-base">
               Explore our comprehensive collection of assignments, notes, and question papers organized by programs and
               semesters
             </p>
@@ -88,35 +88,35 @@ export default function BrowsePage() {
 
       {/* Stats */}
       <div className="bg-white border-b">
-        <div className="container mx-auto px-2 lg:px-4 py-4 lg:py-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="container mx-auto px-3 py-3 lg:px-4 lg:py-5">
+          <div className="grid grid-cols-4 gap-2 lg:gap-4">
             {stats.map((stat, index) => (
-              <div key={index} className="text-center">
-                <stat.icon className="h-6 w-6 lg:h-8 lg:w-8 text-blue-600 mx-auto mb-2" />
-                <div className="text-xl lg:text-2xl font-bold text-gray-900">{stat.value}</div>
-                <div className="text-sm text-gray-600">{stat.label}</div>
+              <div key={index} className="rounded-lg border border-slate-100 bg-slate-50 px-2 py-2 text-center">
+                <stat.icon className="mx-auto mb-1 h-4 w-4 text-blue-600 lg:h-6 lg:w-6" />
+                <div className="text-sm font-black text-gray-900 lg:text-xl">{stat.value}</div>
+                <div className="text-[9px] text-gray-600 lg:text-xs">{stat.label}</div>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="container mx-auto px-2 lg:px-4 py-6 lg:py-12">
+      <div className="container mx-auto px-3 py-5 lg:px-4 lg:py-8">
         {/* Categories */}
         <div className="mb-8 lg:mb-12">
-          <h2 className="text-xl lg:text-2xl font-bold text-gray-900 mb-4 lg:mb-6">Browse by Category</h2>
-          <div className="grid lg:grid-cols-3 gap-4 lg:gap-6">
+          <h2 className="mb-3 text-lg font-black text-gray-900 lg:text-xl">Browse by Category</h2>
+          <div className="grid grid-cols-3 gap-2 lg:gap-4">
             {categories.map((category) => (
-              <Link key={category.name} href={category.href}>
-                <Card className={`${category.bgColor} border-0 hover:shadow-lg transition-shadow cursor-pointer`}>
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center gap-3">
-                      <category.icon className={`h-6 w-6 ${category.color}`} />
-                      <CardTitle className="text-lg">{category.name}</CardTitle>
+              <Link key={category.name} href={category.href} className="rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300">
+                <Card className={`${category.bgColor} h-full cursor-pointer border-0 transition hover:-translate-y-0.5 hover:shadow-md`}>
+                  <CardHeader className="p-2 pb-1 lg:p-4 lg:pb-2">
+                    <div className="flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-3">
+                      <category.icon className={`h-5 w-5 ${category.color}`} />
+                      <CardTitle className="text-[11px] leading-tight lg:text-base">{category.name}</CardTitle>
                     </div>
                   </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-gray-600 mb-3">{category.description}</p>
+                  <CardContent className="p-2 pt-0 lg:p-4 lg:pt-0">
+                    <p className="mb-2 hidden text-sm text-gray-600 lg:block">{category.description}</p>
                     <Badge variant="secondary" className="text-xs">
                       {category.count} items
                     </Badge>
@@ -129,20 +129,20 @@ export default function BrowsePage() {
 
         {/* Programs */}
         <div className="mb-8 lg:mb-12">
-          <h2 className="text-xl lg:text-2xl font-bold text-gray-900 mb-4 lg:mb-6">Browse by Program</h2>
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
+          <h2 className="mb-3 text-lg font-black text-gray-900 lg:text-xl">Browse by Program</h2>
+          <div className="grid grid-cols-3 gap-2 lg:gap-4">
             {programs.map((program) => (
-              <Card key={program.name} className="hover:shadow-md transition-shadow">
-                <CardContent className="p-3 lg:p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className="h-4 w-4 lg:h-5 lg:w-5 text-gray-600" />
-                      <span className="font-semibold text-sm lg:text-base">{program.name}</span>
+              <Card key={program.name} className="transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md focus-within:ring-2 focus-within:ring-blue-200">
+                <CardContent className="p-2 lg:p-4">
+                  <div className="mb-1 flex items-center justify-between gap-1 lg:mb-2">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <GraduationCap className="h-3.5 w-3.5 shrink-0 text-gray-600 lg:h-5 lg:w-5" />
+                      <span className="truncate text-xs font-semibold lg:text-base">{program.name}</span>
                     </div>
                     <Badge className={`${program.color} text-xs`}>{program.count}</Badge>
                   </div>
-                  <p className="text-xs lg:text-sm text-gray-600">{program.fullName}</p>
-                  <div className="mt-2 lg:mt-3 flex gap-1 lg:gap-2">
+                  <p className="line-clamp-2 text-[10px] text-gray-600 lg:text-sm">{program.fullName}</p>
+                  <div className="mt-2 flex flex-wrap gap-1 lg:mt-3 lg:gap-2">
                     <Link
                       href={`/assignments/category/${program.name.toLowerCase()}`}
                       className="text-xs text-blue-600 hover:text-blue-800"
@@ -172,14 +172,14 @@ export default function BrowsePage() {
 
         {/* Semesters */}
         <div>
-          <h2 className="text-xl lg:text-2xl font-bold text-gray-900 mb-4 lg:mb-6">Browse by Semester</h2>
+          <h2 className="mb-3 text-lg font-black text-gray-900 lg:text-xl">Browse by Semester</h2>
           <div className="grid grid-cols-3 lg:grid-cols-6 gap-3 lg:gap-4">
             {semesters.map((semester) => (
-              <Link key={semester.name} href={`/assignments/semester/${semester.name}`}>
-                <Card className="hover:shadow-md transition-shadow cursor-pointer">
-                  <CardContent className="p-3 lg:p-4 text-center">
-                    <Calendar className="h-6 w-6 lg:h-8 lg:w-8 text-blue-600 mx-auto mb-2" />
-                    <div className="font-semibold text-sm lg:text-base">{semester.name} Semester</div>
+              <Link key={semester.name} href={`/assignments/semester/${semester.name}`} className="rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300">
+                <Card className="cursor-pointer transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
+                  <CardContent className="p-2 text-center lg:p-4">
+                    <Calendar className="mx-auto mb-1 h-5 w-5 text-blue-600 lg:h-8 lg:w-8" />
+                    <div className="text-xs font-semibold lg:text-base">{semester.name} Semester</div>
                     <Badge variant="outline" className="text-xs mt-1">
                       {semester.count} items
                     </Badge>

@@ -60,11 +60,11 @@ export async function getMaterialListings(
   const safeLimit = Math.min(Math.max(limit, 1), 200)
   const selectColumns = summary
     ? `id, title, material_type, programme, course_code, semester, access_type, price_paise, currency,
-       file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
+       file_url, preview_url, thumbnail_url,
        seller_name, status, created_at, view_count, download_count, likes_count, rating, review_count`
     : `id, title, description, material_type, programme, course_code, subject, semester,
        assignment_code, session, exam_year, exam_type, access_type, price_paise, currency,
-       file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
+       file_url, preview_url, thumbnail_url,
        seller_name, status, created_at, view_count, download_count, likes_count, rating, review_count`
 
   const orderBy = sortBy === 'popular'
@@ -90,7 +90,7 @@ export async function getMaterialById(id: string, status = 'approved') {
   const result = await queryOptional<DbMaterial>(
     `select id, title, description, material_type, programme, course_code, subject, semester,
             assignment_code, session, exam_year, exam_type, access_type, price_paise,
-            currency, file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
+            currency, file_url, preview_url, thumbnail_url,
             tags, seller_name, status, view_count, download_count, likes_count, rating, review_count, created_at
      from marketplace_materials
      where id = $1${statusFilter}
@@ -111,7 +111,7 @@ export async function getMaterialsByIds(ids: string[], status = 'approved') {
   const result = await queryOptional<DbMaterial>(
     `select id, title, description, material_type, programme, course_code, subject, semester,
             assignment_code, session, exam_year, exam_type, access_type, price_paise,
-            currency, file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
+            currency, file_url, preview_url, thumbnail_url,
             seller_name, status, view_count, download_count, likes_count, rating, review_count, created_at
      from marketplace_materials
      where id = any($1::uuid[])${statusFilter}
@@ -222,7 +222,7 @@ export async function searchMaterialListings(query: string, options: MaterialSea
   const searchQuery = queryOptional<DbMaterial>(
     `select id, title, description, material_type, programme, course_code, subject, semester,
             assignment_code, session, exam_year, exam_type, access_type, price_paise,
-            currency, file_url, preview_url, coalesce(thumbnail_url, preview_url) as thumbnail_url,
+            currency, file_url, preview_url, thumbnail_url,
             seller_name, status, created_at,
             (
               case when upper(coalesce(course_code, '')) = $${exactParam} then 120 else 0 end +

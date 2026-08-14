@@ -122,16 +122,17 @@ export default async function AssignmentCategoryPage({ params }: { params: Promi
                     <span className="text-sm font-semibold text-gray-700 bg-gray-100 px-3 py-1 rounded-full">{sem}</span>
                     <span className="text-xs text-gray-400">{items.length} assignment{items.length !== 1 ? 's' : ''}</span>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:gap-4">
                     {items.map((assignment: any) => {
                       const thumbnailSrc = materialThumbnailSrc(assignment)
                       return (
-                      <article key={assignment.id} className="rounded-xl border border-gray-200 bg-white shadow-sm hover:shadow-md transition overflow-hidden">
+                      <article key={assignment.id} className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-fuchsia-200 hover:shadow-md focus-within:ring-2 focus-within:ring-fuchsia-200">
                         {thumbnailSrc && (
-                          <div className="relative h-36 overflow-hidden bg-gray-100">
+                          <div className="relative h-28 overflow-hidden bg-gray-100 sm:h-36">
                             <img
                               src={thumbnailSrc}
                               alt={assignment.title}
+                              loading="lazy"
                               className="w-full h-full object-cover"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
@@ -142,7 +143,7 @@ export default async function AssignmentCategoryPage({ params }: { params: Promi
                             </div>
                           </div>
                         )}
-                        <div className="p-4">
+                        <div className="p-2.5 sm:p-4">
                           <div className="mb-2 flex flex-wrap gap-1.5 text-xs">
                             {!thumbnailSrc && (
                               <span className="rounded-md bg-fuchsia-50 px-2 py-1 text-fuchsia-700 font-medium">{assignment.material_type}</span>
@@ -152,28 +153,28 @@ export default async function AssignmentCategoryPage({ params }: { params: Promi
                               <span className="rounded-md bg-purple-50 px-2 py-1 text-purple-700">{assignment.course_code}</span>
                             )}
                           </div>
-                          <h3 className="font-semibold text-gray-900 text-sm line-clamp-2">{assignment.title}</h3>
+                          <h3 className="line-clamp-2 text-xs font-semibold text-gray-900 sm:text-sm">{assignment.title}</h3>
                           {assignment.description && (
                             <p className="mt-1 text-xs text-gray-500 line-clamp-2">{assignment.description}</p>
                           )}
                           {assignment.seller_name && (
                             <p className="mt-1.5 text-xs text-gray-400">By {assignment.seller_name}</p>
                           )}
-                          <div className="mt-3 flex items-center justify-between gap-2">
+                          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <span className="text-sm font-bold text-blue-600">
                               {assignment.price_paise === 0 ? 'Free' : `₹${assignment.price_paise / 100}`}
                             </span>
-                            <div className="flex gap-1.5">
+                            <div className="flex flex-wrap gap-1.5">
                               <Link
                                 href={getMaterialPath(assignment)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50"
+                                className="inline-flex items-center gap-1 rounded-md border border-gray-200 px-2 py-1 text-[10px] font-medium text-gray-600 transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-200 sm:text-xs"
                               >
                                 <Eye className="h-3 w-3" />
                                 View
                               </Link>
                               <Link
                                 href={`/ai-study-assistant?mode=paper-solve&program=${encodeURIComponent(assignment.programme || '')}&courseCode=${encodeURIComponent(assignment.course_code || '')}&question=${encodeURIComponent(`${assignment.title}\n\n${assignment.file_url || ''}`)}`}
-                                className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 transition"
+                                className="inline-flex items-center gap-1 rounded-md border border-rose-600 bg-rose-600 px-2 py-1 text-[10px] font-medium text-white transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-200 sm:text-xs"
                               >
                                 <CheckCircle2 className="h-3 w-3" />
                                 Solve
@@ -181,7 +182,7 @@ export default async function AssignmentCategoryPage({ params }: { params: Promi
                               {assignment.price_paise > 0 ? (
                                 <Link
                                   href={getMaterialPath(assignment)}
-                                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
+                                  className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2 py-1 text-[10px] font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200 sm:text-xs"
                                 >
                                   <IndianRupee className="h-3 w-3" />
                                   Buy
@@ -191,7 +192,7 @@ export default async function AssignmentCategoryPage({ params }: { params: Promi
                                   href={`/api/materials/${assignment.id}/download`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-blue-700"
+                                  className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2 py-1 text-[10px] font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-200 sm:text-xs"
                                 >
                                   <Download className="h-3 w-3" />
                                   Download

@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
+import { Upload } from 'lucide-react'
 import { SlidingNavbar } from '@/components/sliding-navbar'
 import { MaterialsClient } from './materials-client'
 import AiImportedResources from '@/components/ai-imported-resources'
@@ -27,15 +29,24 @@ export default async function MaterialsPage() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50">
       <SlidingNavbar />
-      <section className="bg-white border-b">
-        <div className="container mx-auto px-4 py-8">
-          <h1 className="text-3xl font-bold text-gray-900">Simple Material Upload & Marketplace</h1>
-          <p className="mt-2 max-w-3xl text-gray-600">
-            Upload your PDF, or paste a link to auto-fetch data and submit material for admin approval.
-          </p>
+      <section className="border-b bg-white">
+        <div className="container mx-auto flex flex-col gap-3 px-4 py-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-xl font-black text-gray-900 sm:text-2xl">Material marketplace</h1>
+            <p className="mt-1 max-w-3xl text-sm text-gray-600">
+              Browse, upload, and manage IGNOU PDFs in one place.
+            </p>
+          </div>
+          <Link
+            href="/upload-material"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300"
+          >
+            <Upload className="h-4 w-4" />
+            Upload material
+          </Link>
         </div>
       </section>
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-5">
         <MaterialsClient />
       </div>
 

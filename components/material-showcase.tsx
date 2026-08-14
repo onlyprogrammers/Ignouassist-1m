@@ -154,11 +154,11 @@ export default function MaterialShowcase({
         </div>
       )}
 
-      <div className="rounded-2xl border border-slate-200 bg-white/90 p-2.5 shadow-[0_12px_34px_rgba(15,23,42,0.06)] sm:p-4">
+      <div className="rounded-lg border border-slate-200 bg-white/95 p-2.5 shadow-[0_10px_26px_rgba(15,23,42,0.06)] sm:p-4">
         <div className="mb-2.5 flex items-start justify-between gap-3 sm:mb-4">
           <div>
-            <h2 className="text-base font-black text-slate-950 sm:text-xl">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-[11px] text-slate-500 sm:mt-1 sm:text-sm">{subtitle}</p>}
+            <h2 className="text-sm font-black text-slate-950 sm:text-lg">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-[10px] text-slate-500 sm:mt-1 sm:text-xs">{subtitle}</p>}
           </div>
           {showFilter && (
             <button
@@ -184,14 +184,14 @@ export default function MaterialShowcase({
             <Link
               href={getHref(material)}
               key={material.id}
-              className="group flex min-w-[140px] snap-start flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md sm:min-w-[170px] sm:rounded-2xl"
+              className="group flex h-[176px] min-w-[31%] max-w-[31%] snap-start flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-200 sm:h-[208px] sm:min-w-[170px] sm:max-w-[170px]"
             >
-              {/* Thumbnail */}
-              <div className="relative h-[72px] shrink-0 sm:h-[88px]">
+              <div className="relative h-[70%] shrink-0">
                 {thumbSrc ? (
                   <img
                     src={thumbSrc}
                     alt={material.title}
+                    loading="lazy"
                     className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
                   />
                 ) : (
@@ -219,18 +219,14 @@ export default function MaterialShowcase({
                 }`} />
               </div>
 
-              {/* Body */}
-              <div className="flex flex-1 flex-col px-2 py-1.5 gap-0.5">
-                {/* Course code */}
+              <div className="flex h-[30%] min-h-0 flex-col gap-0.5 px-1.5 py-1 sm:px-2 sm:py-1.5">
                 {material.course_code && (
-                  <span className="text-[9px] font-black uppercase tracking-wide text-slate-400">{material.course_code}</span>
+                  <span className="truncate text-[8px] font-black uppercase text-slate-400 sm:text-[9px]">{material.course_code}</span>
                 )}
-                {/* Title */}
-                <h3 className="line-clamp-2 text-[10px] font-bold leading-tight text-slate-900 group-hover:text-blue-600 transition-colors sm:text-[11px]">
+                <h3 className="line-clamp-2 text-[9px] font-bold leading-tight text-slate-900 transition-colors group-hover:text-blue-600 sm:text-[11px]">
                   {material.title}
                 </h3>
-                {/* Stats */}
-                <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-1 text-[9px] text-slate-400">
+                <div className="mt-auto hidden items-center justify-between border-t border-slate-100 pt-1 text-[9px] text-slate-400 sm:flex">
                   <span className="inline-flex items-center gap-0.5">
                     <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
                     {(material.rating ?? 4.8).toFixed(1)}
