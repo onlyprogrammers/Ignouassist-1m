@@ -7,7 +7,7 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  allowedDevOrigins: ['www.ignoustudyguide.com', 'ignoustudyguide.com'],
+  allowedDevOrigins: ['www.ignoustudyguide.com', 'ignoustudyguide.com','10.156.235.178'],
   // updated: force redeploy
 }
 

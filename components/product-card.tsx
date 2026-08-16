@@ -25,7 +25,11 @@ interface ProductCardProps {
 }
 
 const categoryStyle = {
-  assignment: { bg: "bg-violet-50", text: "text-violet-700", bar: "bg-violet-500" },
+  assignment: {
+    bg: "bg-violet-50",
+    text: "text-violet-700",
+    bar: "bg-violet-500",
+  },
   note: { bg: "bg-blue-50", text: "text-blue-700", bar: "bg-blue-500" },
   paper: { bg: "bg-amber-50", text: "text-amber-700", bar: "bg-amber-500" },
 };
@@ -75,7 +79,7 @@ export default function ProductCard({
   const cs = categoryStyle[category] ?? categoryStyle.assignment;
 
   return (
-    <article className="group flex h-[178px] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-200 sm:h-[214px]">
+    <article className="group w-full flex h-[178px] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-200 sm:h-[214px]">
       <Link
         href={itemLink}
         aria-label={`Open ${title}`}
@@ -90,7 +94,9 @@ export default function ProductCard({
         <div className={`absolute bottom-0 left-0 right-0 h-0.5 ${cs.bar}`} />
 
         <div className="absolute left-1 top-1 flex flex-col gap-1 sm:left-1.5 sm:top-1.5">
-          <span className={`rounded px-1 py-0.5 text-[8px] font-black leading-none text-white sm:px-1.5 sm:text-[9px] ${type === "free" ? "bg-green-500" : "bg-indigo-600"}`}>
+          <span
+            className={`rounded px-1 py-0.5 text-[8px] font-black leading-none text-white sm:px-1.5 sm:text-[9px] ${type === "free" ? "bg-green-500" : "bg-indigo-600"}`}
+          >
             {type === "free" ? "FREE" : "PRO"}
           </span>
           {discount > 0 && (
@@ -108,8 +114,12 @@ export default function ProductCard({
 
       <div className="flex h-[30%] min-h-0 flex-col gap-0.5 px-1.5 py-1 sm:gap-1 sm:px-2 sm:py-1.5">
         <div className="flex items-center justify-between gap-1 leading-none">
-          <span className="truncate text-[8px] font-black uppercase text-slate-400 sm:text-[10px]">{code}</span>
-          <span className={`shrink-0 rounded-full px-1 py-0.5 text-[7px] font-bold leading-none sm:px-1.5 sm:text-[8px] ${cs.bg} ${cs.text}`}>
+          <span className="truncate text-[8px] font-black uppercase text-slate-400 sm:text-[10px]">
+            {code}
+          </span>
+          <span
+            className={`shrink-0 rounded-full px-1 py-0.5 text-[7px] font-bold leading-none sm:px-1.5 sm:text-[8px] ${cs.bg} ${cs.text}`}
+          >
             {category}
           </span>
         </div>
@@ -131,7 +141,9 @@ export default function ProductCard({
               {price === 0 ? "FREE" : `Rs ${price}`}
             </span>
             {originalPrice && (
-              <span className="hidden text-[9px] text-slate-400 line-through sm:inline">Rs {originalPrice}</span>
+              <span className="hidden text-[9px] text-slate-400 line-through sm:inline">
+                Rs {originalPrice}
+              </span>
             )}
           </div>
 

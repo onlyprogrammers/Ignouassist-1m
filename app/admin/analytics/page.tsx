@@ -12,6 +12,15 @@ import {
   Activity,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from 'recharts'
 
 type Visit = {
   id: string
@@ -29,6 +38,14 @@ export default function AdminAnalyticsPage() {
   const [visits, setVisits] = useState<Visit[]>([])
   const [loading, setLoading] = useState(true)
   const [authed, setAuthed] = useState(true)
+  const [startDate, setStartDate] = useState(() => {
+    const d = new Date()
+    d.setDate(d.getDate() - 30)
+    return d.toISOString().slice(0, 10)
+  })
+  const [endDate, setEndDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [byDate, setByDate] = useState<{ date: string; count: number }[]>([])
+  const [loadingByDate, setLoadingByDate] = useState(false)
 
   useEffect(() => {
     fetch('/api/admin/summary')
@@ -46,6 +63,20 @@ export default function AdminAnalyticsPage() {
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [router])
+
+  useEffect(() => {
+    fetchByDate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  function fetchByDate(start = startDate, end = endDate) {
+    setLoadingByDate(true)
+    fetch(`/api/admin/analytics?group_by=date&start=${start}&end=${end}`)
+      .then((r) => r.json())
+      .then((data) => setByDate(data?.byDate || []))
+      .catch(() => setByDate([]))
+      .finally(() => setLoadingByDate(false))
+  }
 
   const pageStats: PageStat[] = visits.reduce<PageStat[]>((acc, v) => {
     const existing = acc.find((x) => x.path === v.path)
@@ -87,6 +118,35 @@ export default function AdminAnalyticsPage() {
             <p className="text-xs text-slate-400 mt-1">{s.label}</p>
           </div>
         ))}
+      </div>
+
+      <div className="rounded-xl border border-slate-700 bg-slate-900 p-5">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="font-semibold">Visits By Date</h2>
+          <div className="flex items-center gap-2">
+            <input className="bg-slate-800 border border-slate-700 px-2 py-1 text-sm rounded" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            <input className="bg-slate-800 border border-slate-700 px-2 py-1 text-sm rounded" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+            <button className="btn" onClick={() => fetchByDate(startDate, endDate)}>Apply</button>
+          </div>
+        </div>
+
+        {loadingByDate ? (
+          <div className="text-sm text-slate-400">Loading...</div>
+        ) : byDate.length === 0 ? (
+          <div className="text-sm text-slate-400">No visit data for the selected range.</div>
+        ) : (
+          <div style={{ width: '100%', height: 260 }}>
+            <ResponsiveContainer>
+              <LineChart data={byDate} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" />
+                <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+                <YAxis />
+                <Tooltip />
+                <Line type="monotone" dataKey="count" stroke="#60a5fa" strokeWidth={2} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        )}
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6">

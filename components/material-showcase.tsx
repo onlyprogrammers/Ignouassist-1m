@@ -184,7 +184,8 @@ export default function MaterialShowcase({
             <Link
               href={getHref(material)}
               key={material.id}
-              className="group flex h-[176px] min-w-[31%] max-w-[31%] snap-start flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-200 sm:h-[208px] sm:min-w-[170px] sm:max-w-[170px]"
+              className="group flex h-[176px] w-[fit-content] m-3 sm:m-4 scalex-2 min-w-[31%] max-w-[31%] snap-start flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-200 sm:h-[208px] sm:min-w-[170px] sm:max-w-[170px]"
+              style={{ transform: 'scaleX(1.2)' }} // Ensure consistent width for all cards
             >
               <div className="relative h-[70%] shrink-0">
                 {thumbSrc ? (
