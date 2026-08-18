@@ -370,3 +370,60 @@ html {
   }
   
 }
+
+/* Styles for assignment status preview tables returned by IGNOU API */
+.assignment-status-preview {
+  --table-border: #e6eef6;
+}
+.assignment-status-preview .prose {
+  margin: 0;
+}
+.assignment-status-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+.assignment-status-preview th,
+.assignment-status-preview td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--table-border);
+  text-align: left;
+  vertical-align: middle;
+}
+.assignment-status-preview th {
+  background: linear-gradient(90deg, #f8fafc, #eef2ff);
+  color: #062c4f;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+.assignment-status-preview tr:nth-child(even) td {
+  background: #fbfdff;
+}
+.assignment-status-preview td {
+  color: #334155;
+}
+.assignment-status-preview .status-pill {
+  display: inline-block;
+  padding: 0.18rem 0.5rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+.assignment-status-preview .status-received { background: #ecfdf5; color: #065f46; }
+.assignment-status-preview .status-pending { background: #fff7ed; color: #92400e; }
+.assignment-status-preview .enrollment {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+@media (max-width: 640px) {
+  .assignment-status-preview th,
+  .assignment-status-preview td {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.9rem;
+  }
+  .assignment-status-preview table {
+    font-size: 0.92rem;
+  }
+}
