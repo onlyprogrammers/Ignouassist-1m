@@ -127,40 +127,11 @@ export default async function NotesPage() {
               </Button>
             </div>
           </div>
-
-          <div className="relative overflow-hidden rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-emerald-50 p-4 shadow-sm">
-            <img
-              src="/notes-hub-mark.svg"
-              alt="Notes library preview"
-              className="mx-auto h-52 w-full object-contain sm:h-64"
-            />
-            <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold text-slate-700">
-              <span className="rounded-md bg-white px-2 py-2 shadow-sm">Course wise</span>
-              <span className="rounded-md bg-white px-2 py-2 shadow-sm">PDF ready</span>
-              <span className="rounded-md bg-white px-2 py-2 shadow-sm">AI notes</span>
-            </div>
-          </div>
         </div>
       </div>
 
       <div className="container mx-auto px-4 py-4 lg:py-12">
-        <div className="mb-6 grid gap-3 sm:grid-cols-3">
-          {[
-            { icon: BookMarked, title: "Organized", text: "Programme and course-code browsing" },
-            { icon: Download, title: "Downloadable", text: "Files download from the app safely" },
-            { icon: CheckCircle2, title: "Reviewed", text: "Uploaded notes appear after approval" },
-          ].map((item) => (
-            <div key={item.title} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-blue-50 text-blue-700">
-                <item.icon className="h-5 w-5" />
-              </span>
-              <span>
-                <span className="block text-sm font-bold text-slate-950">{item.title}</span>
-                <span className="block text-xs leading-5 text-slate-500">{item.text}</span>
-              </span>
-            </div>
-          ))}
-        </div>
+        
 
         <ProgramDirectorySearch
           popularPrograms={popularPrograms}

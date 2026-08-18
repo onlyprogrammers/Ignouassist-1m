@@ -189,7 +189,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
 
             <div className="px-1 pb-2 sm:px-0 lg:py-7">
               <Badge className="mb-3 rounded bg-blue-600 px-2 py-1 text-[11px] font-semibold text-white">{materialLabel}</Badge>
-              <h1 className="text-[22px] font-bold leading-tight text-slate-950 sm:text-3xl lg:text-[28px]">
+              <h1 className="text-[18px] font-bold leading-tight text-slate-950 sm:text-2xl lg:text-[28px]">
                 {titleParts.heading}
               </h1>
               {titleParts.subheading ? <p className="mt-1 text-lg font-semibold text-slate-800">{titleParts.subheading}</p> : null}
@@ -202,7 +202,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
                 <span className="font-medium text-slate-700">{boughtCount}+ Students bought this</span>
               </div>
 
-              <div className="mt-5 grid grid-cols-[repeat(2,minmax(0,1fr))] border border-slate-200 sm:grid-cols-4">
+              <div className="mt-5 grid grid-cols-2 gap-2 border border-slate-200 sm:grid-cols-4">
                 <Fact icon={<GraduationCap />} label="University" value="IGNOU" />
                 <Fact icon={<Library />} label="Course" value={material.programme || "IGNOU"} />
                 <Fact icon={<BookOpen />} label="Course Code" value={material.course_code || "N/A"} />
@@ -211,7 +211,7 @@ export default async function MaterialDetailPage({ params, searchParams }: PageP
 
               <div className="mt-7 hidden border-t border-slate-200 pt-6 lg:block">
                 <h2 className="text-base font-bold text-slate-950">About This Material</h2>
-                <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-700">
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-700">
                   {material.description || description}
                 </p>
                 <ul className="mt-4 space-y-3 text-sm text-slate-700">
@@ -295,11 +295,11 @@ function ProductGallery({ coverImage, title }: { coverImage: string; title: stri
       </div>
       <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-hide">
         {[0, 1, 2, 3].map((item) => (
-          <div key={item} className={`h-16 w-14 shrink-0 rounded-md border bg-white p-1 shadow-sm ${item === 0 ? "border-blue-600 ring-2 ring-blue-100" : "border-slate-200"}`}>
+          <div key={item} className={`h-14 w-12 shrink-0 rounded-md border bg-white p-1 shadow-sm ${item === 0 ? "border-blue-600 ring-2 ring-blue-100" : "border-slate-200"}`}>
             <img src={coverImage} alt="" className="h-full w-full rounded object-cover" />
           </div>
         ))}
-        <div className="flex h-16 w-14 shrink-0 items-center justify-center rounded-md bg-slate-700 text-sm font-bold text-white">+6</div>
+        <div className="flex h-14 w-12 shrink-0 items-center justify-center rounded-md bg-slate-700 text-sm font-bold text-white">+6</div>
       </div>
     </div>
   )
@@ -385,17 +385,17 @@ function PurchasePanel({
 
 function OptionCard({ active, icon, title, subtitle, price, original, discount }: { active?: boolean; icon: ReactNode; title: string; subtitle: string; price: string; original: string; discount: string }) {
   return (
-    <div className={`mb-3 rounded-md border p-4 ${active ? "border-blue-600 bg-blue-50/40" : "border-slate-200 bg-white"}`}>
+    <div className={`mb-3 rounded-md border p-3 ${active ? "border-blue-600 bg-blue-50/40" : "border-slate-200 bg-white"}`}>
       <div className="flex items-start gap-3">
         <span className={`mt-1 h-4 w-4 rounded-full border ${active ? "border-blue-600 bg-blue-600 shadow-[inset_0_0_0_4px_white]" : "border-slate-300"}`} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-blue-700">{title}</h3>
+            <h3 className="text-xs sm:text-sm font-bold text-blue-700">{title}</h3>
             {icon}
           </div>
           <p className="mt-1 text-xs text-slate-600">{subtitle}</p>
-          <div className="mt-3 flex flex-wrap items-end gap-3">
-            <span className="text-2xl font-bold text-emerald-700">{price}</span>
+          <div className="mt-2 flex flex-wrap items-end gap-3">
+            <span className="text-xl sm:text-2xl font-bold text-emerald-700">{price}</span>
             <span className="text-sm text-slate-500 line-through">{original}</span>
             <span className="text-sm font-bold text-red-500">({discount})</span>
           </div>
@@ -407,8 +407,8 @@ function OptionCard({ active, icon, title, subtitle, price, original, discount }
 
 function Fact({ icon, label, value }: { icon: ReactElement; label: string; value: string }) {
   return (
-    <div className="border-b border-r border-slate-200 p-4 last:border-r-0 sm:border-b-0">
-      <div className="mb-2 flex items-center gap-2 text-[12px] text-slate-500">
+    <div className="border-b border-r border-slate-200 p-3 last:border-r-0 sm:border-b-0">
+      <div className="mb-2 flex items-center gap-2 text-xs text-slate-500">
         <span className="text-blue-600">{icon}</span>
         {label}
       </div>
@@ -422,7 +422,7 @@ function ProductRail({ title, href, materials }: { title: string; href: string; 
   return (
     <section className="mt-5 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
       <SectionTitle title={title} href={href} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {materials.map((item) => (
           <RailCard key={item.id} material={item} />
         ))}
@@ -436,14 +436,14 @@ function CompactRail({ title, href, materials }: { title: string; href: string; 
   return (
     <section className="mt-5 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
       <SectionTitle title={title} href={href} />
-      <div className="grid gap-3 lg:grid-cols-5">
+      <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
         {materials.map((item) => (
           <Link key={item.id} href={getMaterialPath(item)} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition hover:border-blue-200 hover:shadow-md lg:block">
             <img src={materialThumbnailSrc(item) || "/placeholder.jpg"} alt="" className="h-20 w-14 rounded object-cover lg:hidden" />
             <div>
               <Badge className="mb-1 rounded bg-blue-600 px-1.5 py-0.5 text-[10px] text-white">New</Badge>
-              <h3 className="line-clamp-1 text-sm font-bold text-slate-900">{item.course_code || item.title}</h3>
-              <p className="line-clamp-1 text-sm text-slate-700">{cleanTitle(item.title, item.course_code)}</p>
+              <h3 className="line-clamp-1 text-xs sm:text-sm font-bold text-slate-900">{item.course_code || item.title}</h3>
+              <p className="line-clamp-1 text-xs sm:text-sm text-slate-700">{cleanTitle(item.title, item.course_code)}</p>
               <PriceLine price={item.price_paise / 100} />
             </div>
             <ChevronRight className="ml-auto h-5 w-5 lg:hidden" />
@@ -460,11 +460,11 @@ function RailCard({ material }: { material: RailMaterial }) {
   const thumbnailSrc = materialThumbnailSrc(material) || "/placeholder.jpg"
   return (
     <Link href={getMaterialPath(material)} className="group block rounded-lg border border-slate-200 bg-white p-3 transition hover:border-blue-200 hover:shadow-md">
-      <div className="relative mx-auto aspect-[4/3] w-full max-w-[190px] overflow-hidden rounded bg-slate-100">
+      <div className="relative mx-auto aspect-[4/3] w-full max-w-[160px] overflow-hidden rounded bg-slate-100">
         <img src={thumbnailSrc} alt={material.title} className="h-full w-full object-cover transition group-hover:scale-105" />
       </div>
-      <h3 className="mt-3 line-clamp-1 text-sm font-bold text-slate-950">{material.course_code || material.title}</h3>
-      <p className="line-clamp-1 text-sm text-slate-700">{cleanTitle(material.title, material.course_code)}</p>
+      <h3 className="mt-3 line-clamp-1 text-xs sm:text-sm font-bold text-slate-950">{material.course_code || material.title}</h3>
+      <p className="line-clamp-1 text-xs sm:text-sm text-slate-700">{cleanTitle(material.title, material.course_code)}</p>
       <div className="mt-2"><Stars small /></div>
       <PriceLine price={price} original={original} />
     </Link>
@@ -510,7 +510,7 @@ function SamplePreview({ materialId, coverImage }: { materialId: string; coverIm
   return (
     <section className="mt-5 rounded-lg bg-white p-4 lg:border lg:border-slate-200 lg:shadow-sm">
       <h2 className="mb-3 text-lg font-bold text-slate-950">Sample Preview</h2>
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         {[0, 1, 2, 3].map((item) => (
           <div key={item} className="aspect-[3/4] overflow-hidden rounded-md border border-slate-200 bg-slate-50 p-1 shadow-sm">
             <img src={coverImage} alt="" className="h-full w-full rounded object-cover opacity-80 grayscale" />
@@ -530,8 +530,8 @@ function SamplePreview({ materialId, coverImage }: { materialId: string; coverIm
 function MobileInfo({ title, description }: { title: string; description: string }) {
   return (
     <section className="rounded-lg bg-white p-4 shadow-sm lg:hidden">
-      <h2 className="text-xl font-bold text-slate-950">{title}</h2>
-      <p className="mt-1 text-base font-semibold text-slate-700">IGNOU Shell Notes</p>
+      <h2 className="text-lg font-bold text-slate-950">{title}</h2>
+      <p className="mt-1 text-sm font-semibold text-slate-700">IGNOU Shell Notes</p>
       <p className="mt-3 text-sm leading-6 text-slate-600">{description}</p>
     </section>
   )
