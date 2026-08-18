@@ -8,6 +8,7 @@ import { PageAnalytics } from '@/components/page-analytics'
 import { siteUrl } from '@/lib/seo'
 import { Toaster } from '@/components/ui/toaster'
 import { AppToastProvider } from '@/components/app-toast'
+import JoinGroupsPopup from '@/components/join-groups-popup'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -110,6 +111,7 @@ export default function RootLayout({
           {children}
           <Toaster />
           <AppToastProvider />
+          <JoinGroupsPopup />
         </AuthProvider>
         <Analytics />
       </body>

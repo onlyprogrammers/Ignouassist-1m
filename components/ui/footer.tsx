@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Star,
   Youtube,
+  Send,
 } from "lucide-react"
 import { previousPapersPath } from "@/lib/previous-paper-routes"
 
@@ -40,7 +41,8 @@ const socialLinks = [
   { label: "Facebook", href: "/contact", icon: Facebook },
   { label: "Instagram", href: "/contact", icon: Instagram },
   { label: "YouTube", href: "/contact", icon: Youtube },
-  { label: "WhatsApp", href: "/contact", icon: MessageCircle },
+  { label: "WhatsApp", href: "https://chat.whatsapp.com/C2yw9ip0bleAe7Y4Y9KU6L", icon: MessageCircle },
+  { label: "Telegram", href: "https://t.me/ignoustudyguide", icon: Send },
 ]
 
 export default function Footer() {
