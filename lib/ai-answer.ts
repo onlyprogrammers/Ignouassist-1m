@@ -6,6 +6,16 @@ import type { AIAnswerResponse, AIChunk } from '@/types/ai'
 const DEFAULT_CHUNK_LIMIT = 5
 const CACHE_TTL_HOURS = Number(process.env.AI_CACHE_TTL_HOURS || 168)
 
+type KnowledgeChunkRow = {
+  id: string
+  source_type: string
+  source_id: string | null
+  title: string | null
+  content: string
+  page: number | null
+  metadata: Record<string, unknown> | null
+}
+
 function normalizeText(value: string) {
   return value.trim().replace(/\s+/g, ' ').toLowerCase()
 }
@@ -94,20 +104,20 @@ export async function getRelevantChunks(
   `
 
   const params = sourceType ? [embedding, sourceType, limit] : [embedding, limit]
-  const result = await queryOptional<AIChunk>(queryText, params)
+  const result = await queryOptional<KnowledgeChunkRow>(queryText, params)
 
   if (!result) {
     return []
   }
 
   return result.rows.map((row) => ({
-    id: row.id as string,
-    sourceType: row.source_type as string,
-    sourceId: row.source_id as string | null,
-    title: row.title as string | null,
-    content: row.content as string,
-    page: row.page as number | null,
-    metadata: (row.metadata as Record<string, unknown>) ?? {},
+    id: row.id,
+    sourceType: row.source_type,
+    sourceId: row.source_id,
+    title: row.title,
+    content: row.content,
+    page: row.page,
+    metadata: row.metadata ?? {},
   }))
 }
 

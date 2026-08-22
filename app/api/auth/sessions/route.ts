@@ -27,7 +27,14 @@ export async function GET(request: NextRequest) {
   )
 
   return NextResponse.json({
-    sessions: (result?.rows || []).map((row) => ({
+    sessions: (result?.rows || []).map((row: {
+      id: string
+      ip_address: string | null
+      user_agent: string | null
+      created_at: string
+      last_seen_at: string
+      expires_at: string
+    }) => ({
       ...row,
       current: row.id === session.sessionId,
     })),

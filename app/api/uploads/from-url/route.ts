@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireUser } from '@/lib/access-control'
 import { uploadPdfThumbnail } from '@/lib/s3-storage'
 
 export const runtime = 'nodejs'
@@ -99,6 +100,9 @@ async function fetchGoogleDrivePdf(driveId: string): Promise<Buffer | null> {
 
 export async function POST(request: NextRequest) {
   try {
+    const access = await requireUser(request)
+    if (access.response) return access.response
+
     const { url } = await request.json()
     const sourceUrl = String(url || '').trim()
 

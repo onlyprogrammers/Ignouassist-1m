@@ -37,6 +37,7 @@ export type DbMaterial = {
 const DEFAULT_RDS_HOST = 'database-1.c3qckuwyatfg.ap-south-1.rds.amazonaws.com'
 const DEFAULT_RDS_REGION = 'ap-south-1'
 const DEFAULT_QUERY_TIMEOUT_MS = Number(process.env.PG_QUERY_TIMEOUT_MS || 8000)
+const RUNTIME_MIGRATION_ID = 'runtime-bootstrap-2026-08-22'
 
 const globalForDb = globalThis as typeof globalThis & {
   pgPool?: Pool
@@ -53,7 +54,9 @@ function getSslConfig() {
   }
 
   const caPath = process.env.PGSSL_CA_PATH || process.env.RDS_CA_PATH || './global-bundle.pem'
-  const absoluteCaPath = path.isAbsolute(caPath) ? caPath : path.join(process.cwd(), caPath)
+  const absoluteCaPath = path.isAbsolute(caPath)
+    ? caPath
+    : path.join(/* turbopackIgnore: true */ process.cwd(), caPath)
 
   if (fs.existsSync(absoluteCaPath)) {
     return {
@@ -124,6 +127,36 @@ function loadSchemaSql() {
   return fs.readFileSync(schemaPath, 'utf8')
 }
 
+async function hasAppliedRuntimeMigration(client: PoolClient) {
+  await client.query(`
+    create table if not exists app_schema_migrations (
+      migration_id text primary key,
+      applied_at timestamptz not null default now()
+    )
+  `)
+  const result = await client.query<{ migration_id: string }>(
+    'select migration_id from app_schema_migrations where migration_id = $1',
+    [RUNTIME_MIGRATION_ID],
+  )
+  return result.rows.length > 0
+}
+
+async function recordRuntimeMigration(client: PoolClient) {
+  await client.query(
+    'insert into app_schema_migrations (migration_id) values ($1) on conflict do nothing',
+    [RUNTIME_MIGRATION_ID],
+  )
+}
+
+function isBenignMigrationError(error: unknown) {
+  const dbError = error as { code?: string; message?: string }
+  return (
+    dbError.code === '42710' ||
+    dbError.code === '42P07' ||
+    (dbError.code === '23505' && dbError.message?.includes('pg_extension_name_index'))
+  )
+}
+
 async function runMigrations(client: PoolClient) {
   if (globalForDb.dbMigrationsDone) return
 
@@ -134,14 +167,33 @@ async function runMigrations(client: PoolClient) {
   const ADVISORY_LOCK_KEY = 987654321
   try {
     await client.query('select pg_advisory_lock($1)', [ADVISORY_LOCK_KEY])
+    if (await hasAppliedRuntimeMigration(client)) {
+      globalForDb.dbMigrationsDone = true
+      return
+    }
     if (!globalForDb.dbMigrationsDone) {
       try {
         await client.query(schemaSql)
         console.log('Database schema initialized from db/schema.sql')
       } catch (error) {
-        console.error('Database schema initialization from db/schema.sql failed:', error)
+        if (!isBenignMigrationError(error)) {
+          console.error('Database schema initialization from db/schema.sql failed:', error)
+        }
       }
     }
+
+    for (const statement of getRuntimeMigrationStatements()) {
+      try {
+        await client.query(statement)
+      } catch (error) {
+        if (!isBenignMigrationError(error)) {
+          console.error('Database migration skipped:', error)
+        }
+      }
+    }
+
+    await recordRuntimeMigration(client)
+    globalForDb.dbMigrationsDone = true
   } finally {
     try {
       await client.query('select pg_advisory_unlock($1)', [ADVISORY_LOCK_KEY])
@@ -150,7 +202,8 @@ async function runMigrations(client: PoolClient) {
     }
   }
 
-  const statements = [
+  function getRuntimeMigrationStatements() {
+    return [
     `alter table users alter column password_hash drop not null`,
     `alter table users add column if not exists account_status text not null default 'active'`,
     `alter table users add column if not exists email_verified_at timestamptz`,
@@ -238,6 +291,9 @@ async function runMigrations(client: PoolClient) {
     `alter table marketplace_materials add column if not exists likes_count integer not null default 0`,
     `alter table marketplace_materials add column if not exists rating real not null default 0`,
     `alter table marketplace_materials add column if not exists review_count integer not null default 0`,
+    `alter table marketplace_materials add column if not exists review_note text`,
+    `alter table marketplace_materials add column if not exists reviewed_at timestamptz`,
+    `alter table marketplace_materials add column if not exists reviewed_by uuid references users(id) on delete set null`,
     `update marketplace_materials set material_type = 'notes' where material_type = 'note'`,
     `update marketplace_materials set material_type = 'paper' where material_type = 'question_paper'`,
     `alter table marketplace_materials drop constraint if exists marketplace_materials_material_type_check`,
@@ -258,11 +314,55 @@ async function runMigrations(client: PoolClient) {
       material_id uuid not null references marketplace_materials(id) on delete cascade,
       source text not null default 'purchase',
       stripe_checkout_session_id text,
+      razorpay_payment_link_id text,
       expires_at timestamptz,
       created_at timestamptz not null default now(),
       unique (user_id, material_id)
     )`,
     `create index if not exists material_entitlements_user_idx on material_entitlements (user_id, material_id)`,
+    `create table if not exists payments (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid references users(id) on delete set null,
+      material_id uuid references marketplace_materials(id) on delete set null,
+      stripe_checkout_session_id text unique,
+      stripe_payment_intent_id text,
+      razorpay_payment_link_id text unique,
+      razorpay_payment_id text,
+      amount_paise integer not null,
+      currency text not null default 'INR',
+      status text not null default 'created',
+      created_at timestamptz not null default now(),
+      updated_at timestamptz not null default now()
+    )`,
+    `alter table payments add column if not exists razorpay_payment_link_id text`,
+    `alter table payments add column if not exists razorpay_payment_id text`,
+    `update payments set razorpay_payment_link_id = stripe_checkout_session_id where razorpay_payment_link_id is null and stripe_checkout_session_id is not null`,
+    `update payments set razorpay_payment_id = stripe_payment_intent_id where razorpay_payment_id is null and stripe_payment_intent_id is not null`,
+    `alter table material_entitlements add column if not exists razorpay_payment_link_id text`,
+    `update material_entitlements set razorpay_payment_link_id = stripe_checkout_session_id where razorpay_payment_link_id is null and stripe_checkout_session_id is not null`,
+    `create index if not exists payments_user_status_created_idx on payments (user_id, status, created_at desc)`,
+    `create unique index if not exists payments_razorpay_payment_link_unique_idx on payments (razorpay_payment_link_id) where razorpay_payment_link_id is not null and razorpay_payment_link_id <> ''`,
+    `create index if not exists download_history_user_downloaded_idx on download_history (user_id, downloaded_at desc)`,
+    `create extension if not exists pg_trgm`,
+    `create index if not exists marketplace_materials_programme_course_idx on marketplace_materials (status, material_type, upper(programme), upper(course_code), created_at desc)`,
+    `create index if not exists marketplace_materials_programme_semester_idx on marketplace_materials (status, upper(programme), semester, upper(course_code))`,
+    `create index if not exists marketplace_materials_search_idx on marketplace_materials using gin (
+      to_tsvector('simple',
+        coalesce(title, '') || ' ' ||
+        coalesce(description, '') || ' ' ||
+        coalesce(programme, '') || ' ' ||
+        coalesce(course_code, '') || ' ' ||
+        coalesce(subject, '') || ' ' ||
+        coalesce(semester, '') || ' ' ||
+        coalesce(assignment_code, '') || ' ' ||
+        coalesce(session, '') || ' ' ||
+        coalesce(exam_year, '') || ' ' ||
+        coalesce(exam_type, '') || ' ' ||
+        coalesce(seller_name, '')
+      )
+    )`,
+    `create index if not exists marketplace_materials_course_trgm_idx on marketplace_materials using gin (upper(course_code) gin_trgm_ops)`,
+    `create index if not exists marketplace_materials_title_trgm_idx on marketplace_materials using gin (title gin_trgm_ops)`,
     `create table if not exists page_visits (
       id uuid primary key default gen_random_uuid(),
       path text not null,
@@ -338,17 +438,8 @@ async function runMigrations(client: PoolClient) {
     )`,
     `create index if not exists ai_generated_content_user_created_idx on ai_generated_content (user_id, created_at desc)`,
     `create index if not exists ai_generated_content_type_created_idx on ai_generated_content (content_type, created_at desc)`,
-  ]
-
-  for (const statement of statements) {
-    try {
-      await client.query(statement)
-    } catch (error) {
-      console.error('Database migration skipped:', error)
-    }
+    ]
   }
-
-  globalForDb.dbMigrationsDone = true
 }
 
 export async function query<T = Record<string, unknown>>(sql: string, params: QueryValue[] = []) {

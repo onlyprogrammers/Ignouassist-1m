@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
+import { requireAdmin } from '@/lib/access-control'
 import { queryOptional } from '@/lib/db'
 import { createMaterialListing } from '@/lib/materials'
 import { persistMaterialThumbnail } from '@/lib/material-thumbnail'
@@ -8,12 +8,6 @@ import { getScrapeCache, saveScrapeCache } from '@/lib/scrape-cache'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
-
-function isAdmin(request: NextRequest) {
-  const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
-  const demoEmail = (process.env.ADMIN_DEMO_EMAIL || 'admin@ignoustudyguide.com').toLowerCase()
-  return session?.role === 'admin' || session?.email === demoEmail
-}
 
 function normalizeCourseCode(value: string) {
   return value
@@ -103,9 +97,8 @@ async function approveListing(id: string) {
 // ── Main handler ──────────────────────────────────────────────────────────────
 
 export async function POST(request: NextRequest) {
-  if (!isAdmin(request)) {
-    return NextResponse.json({ error: 'Admin access required' }, { status: 401 })
-  }
+  const access = await requireAdmin(request, true)
+  if (access.response) return access.response
 
   try {
     const body = await request.json()

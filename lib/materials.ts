@@ -1,4 +1,5 @@
 import { DbMaterial, QueryValue, queryOptional } from '@/lib/db'
+import { isLikelyImageUrl } from '@/lib/material-url'
 
 export type MaterialInput = {
   title: string
@@ -199,6 +200,22 @@ export async function searchMaterialListings(query: string, options: MaterialSea
 
   const tokens = tokenizeSearchQuery(query)
   const exact = query.trim().toUpperCase()
+  const searchVector = `to_tsvector('simple',
+    coalesce(title, '') || ' ' ||
+    coalesce(description, '') || ' ' ||
+    coalesce(material_type, '') || ' ' ||
+    coalesce(programme, '') || ' ' ||
+    coalesce(course_code, '') || ' ' ||
+    coalesce(subject, '') || ' ' ||
+    coalesce(semester, '') || ' ' ||
+    coalesce(assignment_code, '') || ' ' ||
+    coalesce(session, '') || ' ' ||
+    coalesce(exam_year, '') || ' ' ||
+    coalesce(exam_type, '') || ' ' ||
+    coalesce(seller_name, '')
+  )`
+  params.push(query.trim())
+  const fullTextParam = params.length
 
   if (tokens.length > 0) {
     const searchable = `lower(concat_ws(' ', title, description, material_type, programme, course_code, subject, semester, assignment_code, session, exam_year, exam_type, seller_name))`
@@ -207,7 +224,7 @@ export async function searchMaterialListings(query: string, options: MaterialSea
       params.push(`%${token}%`)
       return `(${searchable} like $${params.length} or ${compactSearchable} like $${params.length})`
     })
-    where += ` and (${tokenFilters.join(' and ')})`
+    where += ` and ((${searchVector}) @@ plainto_tsquery('simple', $${fullTextParam}) or (${tokenFilters.join(' and ')}))`
   }
 
   params.push(exact)
@@ -225,6 +242,7 @@ export async function searchMaterialListings(query: string, options: MaterialSea
             currency, file_url, preview_url, thumbnail_url,
             seller_name, status, created_at,
             (
+              ts_rank_cd(${searchVector}, plainto_tsquery('simple', $${fullTextParam})) * 100 +
               case when upper(coalesce(course_code, '')) = $${exactParam} then 120 else 0 end +
               case when upper(regexp_replace(coalesce(course_code, ''), '[^a-zA-Z0-9]+', '', 'g')) = $${compactExactParam} then 110 else 0 end +
               case when upper(coalesce(programme, '')) = $${exactParam} then 90 else 0 end +
@@ -287,6 +305,7 @@ export async function getNullSemesterCourses(programme: string, materialType?: s
 export async function createMaterialListing(input: MaterialInput) {
   // 'demo-admin' is not a real UUID — treat it as anonymous
   const userId = input.userId && input.userId !== 'demo-admin' ? input.userId : null
+  const thumbnailUrl = [input.thumbnailUrl, input.previewUrl].find((url) => url && isLikelyImageUrl(url)) || null
 
   const result = await queryOptional<{ id: string }>(
     `insert into marketplace_materials
@@ -314,7 +333,7 @@ export async function createMaterialListing(input: MaterialInput) {
       input.currency || 'INR',
       input.fileUrl,
       input.previewUrl || null,
-      input.thumbnailUrl || input.previewUrl || null,
+      thumbnailUrl,
       JSON.stringify(input.tags || []),
       input.sellerName || null,
       input.sellerEmail || null,

@@ -368,7 +368,14 @@ function GradeCardDisplay({ data }: GradeCardDisplayProps) {
           format: [widthMM, heightMM],
         })
 
-        pdf.addImage(imgData, "PNG", 0, 0)
+        pdf.addImage({
+          imageData: imgData,
+          format: "PNG",
+          x: 0,
+          y: 0,
+          width: widthMM,
+          height: heightMM,
+        })
         pdf.save(`gradecard_${data.enrollmentno}.pdf`)
       } else {
         const link = document.createElement("a")

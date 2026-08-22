@@ -1,19 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
+import { requireAdmin } from '@/lib/access-control'
 import { queryOptional } from '@/lib/db'
 
 export const runtime = 'nodejs'
 
-function isAdmin(request: NextRequest) {
-  const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
-  const demoEmail = (process.env.ADMIN_DEMO_EMAIL || 'admin@ignoustudyguide.com').toLowerCase()
-  return session?.role === 'admin' || session?.email === demoEmail
-}
-
 export async function GET(request: NextRequest) {
-  if (!isAdmin(request)) {
-    return NextResponse.json({ error: 'Admin access required' }, { status: 401 })
-  }
+  const access = await requireAdmin(request)
+  if (access.response) return access.response
 
   const total = await queryOptional<{ count: string }>(
     `select count(*)::text as count from marketplace_materials where status = 'approved'`,

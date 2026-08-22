@@ -1,19 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
+import { requireAdmin } from '@/lib/access-control'
 import { queryOptional } from '@/lib/db'
 
 export const runtime = 'nodejs'
 
-function isAdmin(request: NextRequest) {
-  const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
-  const demoEmail = (process.env.ADMIN_DEMO_EMAIL || 'admin@ignoustudyguide.com').toLowerCase()
-  return session?.role === 'admin' || session?.email === demoEmail
-}
-
 export async function GET(request: NextRequest) {
-  if (!isAdmin(request)) {
-    return NextResponse.json({ error: 'Admin access required' }, { status: 401 })
-  }
+  const access = await requireAdmin(request)
+  if (access.response) return access.response
 
   const result = await queryOptional<{
     id: string
@@ -41,7 +34,7 @@ export async function GET(request: NextRequest) {
     `select id, title, description, material_type, programme, course_code, subject, semester,
             assignment_code, session, exam_year, exam_type, access_type, price_paise,
             seller_name, seller_email, status, created_at, file_url, preview_url,
-            coalesce(thumbnail_url, preview_url) as thumbnail_url
+            thumbnail_url
      from marketplace_materials order by created_at desc limit 200`
   )
 
@@ -49,29 +42,37 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  if (!isAdmin(request)) {
-    return NextResponse.json({ error: 'Admin access required' }, { status: 401 })
-  }
+  const access = await requireAdmin(request, true)
+  if (access.response) return access.response
 
   const body = await request.json()
-  const { id, status } = body
+  const { id, status, reviewNote } = body
 
   if (!id || !['approved', 'rejected', 'pending'].includes(status)) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
   }
 
+  const reviewedBy = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(access.session.userId)
+    ? access.session.userId
+    : null
+
   await queryOptional(
-    `update marketplace_materials set status = $1, updated_at = now() where id = $2`,
-    [status, id]
+    `update marketplace_materials
+     set status = $1,
+         review_note = $2,
+         reviewed_at = now(),
+         reviewed_by = $3,
+         updated_at = now()
+     where id = $4`,
+    [status, typeof reviewNote === 'string' ? reviewNote.trim() || null : null, reviewedBy, id]
   )
 
   return NextResponse.json({ success: true })
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!isAdmin(request)) {
-    return NextResponse.json({ error: 'Admin access required' }, { status: 401 })
-  }
+  const access = await requireAdmin(request, true)
+  if (access.response) return access.response
 
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')

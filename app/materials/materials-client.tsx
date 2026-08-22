@@ -731,7 +731,7 @@ export function MaterialsClient() {
               </Select>
             </div>
 
-            <input type="hidden" name="userUuid" value={user?.id || ''} />
+            <input type="hidden" name="userUuid" value={user?.userId || ''} />
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">

@@ -81,7 +81,15 @@ export async function POST(request: NextRequest) {
       ...(pdfThumbnailUrl ? { pdfThumbnailUrl } : {}),
     }
 
-    const result = await queryOptional(
+    const result = await queryOptional<{
+      id: string
+      content_type: string
+      title: string
+      programme: string | null
+      course_code: string | null
+      status: string
+      created_at: string
+    }>(
       `insert into ai_generated_content
        (user_id, content_type, title, prompt, content, structured, programme, course_code, tags, status, created_at, updated_at)
        values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9::jsonb, 'saved', now(), now())

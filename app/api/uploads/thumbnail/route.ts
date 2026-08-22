@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireUser } from '@/lib/access-control'
 import { renderPdfFirstPageJpeg } from '@/lib/pdf-thumbnail'
 import { getS3StorageConfig, uploadBufferToS3 } from '@/lib/s3-storage'
 
@@ -40,6 +41,9 @@ async function pdfBufferFromRequest(request: NextRequest): Promise<Buffer | null
 
 export async function POST(request: NextRequest) {
   try {
+    const access = await requireUser(request)
+    if (access.response) return access.response
+
     const config = getS3StorageConfig()
     if (!config) {
       return NextResponse.json({ error: 'Storage not configured' }, { status: 503 })

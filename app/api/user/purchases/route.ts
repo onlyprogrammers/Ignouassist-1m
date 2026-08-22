@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     thumbnail_url: string | null
   }>(
     `select p.id, m.id as material_id, p.amount_paise, p.created_at, p.status, m.title, m.file_url,
-            m.preview_url, coalesce(m.thumbnail_url, m.preview_url) as thumbnail_url
+            m.preview_url, m.thumbnail_url
      from payments p
      left join marketplace_materials m on m.id = p.material_id
      where p.user_id = $1 and p.status = 'paid'

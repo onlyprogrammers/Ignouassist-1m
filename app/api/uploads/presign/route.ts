@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireUser } from '@/lib/access-control'
 
 export const runtime = 'nodejs'
 
 export async function POST(request: NextRequest) {
   try {
+    const access = await requireUser(request)
+    if (access.response) return access.response
+
     const body = await request.json()
     const { fileName, contentType } = body
     const folder: string = body.folder === 'thumbnails' ? 'thumbnails' : 'materials'

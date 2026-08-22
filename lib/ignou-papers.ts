@@ -233,6 +233,7 @@ export async function buildQuestionPaperIndexes() {
         courseSlug,
         totalPapers: 0,
         latestYear: yearLabel,
+        earliestYear: yearLabel,
         papers: [],
         relatedCourses: [],
       }
@@ -249,14 +250,17 @@ export async function buildQuestionPaperIndexes() {
     }
 
     const seen = courseSeen.get(courseSlug) ?? new Set()
-    if (!seen.has(paper.pdf_url)) {
+    const isNewPaper = !seen.has(paper.pdf_url)
+    if (isNewPaper) {
       courseSummary.papers.push(paper)
       courseSummary.totalPapers += 1
       seen.add(paper.pdf_url)
       courseSeen.set(courseSlug, seen)
     }
 
-    programmeSummary.totalPapers += seen.has(paper.pdf_url) ? 0 : 1
+    if (isNewPaper) {
+      programmeSummary.totalPapers += 1
+    }
 
     const programmeCourseKey = `${programmeSlug}:${courseSlug}`
     if (!programmeSummary.courses.some((item) => item.courseSlug === courseSlug)) {

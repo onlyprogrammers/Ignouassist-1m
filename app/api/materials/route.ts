@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createMaterialListing, getMaterialListings, getMaterialsByIds } from '@/lib/materials'
 import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
+import { requireUser } from '@/lib/access-control'
 
 export const runtime = 'nodejs'
 
@@ -45,7 +46,9 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
+    const access = await requireUser(request)
+    if (access.response) return access.response
+
     const body = await request.json()
     const title = String(body.title || '').trim()
     const fileUrl = String(body.fileUrl || '').trim()
@@ -68,7 +71,7 @@ export async function POST(request: NextRequest) {
       : String(rawTags || '').split(',').map((tag) => tag.trim()).filter(Boolean)
 
     const listing = await createMaterialListing({
-      userId: session?.userId,
+      userId: access.session.userId,
       title,
       description: String(body.description || '').trim(),
       materialType,
@@ -85,7 +88,7 @@ export async function POST(request: NextRequest) {
       currency: String(body.currency || 'INR').trim().toUpperCase(),
       fileUrl,
       previewUrl: String(body.previewUrl || '').trim(),
-      thumbnailUrl: String(body.thumbnailUrl || body.previewUrl || '').trim(),
+      thumbnailUrl: String(body.thumbnailUrl || '').trim(),
       tags,
       sellerName: String(body.sellerName || '').trim(),
       sellerEmail: String(body.sellerEmail || '').trim(),

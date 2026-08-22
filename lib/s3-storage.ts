@@ -162,7 +162,7 @@ export async function uploadBufferToPdfRest(body: Buffer, filename?: string): Pr
     const formData = new FormData()
     const name = filename || `upload-${Date.now()}.bin`
     // Node 18+ supports Blob; FormData will accept a Blob or Buffer via Blob
-    const blob = new Blob([body])
+    const blob = new Blob([new Uint8Array(body)])
     formData.append('file', blob, name)
 
     const res = await fetch(url, {

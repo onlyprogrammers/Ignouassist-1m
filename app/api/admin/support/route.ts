@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
+import { requireAdmin } from '@/lib/access-control'
 import { queryOptional } from '@/lib/db'
 
 export const runtime = 'nodejs'
@@ -7,22 +7,10 @@ export const runtime = 'nodejs'
 const VALID_STATUSES = ['open', 'in_progress', 'resolved', 'closed'] as const
 const VALID_PRIORITIES = ['low', 'normal', 'high', 'urgent'] as const
 
-function isAdmin(request: NextRequest) {
-  const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
-  const demoEmail = (process.env.ADMIN_DEMO_EMAIL || 'admin@ignoustudyguide.com').toLowerCase()
-  return session?.role === 'admin' || session?.email === demoEmail
-}
-
-function getAdminEmail(request: NextRequest): string {
-  const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
-  return session?.email ?? 'admin'
-}
-
 // ── GET /api/admin/support  ────────────────────────────────────────────────────
 export async function GET(request: NextRequest) {
-  if (!isAdmin(request)) {
-    return NextResponse.json({ error: 'Admin access required' }, { status: 401 })
-  }
+  const access = await requireAdmin(request)
+  if (access.response) return access.response
 
   const { searchParams } = request.nextUrl
   const status = searchParams.get('status') ?? 'all'
@@ -126,9 +114,8 @@ export async function GET(request: NextRequest) {
 // ── PATCH /api/admin/support  ─────────────────────────────────────────────────
 // Update status, priority, and/or send a reply
 export async function PATCH(request: NextRequest) {
-  if (!isAdmin(request)) {
-    return NextResponse.json({ error: 'Admin access required' }, { status: 401 })
-  }
+  const access = await requireAdmin(request, true)
+  if (access.response) return access.response
 
   let body: unknown
   try {
@@ -170,7 +157,7 @@ export async function PATCH(request: NextRequest) {
     sets.push(`admin_reply = $${params.length}`)
     params.push(new Date().toISOString())
     sets.push(`admin_replied_at = $${params.length}`)
-    params.push(getAdminEmail(request))
+    params.push(access.session.email)
     sets.push(`admin_replied_by = $${params.length}`)
     // Auto-mark as resolved when reply is sent (if still open/in_progress)
     if (status === undefined) {
@@ -196,9 +183,8 @@ export async function PATCH(request: NextRequest) {
 
 // ── DELETE /api/admin/support?id=  ───────────────────────────────────────────
 export async function DELETE(request: NextRequest) {
-  if (!isAdmin(request)) {
-    return NextResponse.json({ error: 'Admin access required' }, { status: 401 })
-  }
+  const access = await requireAdmin(request, true)
+  if (access.response) return access.response
 
   const id = request.nextUrl.searchParams.get('id')
   if (!id) {

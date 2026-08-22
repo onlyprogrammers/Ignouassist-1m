@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { requireUser } from '@/lib/access-control'
 import { getS3StorageConfig, uploadBufferToS3, uploadPdfThumbnail, uploadBufferToPdfRest } from '@/lib/s3-storage'
 
 export const runtime = 'nodejs'
@@ -6,6 +7,9 @@ export const maxDuration = 60
 
 export async function POST(request: NextRequest) {
   try {
+    const access = await requireUser(request)
+    if (access.response) return access.response
+
     const config = getS3StorageConfig()
     if (!config) {
       return NextResponse.json({ error: 'File storage is not configured.' }, { status: 503 })

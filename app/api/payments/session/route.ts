@@ -57,17 +57,23 @@ export async function GET(request: NextRequest) {
 
     await queryOptional(
       `update payments
-       set status = 'paid', stripe_payment_intent_id = $2, updated_at = now()
-       where stripe_checkout_session_id = $1`,
+       set status = 'paid',
+           stripe_payment_intent_id = $2,
+           razorpay_payment_id = $2,
+           updated_at = now()
+       where stripe_checkout_session_id = $1
+          or razorpay_payment_link_id = $1`,
       [sessionId, paymentId]
     )
 
     if (userId) {
       await Promise.all(materials.map((material: PaidMaterialDownload) => queryOptional(
-        `insert into material_entitlements (user_id, material_id, source, stripe_checkout_session_id)
-         values ($1, $2, 'purchase', $3)
+        `insert into material_entitlements (user_id, material_id, source, stripe_checkout_session_id, razorpay_payment_link_id)
+         values ($1, $2, 'purchase', $3, $3)
          on conflict (user_id, material_id)
-         do update set stripe_checkout_session_id = excluded.stripe_checkout_session_id`,
+         do update set
+           stripe_checkout_session_id = excluded.stripe_checkout_session_id,
+           razorpay_payment_link_id = excluded.razorpay_payment_link_id`,
         [userId, material.id, sessionId]
       )))
     }

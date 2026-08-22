@@ -1,4 +1,5 @@
 create extension if not exists pgcrypto;
+create extension if not exists pg_trgm;
 
 create table if not exists users (
   id uuid primary key default gen_random_uuid(),
@@ -134,6 +135,9 @@ create table if not exists marketplace_materials (
   tags jsonb not null default '[]'::jsonb,
   seller_name text,
   seller_email text,
+  review_note text,
+  reviewed_at timestamptz,
+  reviewed_by uuid references users(id) on delete set null,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   view_count integer not null default 0,
   download_count integer not null default 0,
@@ -146,6 +150,35 @@ create table if not exists marketplace_materials (
 
 create index if not exists marketplace_materials_public_idx
   on marketplace_materials (status, material_type, created_at desc);
+
+create index if not exists marketplace_materials_programme_course_idx
+  on marketplace_materials (status, material_type, upper(programme), upper(course_code), created_at desc);
+
+create index if not exists marketplace_materials_programme_semester_idx
+  on marketplace_materials (status, upper(programme), semester, upper(course_code));
+
+create index if not exists marketplace_materials_search_idx
+  on marketplace_materials using gin (
+    to_tsvector('simple',
+      coalesce(title, '') || ' ' ||
+      coalesce(description, '') || ' ' ||
+      coalesce(programme, '') || ' ' ||
+      coalesce(course_code, '') || ' ' ||
+      coalesce(subject, '') || ' ' ||
+      coalesce(semester, '') || ' ' ||
+      coalesce(assignment_code, '') || ' ' ||
+      coalesce(session, '') || ' ' ||
+      coalesce(exam_year, '') || ' ' ||
+      coalesce(exam_type, '') || ' ' ||
+      coalesce(seller_name, '')
+    )
+  );
+
+create index if not exists marketplace_materials_course_trgm_idx
+  on marketplace_materials using gin (upper(course_code) gin_trgm_ops);
+
+create index if not exists marketplace_materials_title_trgm_idx
+  on marketplace_materials using gin (title gin_trgm_ops);
 
 create unique index if not exists marketplace_materials_file_unique_idx
   on marketplace_materials (material_type, file_url);
@@ -164,6 +197,7 @@ create table if not exists material_entitlements (
   material_id uuid not null references marketplace_materials(id) on delete cascade,
   source text not null default 'purchase',
   stripe_checkout_session_id text,
+  razorpay_payment_link_id text,
   expires_at timestamptz,
   created_at timestamptz not null default now(),
   unique (user_id, material_id)
@@ -178,6 +212,8 @@ create table if not exists payments (
   material_id uuid references marketplace_materials(id) on delete set null,
   stripe_checkout_session_id text unique,
   stripe_payment_intent_id text,
+  razorpay_payment_link_id text unique,
+  razorpay_payment_id text,
   amount_paise integer not null,
   currency text not null default 'INR',
   status text not null default 'created',
@@ -207,6 +243,9 @@ alter table marketplace_materials add column if not exists download_count intege
 alter table marketplace_materials add column if not exists likes_count integer not null default 0;
 alter table marketplace_materials add column if not exists rating real not null default 0;
 alter table marketplace_materials add column if not exists review_count integer not null default 0;
+alter table marketplace_materials add column if not exists review_note text;
+alter table marketplace_materials add column if not exists reviewed_at timestamptz;
+alter table marketplace_materials add column if not exists reviewed_by uuid references users(id) on delete set null;
 update marketplace_materials set material_type = 'notes' where material_type = 'note';
 update marketplace_materials set material_type = 'paper' where material_type = 'question_paper';
 alter table marketplace_materials drop constraint if exists marketplace_materials_material_type_check;
@@ -231,6 +270,30 @@ create table if not exists page_visits (
 
 create index if not exists page_visits_path_created_idx
   on page_visits (path, created_at desc);
+
+alter table material_entitlements add column if not exists razorpay_payment_link_id text;
+update material_entitlements
+set razorpay_payment_link_id = stripe_checkout_session_id
+where razorpay_payment_link_id is null and stripe_checkout_session_id is not null;
+
+alter table payments add column if not exists razorpay_payment_link_id text;
+alter table payments add column if not exists razorpay_payment_id text;
+update payments
+set razorpay_payment_link_id = stripe_checkout_session_id
+where razorpay_payment_link_id is null and stripe_checkout_session_id is not null;
+update payments
+set razorpay_payment_id = stripe_payment_intent_id
+where razorpay_payment_id is null and stripe_payment_intent_id is not null;
+
+create index if not exists payments_user_status_created_idx
+  on payments (user_id, status, created_at desc);
+
+create unique index if not exists payments_razorpay_payment_link_unique_idx
+  on payments (razorpay_payment_link_id)
+  where razorpay_payment_link_id is not null and razorpay_payment_link_id <> '';
+
+create index if not exists download_history_user_downloaded_idx
+  on download_history (user_id, downloaded_at desc);
 
 -- Contact / Support tickets
 create table if not exists contact_messages (

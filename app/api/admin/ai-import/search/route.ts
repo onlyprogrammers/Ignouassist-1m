@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import * as cheerio from 'cheerio'
-import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
+import { requireAdmin } from '@/lib/access-control'
 
 export const runtime = 'nodejs'
 export const maxDuration = 30
@@ -28,12 +28,6 @@ type SearchProvider = {
   label: string
   enabled: boolean
   search: (queries: string[], baseQuery: string) => Promise<ProviderSearchResponse[]>
-}
-
-function isAdmin(request: NextRequest) {
-  const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
-  const demoEmail = (process.env.ADMIN_DEMO_EMAIL || 'admin@ignoustudyguide.com').toLowerCase()
-  return session?.role === 'admin' || session?.email === demoEmail
 }
 
 function detectCourseCode(value: string) {
@@ -483,9 +477,8 @@ async function verifyCandidates(candidates: SearchCandidate[], programme: string
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAdmin(request)) {
-    return NextResponse.json({ error: 'Admin access required' }, { status: 401 })
-  }
+  const access = await requireAdmin(request, true)
+  if (access.response) return access.response
 
   const body = await request.json()
   const keyword = String(body.keyword || '').trim()

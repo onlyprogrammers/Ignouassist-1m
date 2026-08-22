@@ -237,7 +237,7 @@ export default async function ProgramPage({
     40
   )
   const initialMaterials = allProgramMaterials.filter(
-    (m) =>
+    (m: MaterialRow) =>
       !m.course_code ||
       firstSemSubjectCodes
         .map((c) => c.toUpperCase())

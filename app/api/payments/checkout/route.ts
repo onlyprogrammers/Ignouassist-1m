@@ -95,8 +95,8 @@ export async function POST(request: NextRequest) {
 
     await queryOptional(
       `insert into payments
-        (user_id, material_id, stripe_checkout_session_id, amount_paise, currency, status)
-       values ($1, $2, $3, $4, $5, 'created')`,
+        (user_id, material_id, stripe_checkout_session_id, razorpay_payment_link_id, amount_paise, currency, status)
+       values ($1, $2, $3, $3, $4, $5, 'created')`,
       [
         authSession.userId,
         paidMaterials.length === 1 ? paidMaterials[0].id : null,

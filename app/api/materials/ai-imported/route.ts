@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
   }>(
     `select id, title, material_type, programme, course_code, subject, semester,
             access_type, price_paise, file_url,
-            coalesce(thumbnail_url, preview_url) as thumbnail_url,
+            thumbnail_url,
             preview_url, created_at, download_count, view_count
      from marketplace_materials
      ${where}
