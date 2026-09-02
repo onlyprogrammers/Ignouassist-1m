@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Download, Eye, ShoppingCart, Star } from "lucide-react";
 import { AddToCartButton } from "@/components/material-actions";
 import { getMaterialPath } from "@/lib/seo";
+import LazySeqImage from './ui/lazy-seq-image'
 
 interface ProductCardProps {
   id: string;
@@ -85,10 +86,9 @@ export default function ProductCard({
         aria-label={`Open ${title}`}
         className="relative block h-[70%] shrink-0 overflow-hidden bg-slate-50 outline-none"
       >
-        <img
-          src={image || "/placeholder.svg"}
+        <LazySeqImage
+          src={image || '/placeholder.svg'}
           alt={title}
-          loading="lazy"
           className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-105"
         />
         <div className={`absolute bottom-0 left-0 right-0 h-0.5 ${cs.bar}`} />
@@ -179,6 +179,20 @@ export default function ProductCard({
                 <Eye className="h-3 w-3 text-slate-500" />
               </Link>
             </div>
+          )}
+          {/* Get AI solution button for question papers */}
+          {category === 'paper' && (
+            <button
+              type="button"
+              onClick={() => {
+                // open AI solution viewer
+                const params = new URLSearchParams({ id })
+                window.open(`/ai/solution?${params.toString()}`, '_blank')
+              }}
+              className="ml-2 hidden h-6 rounded bg-amber-500 px-2 text-[9px] font-bold text-white hover:bg-amber-600 sm:inline-flex"
+            >
+              Get solution (AI)
+            </button>
           )}
         </div>
       </div>

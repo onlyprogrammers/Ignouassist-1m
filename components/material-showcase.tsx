@@ -14,6 +14,7 @@ import {
   Star,
 } from 'lucide-react'
 import { materialThumbnailSrc } from '@/lib/thumbnail-url'
+import LazySeqImage from './ui/lazy-seq-image'
 
 export interface ShowcaseMaterial {
   id: string
@@ -189,10 +190,9 @@ export default function MaterialShowcase({
             >
               <div className="relative h-[70%] shrink-0">
                 {thumbSrc ? (
-                  <img
+                  <LazySeqImage
                     src={thumbSrc}
                     alt={material.title}
-                    loading="lazy"
                     className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
                   />
                 ) : (

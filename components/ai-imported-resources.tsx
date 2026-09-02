@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Bot, BookOpen, Download, ExternalLink, FileText, Loader2, Sparkles } from 'lucide-react'
+import LazySeqImage from './ui/lazy-seq-image'
 import { getMaterialPath } from '@/lib/seo'
 import { materialThumbnailSrc } from '@/lib/thumbnail-url'
 
@@ -64,11 +65,7 @@ function MaterialCard({ m, compact }: { m: AiMaterial; compact?: boolean }) {
       {/* Thumbnail */}
       <div className="relative h-[76px] shrink-0 overflow-hidden bg-gradient-to-br from-slate-100 to-slate-50">
         {thumb ? (
-          <img
-            src={thumb}
-            alt={m.title}
-            className="h-full w-full object-cover object-top transition group-hover:scale-105"
-          />
+          <LazySeqImage src={thumb} alt={m.title} className="h-full w-full object-cover object-top transition group-hover:scale-105" />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
             <FileText className="h-8 w-8 text-slate-300" />

@@ -1019,6 +1019,38 @@ export function MaterialsClient() {
                       }
                     </Button>
                   )}
+                  {/* AI metadata inference for admins */}
+                  {(resolvedFileUrl || linkIsPdf) && (
+                    <div className="mt-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={async () => {
+                          setMessage({ text: 'Asking AI to infer metadata…', type: 'info' })
+                          try {
+                            const res = await fetch('/api/ai/extract-meta', {
+                              method: 'POST', headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ fileUrl: resolvedFileUrl || linkInput }),
+                            })
+                            const data = await res.json()
+                            if (!res.ok) throw new Error(data.error || 'AI failed')
+                            const meta = data.meta || {}
+                            if (meta.programme) setProgrammeInput(String(meta.programme))
+                            if (meta.course_code) setCourseCodeInput(String(meta.course_code))
+                            if (meta.material_type) setMaterialType(String(meta.material_type))
+                            if (meta.semester) setSemesterInput(String(meta.semester))
+                            if (meta.title) setMessage({ text: `AI suggested title: ${meta.title}`, type: 'success' })
+                            else setMessage({ text: 'AI suggested metadata populated.', type: 'success' })
+                          } catch (err: any) {
+                            setMessage({ text: err?.message || 'AI inference failed', type: 'error' })
+                          }
+                        }}
+                      >
+                        Ask AI to infer metadata from this PDF
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2">
