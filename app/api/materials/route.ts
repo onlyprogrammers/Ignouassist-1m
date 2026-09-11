@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createMaterialListing, getMaterialListings, getMaterialsByIds } from '@/lib/materials'
 import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
+import { requireUser } from '@/lib/access-control'
 
 export const runtime = 'nodejs'
+
+const supportedMaterialTypes = new Set(['assignment', 'notes', 'pdf', 'book', 'paper', 'course', 'other'])
 
 export async function GET(request: NextRequest) {
   const requestedType = request.nextUrl.searchParams.get('type') || undefined
@@ -45,7 +48,12 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
+    const access = await requireUser(request, { validate: true })
+    if (access.error) return access.error
+    if (!access.session || access.session.userId === 'demo-admin') {
+      return NextResponse.json({ error: 'A registered student account is required.' }, { status: 403 })
+    }
+
     const body = await request.json()
     const title = String(body.title || '').trim()
     const fileUrl = String(body.fileUrl || '').trim()
@@ -61,6 +69,9 @@ export async function POST(request: NextRequest) {
     if (!title || !fileUrl) {
       return NextResponse.json({ error: 'Title and file URL are required' }, { status: 400 })
     }
+    if (!supportedMaterialTypes.has(materialType)) {
+      return NextResponse.json({ error: 'Unsupported material type.' }, { status: 400 })
+    }
 
     const rawTags = body.tags
     const tags = Array.isArray(rawTags)
@@ -68,7 +79,7 @@ export async function POST(request: NextRequest) {
       : String(rawTags || '').split(',').map((tag) => tag.trim()).filter(Boolean)
 
     const listing = await createMaterialListing({
-      userId: session?.userId,
+      userId: access.session.userId,
       title,
       description: String(body.description || '').trim(),
       materialType,
@@ -87,8 +98,8 @@ export async function POST(request: NextRequest) {
       previewUrl: String(body.previewUrl || '').trim(),
       thumbnailUrl: String(body.thumbnailUrl || body.previewUrl || '').trim(),
       tags,
-      sellerName: String(body.sellerName || '').trim(),
-      sellerEmail: String(body.sellerEmail || '').trim(),
+      sellerName: [access.session.firstName, access.session.lastName].filter(Boolean).join(' ') || access.session.email,
+      sellerEmail: access.session.email,
     })
 
     if (listing === 'duplicate') {

@@ -1,16 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { uploadPdfThumbnail } from '@/lib/s3-storage'
+import { requireUser } from '@/lib/access-control'
 
 export const runtime = 'nodejs'
 export const maxDuration = 30
+const MAX_PDF_BYTES = 50 * 1024 * 1024
 
 function isValidHttpUrl(value: string) {
   try {
     const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false
+
+    const hostname = url.hostname.toLowerCase()
+    const isPrivateIpv4 = /^(127|10|0)\./.test(hostname)
+      || /^169\.254\./.test(hostname)
+      || /^192\.168\./.test(hostname)
+      || /^172\.(1[6-9]|2\d|3[0-1])\./.test(hostname)
+    return hostname !== 'localhost'
+      && !hostname.endsWith('.localhost')
+      && !hostname.endsWith('.local')
+      && !isPrivateIpv4
   } catch {
     return false
   }
+}
+
+async function readPdfBuffer(response: Response) {
+  const declaredLength = Number(response.headers.get('content-length') || 0)
+  if (declaredLength > MAX_PDF_BYTES) return null
+
+  const buffer = Buffer.from(await response.arrayBuffer())
+  return buffer.length <= MAX_PDF_BYTES ? buffer : null
 }
 
 function extractGoogleDriveId(url: string): string | null {
@@ -49,7 +69,7 @@ async function fetchGoogleDrivePdf(driveId: string): Promise<Buffer | null> {
 
   // Direct PDF response
   if (contentType1.includes('pdf') || contentType1.includes('octet-stream')) {
-    return Buffer.from(await res1.arrayBuffer())
+    return readPdfBuffer(res1)
   }
 
   // HTML confirmation page — extract confirm token and cookies
@@ -74,7 +94,7 @@ async function fetchGoogleDrivePdf(driveId: string): Promise<Buffer | null> {
     if (!res2.ok) return null
     const ct2 = res2.headers.get('content-type') || ''
     if (ct2.includes('pdf') || ct2.includes('octet-stream')) {
-      return Buffer.from(await res2.arrayBuffer())
+      return readPdfBuffer(res2)
     }
     return null
   }
@@ -94,11 +114,17 @@ async function fetchGoogleDrivePdf(driveId: string): Promise<Buffer | null> {
   })
 
   if (!res2.ok) return null
-  return Buffer.from(await res2.arrayBuffer())
+  return readPdfBuffer(res2)
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const access = await requireUser(request, { validate: true })
+    if (access.error) return access.error
+    if (!access.session || access.session.userId === 'demo-admin') {
+      return NextResponse.json({ error: 'A registered student account is required.' }, { status: 403 })
+    }
+
     const { url } = await request.json()
     const sourceUrl = String(url || '').trim()
 
@@ -161,7 +187,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'URL does not appear to be a PDF file.' }, { status: 400 })
       }
 
-      pdfBuffer = Buffer.from(await response.arrayBuffer())
+      pdfBuffer = await readPdfBuffer(response)
     }
 
     // ── Upload to S3 ──────────────────────────────────────────────────────────
@@ -172,7 +198,7 @@ export async function POST(request: NextRequest) {
       requestChecksumCalculation: 'WHEN_REQUIRED',
       responseChecksumValidation: 'WHEN_REQUIRED',
     })
-    const key = `materials/${Date.now()}-imported.pdf`
+    const key = `materials/${access.session.userId}/${Date.now()}-imported.pdf`
 
     await s3.send(new PutObjectCommand({
       Bucket: bucket,

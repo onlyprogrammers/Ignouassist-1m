@@ -1,17 +1,38 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
 import { X } from "lucide-react"
 
 const WHATSAPP_URL = "https://chat.whatsapp.com/C2yw9ip0bleAe7Y4Y9KU6L"
 const TELEGRAM_URL = "https://t.me/ignoustudyguide"
 const STORAGE_KEY = "join_groups_dismissed_v1"
+const QUIET_ROUTES = new Set([
+  "/programme",
+  "/course-list",
+  "/course-dashboard",
+  "/unit",
+  "/course-notes",
+  "/assignment",
+  "/pyqs",
+  "/mock-test",
+  "/flashcards",
+  "/video-lessons",
+  "/audio-lessons",
+  "/ai-tutor",
+  "/study-planner",
+  "/student-dashboard",
+  "/blog-articles",
+])
 
 export default function JoinGroupsPopup() {
+  const pathname = usePathname()
   const [visible, setVisible] = useState(false)
   const [dismissed, setDismissed] = useState(false)
 
   useEffect(() => {
+    if (QUIET_ROUTES.has(pathname)) return
+
     try {
       const stored = localStorage.getItem(STORAGE_KEY)
       if (!stored) {
@@ -22,7 +43,7 @@ export default function JoinGroupsPopup() {
     } catch {
       // ignore
     }
-  }, [])
+  }, [pathname])
 
   function close(persist = true) {
     setVisible(false)
@@ -36,7 +57,7 @@ export default function JoinGroupsPopup() {
     }
   }
 
-  if (!visible || dismissed) return null
+  if (QUIET_ROUTES.has(pathname) || !visible || dismissed) return null
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">

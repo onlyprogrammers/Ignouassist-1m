@@ -1,11 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getS3StorageConfig, uploadBufferToS3, uploadPdfThumbnail, uploadBufferToPdfRest } from '@/lib/s3-storage'
+import { requireUser } from '@/lib/access-control'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
 export async function POST(request: NextRequest) {
   try {
+    const access = await requireUser(request, { validate: true })
+    if (access.error) return access.error
+    if (!access.session || access.session.userId === 'demo-admin') {
+      return NextResponse.json({ error: 'A registered student account is required.' }, { status: 403 })
+    }
+
     const config = getS3StorageConfig()
     if (!config) {
       return NextResponse.json({ error: 'File storage is not configured.' }, { status: 503 })
@@ -32,7 +39,7 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(await file.arrayBuffer())
     const safeName = String(file.name).replace(/[^a-z0-9_.-]/gi, '-').toLowerCase()
     const folder = contentType.startsWith('image/') ? 'thumbnails' : 'materials'
-    const key = `${folder}/${Date.now()}-${safeName}`
+    const key = `${folder}/${access.session.userId}/${Date.now()}-${safeName}`
 
     let fileUrl: string | null = null
     try {

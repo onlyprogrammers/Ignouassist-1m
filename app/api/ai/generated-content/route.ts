@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { readSessionToken, SESSION_COOKIE } from '@/lib/auth'
+import { getCurrentSession } from '@/lib/auth-server'
+import { requireUser } from '@/lib/access-control'
 import { queryOptional } from '@/lib/db'
-import { createMaterialListing } from '@/lib/materials'
 
 export const runtime = 'nodejs'
 
@@ -29,8 +29,13 @@ function parseTags(value: unknown) {
     .filter(Boolean)
 }
 
+function parseSourceIds(value: unknown) {
+  if (!Array.isArray(value)) return []
+  return Array.from(new Set(value.map((id) => String(id || '').trim()).filter(Boolean))).slice(0, 100)
+}
+
 export async function GET(request: NextRequest) {
-  const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
+  const session = await getCurrentSession(request)
   if (!session?.userId) {
     return NextResponse.json({ items: [] })
   }
@@ -39,7 +44,9 @@ export async function GET(request: NextRequest) {
   const type = request.nextUrl.searchParams.get('type')
 
   const result = await queryOptional(
-    `select id, content_type, title, prompt, content, structured, programme, course_code, tags, status, created_at
+    `select id, content_type, title, prompt, content, structured, programme, course_code, tags,
+            source_ids, verification_status, review_status, review_notes, publish_requested,
+            status, created_at
      from ai_generated_content
      where user_id = $1 and ($2::text is null or content_type = $2)
      order by created_at desc
@@ -52,7 +59,12 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const session = readSessionToken(request.cookies.get(SESSION_COOKIE)?.value)
+    const access = await requireUser(request, { validate: true })
+    if (access.error) return access.error
+    if (!access.session || access.session.userId === 'demo-admin') {
+      return NextResponse.json({ error: 'A registered student account is required.' }, { status: 403 })
+    }
+
     const body = await request.json()
 
     const contentType = String(body.contentType || body.type || '').trim()
@@ -65,7 +77,10 @@ export async function POST(request: NextRequest) {
     const pdfFileUrl = String(body.pdfFileUrl || '').trim()
     const pdfThumbnailUrl = String(body.pdfThumbnailUrl || '').trim()
     const tags = parseTags(body.tags)
+    const sourceIds = parseSourceIds(body.sourceIds)
     const publishToNotes = Boolean(body.publishToNotes)
+    const aiProvider = String(body.aiProvider || '').trim().slice(0, 100)
+    const aiModel = String(body.aiModel || '').trim().slice(0, 160)
 
     if (!allowedTypes.has(contentType)) {
       return NextResponse.json({ error: 'Unsupported AI content type.' }, { status: 400 })
@@ -83,11 +98,15 @@ export async function POST(request: NextRequest) {
 
     const result = await queryOptional(
       `insert into ai_generated_content
-       (user_id, content_type, title, prompt, content, structured, programme, course_code, tags, status, created_at, updated_at)
-       values ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9::jsonb, 'saved', now(), now())
-       returning id, content_type, title, programme, course_code, status, created_at`,
+       (user_id, course_id, content_type, title, prompt, content, structured, programme, course_code, tags,
+        source_ids, verification_status, review_status, ai_provider, ai_model, publish_requested,
+        status, created_at, updated_at)
+       values ($1, (select id from courses where code = $8 limit 1), $2, $3, $4, $5, $6::jsonb, $7, $8,
+               $9::jsonb, $10::jsonb, 'unverified', 'pending_review', $11, $12, $13, 'saved', now(), now())
+       returning id, content_type, title, programme, course_code, source_ids, verification_status,
+                 review_status, publish_requested, status, created_at`,
       [
-        session?.userId || null,
+        access.session.userId,
         contentType,
         title,
         prompt,
@@ -96,6 +115,10 @@ export async function POST(request: NextRequest) {
         programme || null,
         courseCode || null,
         JSON.stringify(tags),
+        JSON.stringify(sourceIds),
+        aiProvider || null,
+        aiModel || null,
+        publishToNotes,
       ],
     )
 
@@ -104,40 +127,13 @@ export async function POST(request: NextRequest) {
     }
 
     const savedItem = result.rows[0]
-    let material: { id: string } | 'duplicate' | null = null
 
-    if (publishToNotes && ['summary', 'notes', 'revision-sheet'].includes(contentType)) {
-      material = await createMaterialListing({
-        userId: session?.userId || undefined,
-        title,
-        description: prompt || `AI generated IGNOU notes${courseCode ? ` for ${courseCode}` : ''}.`,
-        materialType: 'notes',
-        programme: programme || undefined,
-        courseCode: courseCode || undefined,
-        subject: courseCode || undefined,
-        accessType: 'free',
-        pricePaise: 0,
-        fileUrl: pdfFileUrl || `/api/ai/generated-content/${savedItem.id}`,
-        previewUrl: pdfThumbnailUrl || '/study-deals/notes.png',
-        thumbnailUrl: pdfThumbnailUrl || '/study-deals/notes.png',
-        tags: [...new Set(['ai-generated', 'visual-notes', ...tags])],
-        sellerName: 'AI Study Assistant',
-      })
-
-      if (material && material !== 'duplicate') {
-        await queryOptional(
-          `update marketplace_materials set status = 'approved', updated_at = now() where id = $1`,
-          [material.id],
-        )
-        await queryOptional(
-          `update ai_generated_content set status = 'published', updated_at = now() where id = $1`,
-          [savedItem.id],
-        )
-        savedItem.status = 'published'
-      }
-    }
-
-    return NextResponse.json({ success: true, item: savedItem, material }, { status: 201 })
+    return NextResponse.json({
+      success: true,
+      item: savedItem,
+      material: null,
+      reviewRequired: publishToNotes,
+    }, { status: 201 })
   } catch (error) {
     console.error('AI generated content save failed:', error)
     return NextResponse.json({ error: 'AI generated content save failed.' }, { status: 500 })

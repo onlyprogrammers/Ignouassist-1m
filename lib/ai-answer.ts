@@ -1,10 +1,20 @@
 import { getAIClient } from '@/lib/ai'
-import { query, queryOptional } from '@/lib/db'
+import { QueryValue, query, queryOptional } from '@/lib/db'
 import { createTextEmbedding } from '@/lib/embeddings'
 import type { AIAnswerResponse, AIChunk } from '@/types/ai'
 
 const DEFAULT_CHUNK_LIMIT = 5
 const CACHE_TTL_HOURS = Number(process.env.AI_CACHE_TTL_HOURS || 168)
+
+type KnowledgeChunkRow = {
+  id: string
+  source_type: string
+  source_id: string | null
+  title: string | null
+  content: string
+  page: number | null
+  metadata: Record<string, unknown> | null
+}
 
 function normalizeText(value: string) {
   return value.trim().replace(/\s+/g, ' ').toLowerCase()
@@ -76,6 +86,7 @@ export async function saveAIAnswerCache(
 
 export async function getRelevantChunks(
   question: string,
+  courseCode?: string,
   limit = DEFAULT_CHUNK_LIMIT,
   sourceType?: string
 ): Promise<AIChunk[]> {
@@ -84,17 +95,34 @@ export async function getRelevantChunks(
     return []
   }
 
+  const params: QueryValue[] = [embedding]
+  const conditions = [
+    'embedding is not null',
+    `verification_status = 'verified'`,
+    `publication_status = 'published'`,
+  ]
+  const normalizedCourseCode = normalizeCourseCode(courseCode)
+
+  if (normalizedCourseCode) {
+    params.push(normalizedCourseCode)
+    conditions.push(`upper(coalesce(course_code, '')) = $${params.length}`)
+  }
+  if (sourceType) {
+    params.push(sourceType)
+    conditions.push(`source_type = $${params.length}`)
+  }
+
+  const safeLimit = Math.min(Math.max(Number(limit) || DEFAULT_CHUNK_LIMIT, 1), 10)
+  params.push(safeLimit)
   const queryText = `
     select id, source_type, source_id, title, content, page, metadata
     from knowledge_chunks
-    where embedding is not null
-    ${sourceType ? 'and source_type = $2' : ''}
+    where ${conditions.join(' and ')}
     order by embedding <-> $1::vector
-    limit ${sourceType ? 3 : 2}
+    limit $${params.length}
   `
 
-  const params = sourceType ? [embedding, sourceType, limit] : [embedding, limit]
-  const result = await queryOptional<AIChunk>(queryText, params)
+  const result = await queryOptional<KnowledgeChunkRow>(queryText, params)
 
   if (!result) {
     return []
@@ -142,7 +170,7 @@ Format your answer with the following sections:
 # Exam Tips
 # Conclusion
 
-Do not invent unrelated topics. When the answer is not directly available, explain the concept clearly and mention that the response is based on the matched study material.`
+Do not invent information or fill gaps from general knowledge. If the source material is insufficient, say so plainly.`
 }
 
 export async function generateAIAnswer(
@@ -151,18 +179,32 @@ export async function generateAIAnswer(
   maxChunks = DEFAULT_CHUNK_LIMIT,
   sourceType?: string
 ): Promise<AIAnswerResponse> {
-  const cached = await getCachedAIAnswer(question, courseCode)
-  if (cached) {
+  const chunks = await getRelevantChunks(question, courseCode, maxChunks, sourceType)
+  if (chunks.length === 0) {
+    const courseLabel = normalizeCourseCode(courseCode)
     return {
-      answer: cached.answer,
-      provider: cached.provider,
-      model: cached.model,
+      answer: `I do not yet have enough verified study material${courseLabel ? ` for ${courseLabel}` : ''} to answer this reliably. Please try another verified course resource or ask your educator to add a source.`,
+      provider: 'source-gate',
+      model: 'none',
       chunks: [],
-      cached: true,
+      cached: false,
     }
   }
 
-  const chunks = await getRelevantChunks(question, maxChunks, sourceType)
+  const cached = await getCachedAIAnswer(question, courseCode)
+  if (cached && cached.sourceIds.length > 0) {
+    const activeSourceIds = new Set(chunks.map((chunk) => chunk.id))
+    if (cached.sourceIds.every((sourceId) => activeSourceIds.has(sourceId))) {
+      return {
+        answer: cached.answer,
+        provider: cached.provider,
+        model: cached.model,
+        chunks,
+        cached: true,
+      }
+    }
+  }
+
   const client = getAIClient()
   const prompt = buildAnswerPrompt(question, courseCode, chunks)
 

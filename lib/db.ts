@@ -124,6 +124,18 @@ function loadSchemaSql() {
   return fs.readFileSync(schemaPath, 'utf8')
 }
 
+function loadCoursePlatformSchemaSql() {
+  const schemaSql = loadSchemaSql()
+  const start = schemaSql.indexOf('-- Course content is normalized separately')
+  const end = schemaSql.indexOf('-- AI retrieval and draft review metadata.')
+
+  if (start < 0 || end < 0 || end <= start) {
+    return ''
+  }
+
+  return schemaSql.slice(start, end)
+}
+
 async function runMigrations(client: PoolClient) {
   if (globalForDb.dbMigrationsDone) return
 
@@ -147,6 +159,17 @@ async function runMigrations(client: PoolClient) {
       await client.query('select pg_advisory_unlock($1)', [ADVISORY_LOCK_KEY])
     } catch (unlockErr) {
       console.error('Failed to release advisory lock:', unlockErr)
+    }
+  }
+
+  // Keep the learning catalogue available even if optional pgvector setup is
+  // unavailable in an older database environment.
+  const coursePlatformSchemaSql = loadCoursePlatformSchemaSql()
+  if (coursePlatformSchemaSql) {
+    try {
+      await client.query(coursePlatformSchemaSql)
+    } catch (error) {
+      console.error('Course platform schema initialization failed:', error)
     }
   }
 
@@ -340,7 +363,47 @@ async function runMigrations(client: PoolClient) {
     `create index if not exists ai_generated_content_type_created_idx on ai_generated_content (content_type, created_at desc)`,
   ]
 
-  for (const statement of statements) {
+  const coursePlatformStatements = [
+    `alter table knowledge_chunks add column if not exists course_id uuid references courses(id) on delete set null`,
+    `alter table knowledge_chunks add column if not exists course_code text`,
+    `alter table knowledge_chunks add column if not exists verification_status text not null default 'unverified'`,
+    `alter table knowledge_chunks add column if not exists publication_status text not null default 'draft'`,
+    `create index if not exists knowledge_chunks_course_public_idx on knowledge_chunks (course_code, publication_status, verification_status)`,
+    `alter table ai_generated_content add column if not exists course_id uuid references courses(id) on delete set null`,
+    `alter table ai_generated_content add column if not exists source_ids jsonb not null default '[]'::jsonb`,
+    `alter table ai_generated_content add column if not exists verification_status text not null default 'unverified'`,
+    `alter table ai_generated_content add column if not exists review_status text not null default 'pending_review'`,
+    `alter table ai_generated_content add column if not exists review_notes text`,
+    `alter table ai_generated_content add column if not exists reviewed_by uuid references users(id) on delete set null`,
+    `alter table ai_generated_content add column if not exists reviewed_at timestamptz`,
+    `alter table ai_generated_content add column if not exists ai_provider text`,
+    `alter table ai_generated_content add column if not exists ai_model text`,
+    `alter table ai_generated_content add column if not exists publish_requested boolean not null default false`,
+    `create index if not exists ai_generated_content_review_idx on ai_generated_content (review_status, created_at desc)`,
+    `insert into programmes (code, title, publication_status)
+      select distinct upper(trim(programme)), upper(trim(programme)), 'published'
+      from marketplace_materials
+      where programme is not null and trim(programme) <> ''
+      on conflict (code) do nothing`,
+    `insert into courses (code, title, publication_status)
+      select upper(trim(course_code)),
+             coalesce(nullif(max(subject), ''), upper(trim(course_code))),
+             'published'
+      from marketplace_materials
+      where course_code is not null and trim(course_code) <> ''
+      group by upper(trim(course_code))
+      on conflict (code) do nothing`,
+    `insert into programme_courses (programme_id, course_id, semester)
+      select distinct p.id, c.id, nullif(trim(m.semester), '')
+      from marketplace_materials m
+      join programmes p on p.code = upper(trim(m.programme))
+      join courses c on c.code = upper(trim(m.course_code))
+      where m.programme is not null and trim(m.programme) <> ''
+        and m.course_code is not null and trim(m.course_code) <> ''
+      on conflict (programme_id, course_id) do nothing`,
+  ]
+
+  for (const statement of [...statements, ...coursePlatformStatements]) {
     try {
       await client.query(statement)
     } catch (error) {
