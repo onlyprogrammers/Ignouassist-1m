@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/breadcrumb'
 import { SlidingNavbar } from '@/components/sliding-navbar'
 import { previousPapersCoursePath, previousPapersPath } from '@/lib/previous-paper-routes'
+import { ProgrammeStudyHub } from '@/components/programme-study-hub'
 
 interface ProgrammeCourseItem {
   course_code: string
@@ -42,6 +43,12 @@ interface ProgrammeSummary {
   courses: ProgrammeCourseItem[]
 }
 
+interface ProgrammeCatalogEntry {
+  programme_code: string
+  title: string
+  courses: Array<{ course_code: string; course_title: string; semester: string }>
+}
+
 export default function PreviousPapersProgrammePage() {
   const params = useParams()
   const slug = params?.slug as string
@@ -50,6 +57,7 @@ export default function PreviousPapersProgrammePage() {
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('')
   const [copied, setCopied] = useState(false)
+  const [catalog, setCatalog] = useState<ProgrammeCatalogEntry[]>([])
 
   useEffect(() => {
     if (!slug) return
@@ -72,6 +80,13 @@ export default function PreviousPapersProgrammePage() {
     }
     fetchProgramme()
   }, [slug])
+
+  useEffect(() => {
+    fetch('/programmes_with_courses.json')
+      .then((res) => res.json())
+      .then((data: ProgrammeCatalogEntry[]) => setCatalog(Array.isArray(data) ? data : []))
+      .catch(() => setCatalog([]))
+  }, [])
 
   const filteredCourses = useMemo(() => {
     if (!programme) return []
@@ -97,6 +112,72 @@ export default function PreviousPapersProgrammePage() {
       text: `Browse IGNOU previous papers for ${programme.programme}`,
       url: window.location.href,
     })
+  }
+
+  const hubSemesters = useMemo(() => {
+    if (!programme) return []
+    const normalize = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, '')
+    const programmeEntry = catalog.find((item) => {
+      const code = normalize(item.programme_code)
+      const target = normalize(programme.programmeCode)
+      return code === target || code.replace(/NEWOL$|NEW$|OL$/g, '') === target
+    })
+
+    if (!programmeEntry) {
+      return [{
+        id: 'all-courses',
+        name: 'All Courses',
+        subjects: programme.courses.map((course) => ({
+          code: course.course_code,
+          name: course.course_name,
+          paperCount: course.totalPapers,
+          latestYear: course.latestYear,
+          earliestYear: course.earliestYear,
+        })),
+      }]
+    }
+
+    const order = ['Semester 1', 'Semester 2', 'Semester 3', 'Semester 4', 'Semester 5', 'Semester 6', 'Yearly 1', 'Yearly 2', 'Other']
+    const grouped = new Map<string, ProgrammeCourseItem[]>()
+    for (const course of programme.courses) {
+      const catalogCourse = programmeEntry.courses.find((item) => normalize(item.course_code) === normalize(course.course_code))
+      const semester = catalogCourse?.semester || 'Other'
+      if (!grouped.has(semester)) grouped.set(semester, [])
+      grouped.get(semester)!.push(course)
+    }
+
+    return Array.from(grouped.entries())
+      .sort(([a], [b]) => {
+        const ai = order.indexOf(a)
+        const bi = order.indexOf(b)
+        if (ai !== -1 && bi !== -1) return ai - bi
+        if (ai !== -1) return -1
+        if (bi !== -1) return 1
+        return a.localeCompare(b)
+      })
+      .map(([name, courses]) => ({
+        id: name.toLowerCase().replace(/\s+/g, '-'),
+        name,
+        subjects: courses.map((course) => ({
+          code: course.course_code,
+          name: course.course_name,
+          paperCount: course.totalPapers,
+          latestYear: course.latestYear,
+          earliestYear: course.earliestYear,
+        })),
+      }))
+  }, [catalog, programme])
+
+  if (!loading && !error && programme) {
+    return (
+      <ProgrammeStudyHub
+        programmeCode={programme.programmeCode}
+        programmeName={programme.programme}
+        programSlug={programme.programmeSlug}
+        semesters={hubSemesters}
+        mode="papers"
+      />
+    )
   }
 
   return (
