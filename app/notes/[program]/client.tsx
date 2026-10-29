@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { BookOpen, CalendarDays, ChevronRight, Database, ShieldCheck } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { BookOpen, CalendarDays, ShieldCheck } from "lucide-react"
+import { ResourceList } from "@/components/resource-list"
 
 interface Subject {
   code: string
@@ -28,8 +28,6 @@ interface Props {
 }
 
 export default function NotesProgramClient({ programmeData, dbCounts, programSlug }: Props) {
-  const router = useRouter()
-
   const getCount = (subjectCode: string) => dbCounts[subjectCode.toUpperCase()] || 0
   const getSemesterCount = (semester: Semester) =>
     semester.subjects.reduce((sum, subject) => sum + getCount(subject.code), 0)
@@ -45,10 +43,6 @@ export default function NotesProgramClient({ programmeData, dbCounts, programSlu
   const selectedSemester =
     availableSemesters.find((semester) => semester.id === activeSemester) || availableSemesters[0]
   const totalAvailableNotes = availableSemesters.reduce((sum, semester) => sum + getSemesterCount(semester), 0)
-
-  const handleSubjectClick = (semesterId: string, subjectCode: string) => {
-    router.push(`/notes/${programSlug}/${programSlug}-${semesterId}-${subjectCode.toLowerCase()}`)
-  }
 
   return (
     <div className="container mx-auto px-3 py-4 lg:py-6">
@@ -113,38 +107,15 @@ export default function NotesProgramClient({ programmeData, dbCounts, programSlu
               </span>
             </div>
 
-            <div className="flex snap-x gap-2.5 overflow-x-auto px-3 py-3 sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-4 xl:grid-cols-5">
-              {selectedSemester.subjects.map((subject, index) => {
-                const count = getCount(subject.code)
-
-                return (
-                  <button
-                    key={`${selectedSemester.id}-${subject.code}-${index}`}
-                    onClick={() => handleSubjectClick(selectedSemester.id, subject.code)}
-                    className="group relative min-w-[156px] snap-start overflow-hidden rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-lg sm:min-w-0"
-                  >
-                    <div className="absolute right-0 top-0 h-14 w-14 rounded-bl-full bg-violet-50 transition group-hover:bg-violet-100" />
-                    <div className="relative mb-3 flex h-11 items-center justify-center rounded-xl bg-gradient-to-br from-slate-50 to-violet-50">
-                      <BookOpen className="h-6 w-6 text-violet-500" />
-                    </div>
-                    <div className="relative mb-2 flex items-start justify-between gap-2">
-                      <h4 className="text-sm font-black uppercase tracking-tight text-slate-950">{subject.code}</h4>
-                      <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[9px] font-black text-violet-700">
-                        Notes
-                      </span>
-                    </div>
-                    <p className="line-clamp-2 min-h-[32px] text-xs leading-4 text-slate-600">{subject.name}</p>
-                    <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2">
-                      <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">
-                        <Database className="h-3 w-3" />
-                        {count} available
-                      </span>
-                      <ChevronRight className="h-4 w-4 text-slate-300 transition group-hover:translate-x-1 group-hover:text-blue-600" />
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
+            <ResourceList items={selectedSemester.subjects.map((subject) => ({
+              id: `${selectedSemester.id}-${subject.code}`,
+              code: subject.code,
+              title: subject.name,
+              meta: `${getCount(subject.code)} available`,
+              badge: "Notes",
+              href: `/notes/${programSlug}/${programSlug}-${selectedSemester.id}-${subject.code.toLowerCase()}`,
+              actionLabel: "View",
+            }))} emptyMessage="No notes are listed for this semester." />
 
             <div className="mx-3 mb-3 flex items-center justify-center rounded-xl bg-slate-50 px-3 py-2 text-center text-[11px] font-medium text-slate-500">
               <ShieldCheck className="mr-2 h-4 w-4 text-blue-600" />

@@ -24,6 +24,7 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { SlidingNavbar } from '@/components/sliding-navbar'
+import { ResourceList } from '@/components/resource-list'
 import { previousPapersCoursePath, previousPapersPath, previousPapersProgrammePath } from '@/lib/previous-paper-routes'
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
@@ -494,40 +495,18 @@ export default function PreviousPapersCoursePage() {
                         {group.sessions.map((session) => (
                           <div key={session.session}>
                             <h3 className="mb-2 text-sm font-semibold text-white">{session.session}</h3>
-                            {/* Paper cards — 1 col on mobile, 2 on sm, 3 on xl */}
-                            <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-                              {session.papers.map((paper) => (
-                                <div
-                                  key={paper.pdf_url}
-                                  className="rounded-xl border border-slate-800 bg-slate-950 p-3"
-                                >
-                                  <div className="mb-3 flex items-center justify-between gap-2">
-                                    <div>
-                                      <p className="text-sm font-semibold text-white">{paper.year}</p>
-                                      <p className="text-xs text-slate-500">{course.course_code}</p>
-                                    </div>
-                                    <span className="shrink-0 rounded-md bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-300">
-                                      {session.session}
-                                    </span>
-                                  </div>
-                                  <div className="flex flex-col gap-2">
-                                    <button
-                                      onClick={() => openViewer(paper)}
-                                      className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 py-2 text-xs font-medium text-white transition hover:bg-slate-700"
-                                    >
-                                      <FileText className="h-3 w-3" /> Open PDF
-                                    </button>
-                                    <a
-                                      href={`/api/pdf-proxy?url=${encodeURIComponent(paper.pdf_url)}`}
-                                      download={paper.pdf_filename}
-                                      className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-800 py-2 text-xs text-slate-400 transition hover:border-slate-600 hover:text-slate-200"
-                                    >
-                                      <Download className="h-3 w-3" /> Download
-                                    </a>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
+                            <ResourceList items={session.papers.map((paper) => ({
+                              id: paper.pdf_url,
+                              code: course.course_code,
+                              title: `${course.course_name} question paper`,
+                              meta: paper.year,
+                              badge: session.session,
+                              href: `/api/pdf-proxy?url=${encodeURIComponent(paper.pdf_url)}`,
+                              downloadHref: `/api/pdf-proxy?url=${encodeURIComponent(paper.pdf_url)}`,
+                              actionLabel: "Download",
+                              onView: () => openViewer(paper),
+                              downloadFilename: paper.pdf_filename,
+                            }))} />
                           </div>
                         ))}
                       </div>

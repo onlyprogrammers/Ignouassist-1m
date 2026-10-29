@@ -8,12 +8,9 @@ import {
   FileText,
   Database,
   ShieldCheck,
-  Download,
-  Eye,
-  ShoppingCart,
 } from "lucide-react";
 import { getMaterialPath } from "@/lib/seo";
-import { materialThumbnailSrc } from "@/lib/thumbnail-url";
+import { ResourceList } from "@/components/resource-list";
 
 /* ─── Types ──────────────────────────────────────────────────────────────── */
 interface Subject {
@@ -93,96 +90,6 @@ function SubjectCard({
         </span>
       </div>
     </button>
-  );
-}
-
-/* ─── Material card (right-hand panel) ──────────────────────────────────── */
-function MaterialCard({ material }: { material: DbMaterialRow }) {
-  const isFree = material.price_paise === 0;
-  const href = getMaterialPath(material);
-  const thumbnailSrc = materialThumbnailSrc(material);
-
-  return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
-      {/* Thumbnail */}
-      <Link
-        href={href}
-        className="relative block h-24 shrink-0 overflow-hidden bg-slate-50"
-      >
-        {thumbnailSrc ? (
-          <img
-            src={thumbnailSrc}
-            alt={material.title}
-            className="h-full w-full object-cover object-top transition group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-violet-50 to-blue-50">
-            <FileText className="h-8 w-8 text-violet-300" />
-          </div>
-        )}
-        {/* Type label */}
-        <span className="absolute left-2 top-2 rounded-md bg-orange-500 px-1.5 py-0.5 text-[8px] font-black uppercase text-white leading-none">
-          Assignment
-        </span>
-        {/* Price badge */}
-        <span
-          className={`absolute right-2 top-2 rounded-md px-1.5 py-0.5 text-[8px] font-black leading-none ${isFree ? "bg-green-500 text-white" : "bg-slate-900/80 text-white"}`}
-        >
-          {isFree ? "Free" : `₹${material.price_paise / 100}`}
-        </span>
-        {/* Color bar */}
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-violet-500" />
-      </Link>
-
-      {/* Body */}
-      <div className="flex flex-1 flex-col px-3 py-2 gap-1">
-        {material.course_code && (
-          <span className="text-[9px] font-black uppercase tracking-wide text-slate-400">
-            {material.course_code}
-          </span>
-        )}
-        <Link href={href}>
-          <h3 className="line-clamp-2 text-[11px] font-bold leading-tight text-slate-900 group-hover:text-blue-600 transition-colors">
-            {material.title}
-          </h3>
-        </Link>
-        {material.seller_name && (
-          <p className="text-[9px] text-slate-400">by {material.seller_name}</p>
-        )}
-
-        {/* Actions */}
-        <div className="mt-auto flex items-center justify-between gap-1 border-t border-slate-100 pt-2">
-          <span className="text-xs font-extrabold text-slate-900">
-            {isFree ? "FREE" : `₹${material.price_paise / 100}`}
-          </span>
-          {isFree ? (
-            <a
-              href={`/api/materials/${material.id}/download`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 rounded-lg bg-green-500 px-2.5 py-1 text-[9px] font-bold text-white transition hover:bg-green-600"
-            >
-              <Download className="h-2.5 w-2.5" /> Get
-            </a>
-          ) : (
-            <div className="flex items-center gap-1">
-              <Link
-                href={href}
-                className="flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[9px] font-bold text-white transition hover:bg-blue-700"
-              >
-                <ShoppingCart className="h-2.5 w-2.5" /> Buy
-              </Link>
-              <Link
-                href={href}
-                className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-100 transition hover:bg-slate-200"
-              >
-                <Eye className="h-3 w-3 text-slate-500" />
-              </Link>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -366,11 +273,20 @@ export default function AssignmentsProgramClient({
                     </button>
                   </div>
                 )}
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                  {displayedMaterials.slice(0, 10).map((m) => (
-                    <MaterialCard key={m.id} material={m} />
-                  ))}
-                </div>
+                <ResourceList
+                  items={displayedMaterials.slice(0, 10).map((material) => ({
+                    id: material.id,
+                    code: material.course_code ?? activeSubjectCode ?? "IGNOU",
+                    title: material.title,
+                    subtitle: material.description ?? material.seller_name ?? undefined,
+                    meta: material.semester ?? selectedSemester.name,
+                    badge: material.price_paise === 0 ? "Free" : `₹${material.price_paise / 100}`,
+                    href: getMaterialPath(material),
+                    downloadHref: material.price_paise === 0 ? `/api/materials/${material.id}/download` : undefined,
+                    actionLabel: material.price_paise === 0 ? "Download" : "Buy",
+                  }))}
+                  emptyMessage="No assignment resources are available for this selection."
+                />
                 {/* View all link */}
                 {activeSubjectCode && (
                   <div className="mt-4 text-center">

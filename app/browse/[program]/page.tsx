@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { ProgrammeStudyHub } from '@/components/programme-study-hub'
+import { SlidingNavbar } from '@/components/sliding-navbar'
 import { findProgramme, getAllProgrammes, getProgrammeSemesters } from '@/lib/programmes'
 
 const programNames: Record<string, string> = {
@@ -52,11 +53,14 @@ export default async function BrowseProgramPage({ params }: { params: Promise<{ 
       ]
 
   return (
-    <ProgrammeStudyHub
-      programmeCode={programme?.programme_code || code}
-      programmeName={programme?.title || code}
-      programSlug={program.toLowerCase()}
-      semesters={semesters}
-    />
+    <>
+      <SlidingNavbar />
+      <ProgrammeStudyHub
+        programmeCode={programme?.programme_code || code}
+        programmeName={programme?.title || code}
+        programSlug={program.toLowerCase()}
+        semesters={semesters}
+      />
+    </>
   )
 }

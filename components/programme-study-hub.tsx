@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import {
   Bell,
@@ -14,14 +14,10 @@ import {
   HelpCircle,
   Home,
   Library,
-  Menu,
-  MoreHorizontal,
   NotebookText,
   Repeat2,
-  Search,
   ShieldCheck,
   SquareLibrary,
-  UserCircle,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -50,46 +46,41 @@ type ProgrammeStudyHubProps = {
   programSlug: string
   semesters: HubSemester[]
   mode?: HubMode
-  initialQuery?: string
   initialSemesterId?: string
+  initialSubjectCode?: string
 }
 
 function semesterRoute(programSlug: string, semester: HubSemester, subject: HubSubject, type: "assignments" | "notes") {
   return `/${type}/${programSlug}/${programSlug}-${semester.id}-${subject.code.toLowerCase()}`
 }
 
-const modeCopy: Record<HubMode, { title: string; search: string; active: string; subtitle: string; primary: string }> = {
+const modeCopy: Record<HubMode, { title: string; active: string; subtitle: string; primary: string }> = {
   all: {
     title: "All Study Materials in",
-    search: "Search course code...",
     active: "Study Material",
     subtitle: "Study Material",
     primary: "Open",
   },
   assignments: {
     title: "Assignments in",
-    search: "Search assignments...",
     active: "Assignments",
     subtitle: "Assignment 2024-25",
     primary: "Download",
   },
   notes: {
     title: "Notes in",
-    search: "Search notes...",
     active: "Notes",
     subtitle: "Study Notes",
     primary: "Download",
   },
   papers: {
     title: "Previous Papers in",
-    search: "Search question papers...",
     active: "Previous Papers",
     subtitle: "Previous Papers",
     primary: "Papers",
   },
   books: {
     title: "Books in",
-    search: "Search books...",
     active: "Books",
     subtitle: "Books",
     primary: "Open",
@@ -102,21 +93,17 @@ export function ProgrammeStudyHub({
   programSlug,
   semesters,
   mode = "all",
-  initialQuery = "",
   initialSemesterId,
+  initialSubjectCode,
 }: ProgrammeStudyHubProps) {
   const [activeSemesterId, setActiveSemesterId] = useState(initialSemesterId || semesters[0]?.id || "")
-  const [query, setQuery] = useState(initialQuery)
   const activeSemester = semesters.find((semester) => semester.id === activeSemesterId) || semesters[0]
   const selectedSemester = activeSemester || { id: "all", name: "All Courses", subjects: [] }
   const copy = modeCopy[mode]
 
-  const filteredSubjects = useMemo(() => {
-    const value = query.trim().toLowerCase()
-    const subjects = selectedSemester.subjects
-    if (!value) return subjects
-    return subjects.filter((subject) => `${subject.code} ${subject.name}`.toLowerCase().includes(value))
-  }, [query, selectedSemester.subjects])
+  const filteredSubjects = initialSubjectCode
+    ? selectedSemester.subjects.filter((subject) => subject.code.toUpperCase() === initialSubjectCode.toUpperCase())
+    : selectedSemester.subjects
 
   const totalCourses = semesters.reduce((sum, semester) => sum + semester.subjects.length, 0)
   const totalItems = semesters.reduce(
@@ -144,14 +131,6 @@ export function ProgrammeStudyHub({
     { label: "Other", icon: Grid2X2, href: `/ignou-previous-year-question-papers/programme/${programSlug}`, active: mode === "papers" },
   ]
 
-  const bottomNav = [
-    { label: "Home", icon: Home, href: "/" },
-    { label: "Study Material", icon: BookOpen, href: `/browse/${programSlug}` },
-    { label: "Previous Papers", icon: FileText, href: `/ignou-previous-year-question-papers/programme/${programSlug}` },
-    { label: "My Downloads", icon: Download, href: "/downloads" },
-    { label: "More", icon: MoreHorizontal, href: "/resources" },
-  ]
-
   const resourceHref = (subject: HubSubject) => {
     if (mode === "papers") return previousPapersCoursePath(subject.code.toLowerCase())
     if (mode === "assignments") return semesterRoute(programSlug, selectedSemester, subject, "assignments")
@@ -160,115 +139,18 @@ export function ProgrammeStudyHub({
   }
 
   return (
-    <main className="min-h-screen bg-[#f6f8fc] pb-16 text-slate-950 lg:pb-0">
-      <header className="bg-white lg:border-b lg:border-slate-200">
-        <div className="mx-auto hidden max-w-[1500px] items-center gap-3 px-3 py-2 lg:flex">
-          <Link href="/" className="flex min-w-[190px] items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-              <SquareLibrary className="h-4 w-4" />
-            </div>
-            <div className="leading-tight">
-              <p className="text-sm font-black tracking-wide">IGNOU STUDY HUB</p>
-              <p className="text-[10px] text-slate-500">Your Success, Our Resources</p>
-            </div>
-          </Link>
-
-          <div className="relative w-full max-w-sm">
-            <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input
-              className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 pr-9 text-xs outline-none focus:border-blue-400"
-              placeholder="Search for courses, books, notes..."
-            />
-          </div>
-
-          <nav className="ml-auto flex items-center gap-6 text-xs font-semibold text-slate-700">
-            <Link href="/" className="hover:text-blue-700">Home</Link>
-            <Link href="/study-materials" className="border-b-2 border-blue-600 py-3 text-blue-700">Study Material</Link>
-            <Link href="/ignou-previous-year-question-papers" className="hover:text-blue-700">Previous Papers</Link>
-            <Link href="/results" className="hover:text-blue-700">Results</Link>
-            <Link href="/resources" className="inline-flex items-center gap-1 hover:text-blue-700">
-              More <ChevronDown className="h-3 w-3" />
-            </Link>
-            <UserCircle className="h-8 w-8 text-slate-500" />
-          </nav>
-        </div>
-
-        <div className="mx-auto max-w-[860px] px-3 pb-2 pt-3 lg:hidden">
-          <div className="flex items-center gap-3">
-            <button className="flex h-9 w-9 items-center justify-center rounded-md text-slate-900" aria-label="Open menu">
-              <Menu className="h-6 w-6" />
-            </button>
-            <Link href="/" className="flex min-w-0 flex-1 items-center gap-2">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                <SquareLibrary className="h-6 w-6" />
-              </div>
-              <div className="min-w-0 leading-tight">
-                <p className="truncate text-base font-black tracking-wide">IGNOU STUDY HUB</p>
-                <p className="truncate text-xs font-medium text-slate-500">Your Success, Our Resources</p>
-              </div>
-            </Link>
-            <button className="relative flex h-9 w-9 items-center justify-center rounded-full text-slate-900" aria-label="Notifications">
-              <Bell className="h-5 w-5" />
-              <span className="absolute right-2 top-1.5 h-2 w-2 rounded-full bg-blue-600" />
-            </button>
-            <UserCircle className="h-9 w-9 text-slate-500" />
-          </div>
-          <div className="relative mt-3">
-            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-700" />
-            <input
-              className="h-12 w-full rounded-lg border border-slate-200 bg-white pl-12 pr-3 text-sm font-medium text-slate-700 shadow-sm outline-none focus:border-blue-400"
-              placeholder="Search for courses, books, notes..."
-            />
-          </div>
-        </div>
-      </header>
-
-      <section className="px-3 pb-3 lg:bg-gradient-to-r lg:from-slate-950 lg:via-blue-950 lg:to-slate-900 lg:px-0 lg:pb-0">
-        <div className="relative mx-auto max-w-[1500px] overflow-hidden rounded-xl bg-gradient-to-r from-slate-950 via-blue-950 to-slate-900 text-white shadow-sm lg:grid lg:rounded-none lg:bg-none lg:shadow-none lg:grid-cols-[1fr_360px]">
-          <div className="px-4 py-5 lg:px-6 lg:py-6">
-            <p className="text-sm text-blue-100">
-              Welcome to <span className="font-semibold text-blue-300">IGNOU Study Hub</span>
-            </p>
-            <h1 className="mt-2 max-w-[430px] text-[28px] font-black leading-tight md:text-4xl">
-              {copy.title} <span className="text-blue-400">One Place</span>
-            </h1>
-            <p className="mt-3 max-w-[450px] text-sm font-medium leading-6 text-slate-100">
-              Access Assignments, Books, Notes and more for your programme. Anytime, Anywhere.
-            </p>
-            <div className="mt-3 flex gap-1.5 lg:hidden">
-              <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/50" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/50" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/50" />
-            </div>
-          </div>
-          <div className="hidden items-end justify-end lg:flex">
-            <div className="mb-5 mr-6 rounded-xl border border-white/10 bg-white/10 px-5 py-4 text-right shadow-xl">
-              <p className="text-3xl font-black">{totalItems}</p>
-              <p className="text-xs text-blue-100">resources mapped</p>
-            </div>
-          </div>
-          <img
-            src="/study-deals/books.png"
-            alt=""
-            className="absolute right-2 top-14 h-32 w-36 object-contain opacity-90 sm:right-6 sm:top-10 sm:h-36 sm:w-40 lg:right-20 lg:top-8 lg:h-44 lg:w-52"
-          />
-        </div>
-      </section>
-
+    <main className="min-h-screen overflow-x-hidden bg-[#f6f8fc] pb-20 text-slate-950 lg:pb-8">
       <div className="mx-auto max-w-[1500px] px-3 lg:px-0">
-        <div className="mb-3 rounded-xl border border-slate-200 bg-white px-3 py-3 shadow-sm lg:hidden">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
-              <SquareLibrary className="h-6 w-6" />
+        <header className="mb-3 border-b border-slate-200 bg-white px-4 py-4 sm:mb-4 sm:rounded-xl sm:border sm:px-6 sm:py-5">
+          <p className="text-xs font-bold uppercase tracking-[0.12em] text-blue-700">{copy.active}</p>
+          <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h1 className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl">{programmeCode} <span className="font-semibold text-slate-500">· {programmeName}</span></h1>
+              <p className="mt-1 text-sm text-slate-600">Browse {totalCourses} courses across {semesters.length} semesters.</p>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-black uppercase tracking-wide text-blue-600">Selected Programme</p>
-              <p className="truncate text-sm font-black text-slate-950">{programmeCode} - {programmeName}</p>
-            </div>
-            <ChevronDown className="h-5 w-5 text-slate-900" />
+            <span className="rounded-md bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-800">{totalItems} resources</span>
           </div>
-        </div>
+        </header>
 
         <div className="grid gap-0 rounded-t-lg border border-slate-200 bg-white lg:grid-cols-[290px_1fr]">
           <aside className="hidden border-r border-slate-200 bg-slate-50/80 p-3 lg:block">
@@ -367,7 +249,7 @@ export function ProgrammeStudyHub({
                 })}
               </div>
 
-              <div className="mt-2 grid grid-cols-3 gap-2 lg:grid-cols-[170px_170px_170px_1fr]">
+              <div className="mt-2 grid grid-cols-3 gap-2 lg:grid-cols-[170px_170px_170px]">
                 <select className="h-9 min-w-0 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700">
                   <option>{selectedSemester.name}</option>
                 </select>
@@ -377,18 +259,9 @@ export function ProgrammeStudyHub({
                 <select className="h-9 min-w-0 rounded-md border border-slate-200 bg-white px-2 text-xs text-slate-700">
                   <option>Sort: Latest</option>
                 </select>
-                <div className="relative col-span-3 lg:col-span-1">
-                  <Search className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                  <input
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder={copy.search}
-                    className="h-9 w-full rounded-md border border-slate-200 px-3 pr-9 text-xs outline-none focus:border-blue-400"
-                  />
-                </div>
               </div>
 
-              <div className="mt-2 grid gap-1.5 lg:gap-2">
+              <div className="mt-2 max-h-[70vh] space-y-1.5 overflow-y-auto overscroll-contain pr-1 lg:space-y-2" aria-label={`${selectedSemester.name} course list`}>
                 {filteredSubjects.map((subject, index) => {
                   const href = resourceHref(subject)
                   const itemCount = subject.count || subject.paperCount || 1
@@ -439,7 +312,7 @@ export function ProgrammeStudyHub({
 
               {filteredSubjects.length === 0 && (
                 <div className="rounded-md border border-dashed border-slate-200 py-8 text-center text-sm text-slate-500">
-                  No course code found in this semester.
+                  No courses are listed for this semester.
                 </div>
               )}
             </div>
@@ -452,25 +325,6 @@ export function ProgrammeStudyHub({
         </div>
       </div>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 pb-2 pt-1 shadow-[0_-4px_18px_rgba(15,23,42,0.10)] backdrop-blur lg:hidden">
-        <div className="mx-auto grid max-w-[860px] grid-cols-5">
-          {bottomNav.map((item) => {
-            const active = item.label === "Study Material" && mode !== "papers"
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={`flex flex-col items-center gap-0.5 rounded-md px-1 py-1 text-[11px] font-semibold ${
-                  active ? "text-blue-700" : "text-slate-500"
-                }`}
-              >
-                <item.icon className="h-5 w-5" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            )
-          })}
-        </div>
-      </nav>
     </main>
   )
 }

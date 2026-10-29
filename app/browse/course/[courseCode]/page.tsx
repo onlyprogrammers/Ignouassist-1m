@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { ProgrammeStudyHub } from '@/components/programme-study-hub'
+import { SlidingNavbar } from '@/components/sliding-navbar'
 import {
   findCourseInProgrammes,
   findProgramme,
@@ -40,13 +41,16 @@ export default async function BrowseCoursePage({ params }: { params: Promise<{ c
   const activeSemester = semesters.find((semester) => semester.name === courseMatch.semester)
 
   return (
-    <ProgrammeStudyHub
-      programmeCode={programme.programme_code}
-      programmeName={programme.title}
-      programSlug={programme.programme_code.toLowerCase()}
-      semesters={semesters}
-      initialQuery={code}
-      initialSemesterId={activeSemester?.id}
-    />
+    <>
+      <SlidingNavbar />
+      <ProgrammeStudyHub
+        programmeCode={programme.programme_code}
+        programmeName={programme.title}
+        programSlug={programme.programme_code.toLowerCase()}
+        semesters={semesters}
+        initialSubjectCode={code}
+        initialSemesterId={activeSemester?.id}
+      />
+    </>
   )
 }

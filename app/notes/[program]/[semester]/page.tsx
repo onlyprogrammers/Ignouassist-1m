@@ -4,10 +4,10 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Search, Filter, ArrowLeft, BookOpen } from "lucide-react"
 import { SlidingNavbar } from "@/components/sliding-navbar"
-import ProductCard from "@/components/product-card"
+import { ResourceList } from "@/components/resource-list"
 import Link from "next/link"
 import { getMaterialListings } from "@/lib/materials"
-import { materialThumbnailSrc } from "@/lib/thumbnail-url"
+import { getMaterialPath } from "@/lib/seo"
 
 type MaterialRow = Awaited<ReturnType<typeof getMaterialListings>>[number]
 
@@ -208,31 +208,17 @@ export default async function SemesterNotesPage({
 
       <div className="container mx-auto px-4 py-6 lg:py-8">
         {semesterNotes.length > 0 ? (
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:gap-4">
-            {semesterNotes.map((note: MaterialRow) => (
-              <ProductCard
-                key={note.id}
-                id={note.id}
-                code={note.course_code || 'IGNOU'}
-                title={note.title}
-                program={(note.programme || programName).toUpperCase()}
-                semester={
-                  (note.semester ?? semesterName)
-                    .replace(/^(Semester|Yearly|Half\s*Yearly|Six\s*Monlhly)\s*/i, '')
-                    .trim() || semesterName
-                }
-                price={note.price_paise / 100}
-                type={note.price_paise === 0 ? 'free' : 'premium'}
-                rating={4.5}
-                reviews={0}
-                downloads={0}
-                description={note.description || ''}
-                image={materialThumbnailSrc(note) || "/placeholder.svg?height=200&width=300"}
-                category="note"
-                fileUrl={note.file_url}
-              />
-            ))}
-          </div>
+          <ResourceList items={semesterNotes.map((note: MaterialRow) => ({
+            id: note.id,
+            code: note.course_code || "IGNOU",
+            title: note.title,
+            subtitle: note.description || undefined,
+            meta: note.semester ?? semesterName,
+            badge: note.price_paise === 0 ? "Free" : `₹${note.price_paise / 100}`,
+            href: getMaterialPath(note),
+            downloadHref: note.price_paise === 0 ? `/api/materials/${note.id}/download` : undefined,
+            actionLabel: note.price_paise === 0 ? "Download" : "Buy",
+          }))} />
         ) : (
           <div className="text-center py-12">
             <BookOpen className="h-16 w-16 text-gray-300 mx-auto mb-4" />

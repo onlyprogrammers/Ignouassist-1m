@@ -170,13 +170,16 @@ export default function PreviousPapersProgrammePage() {
 
   if (!loading && !error && programme) {
     return (
-      <ProgrammeStudyHub
-        programmeCode={programme.programmeCode}
-        programmeName={programme.programme}
-        programSlug={programme.programmeSlug}
-        semesters={hubSemesters}
-        mode="papers"
-      />
+      <>
+        <SlidingNavbar />
+        <ProgrammeStudyHub
+          programmeCode={programme.programmeCode}
+          programmeName={programme.programme}
+          programSlug={programme.programmeSlug}
+          semesters={hubSemesters}
+          mode="papers"
+        />
+      </>
     )
   }
 
