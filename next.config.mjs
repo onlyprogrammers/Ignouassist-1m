@@ -4,9 +4,6 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  images: {
-    unoptimized: true,
-  },
   allowedDevOrigins: ['www.ignoustudyguide.com', 'ignoustudyguide.com','10.156.235.178'],
   // updated: force redeploy
 }

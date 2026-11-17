@@ -1,12 +1,11 @@
 import type { Metadata } from "next"
 import { SlidingNavbar } from "@/components/sliding-navbar"
 import { GraduationCap } from "lucide-react"
-import { getDistinctProgrammes } from "@/lib/materials"
-import { getAllProgrammes, getProgrammeFullName } from "@/lib/programmes"
+import { buildProgrammeDirectory } from "@/lib/programme-directory"
 import { ProgramDirectorySearch } from "@/components/program-directory-search"
 import AiImportedResources from "@/components/ai-imported-resources"
 
-type ProgrammeCountRow = { programme: string; count: string }
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: "IGNOU Assignments - Solved Assignments by Programme",
@@ -37,61 +36,17 @@ const CARD_COLORS = [
   { color: "bg-pink-500" },
 ]
 
-const FALLBACK_POPULAR = [
-  { code: "BCA", name: "Bachelor of Computer Applications", slug: "bca", count: 0 },
-  { code: "MCA", name: "Master of Computer Applications", slug: "mca", count: 0 },
-  { code: "BA", name: "Bachelor of Arts", slug: "ba", count: 0 },
-  { code: "BCOM", name: "Bachelor of Commerce", slug: "bcom", count: 0 },
-  { code: "BBA", name: "Bachelor of Business Administration", slug: "bba", count: 0 },
-]
-
-const FALLBACK_OTHER = [
-  { code: "BSC", name: "Bachelor of Science", slug: "bsc" },
-  { code: "MSC", name: "Master of Science", slug: "msc" },
-  { code: "BED", name: "Bachelor of Education", slug: "bed" },
-  { code: "MED", name: "Master of Education", slug: "med" },
-  { code: "MBA", name: "Master of Business Administration", slug: "mba" },
-  { code: "MCOM", name: "Master of Commerce", slug: "mcom" },
-  { code: "BTS", name: "Bachelor of Tourism Studies", slug: "bts" },
-  { code: "MTS", name: "Master of Tourism Studies", slug: "mts" },
-  { code: "BLIS", name: "Bachelor of Library and Information Science", slug: "blis" },
-  { code: "MLIS", name: "Master of Library and Information Science", slug: "mlis" },
-  { code: "PGDCA", name: "Post Graduate Diploma in Computer Applications", slug: "pgdca" },
-  { code: "PGDIBO", name: "Post Graduate Diploma in International Business Operations", slug: "pgdibo" },
-]
-
 export default async function AssignmentsPage() {
-  let popularPrograms = FALLBACK_POPULAR
-  let otherPrograms: { code: string; name: string; slug: string; count?: number }[] = FALLBACK_OTHER
+  let popularPrograms = [] as Awaited<ReturnType<typeof buildProgrammeDirectory>>["popularPrograms"]
+  let otherPrograms = [] as Awaited<ReturnType<typeof buildProgrammeDirectory>>["otherPrograms"]
 
   try {
-    const [dbRows, allProgrammes] = await Promise.all([
-      getDistinctProgrammes('assignment'),
-      Promise.resolve(getAllProgrammes()),
-    ]) as [ProgrammeCountRow[], ReturnType<typeof getAllProgrammes>]
-
-    if (dbRows.length >= 1) {
-      popularPrograms = dbRows.slice(0, 5).map((row: ProgrammeCountRow) => ({
-        code: row.programme,
-        name: getProgrammeFullName(allProgrammes, row.programme),
-        slug: row.programme.toLowerCase(),
-        count: parseInt(row.count, 10),
-      }))
-
-      const popularCodes = new Set(popularPrograms.map(p => p.code))
-      const restFromDb = dbRows.slice(5).map((row: ProgrammeCountRow) => ({
-        code: row.programme,
-        name: getProgrammeFullName(allProgrammes, row.programme),
-        slug: row.programme.toLowerCase(),
-        count: parseInt(row.count, 10),
-      }))
-      const fallbackFiltered = FALLBACK_OTHER.filter(p => !popularCodes.has(p.code))
-      otherPrograms = [
-        ...restFromDb,
-        ...fallbackFiltered.filter(f => !restFromDb.some((r: { code: string }) => r.code === f.code)),
-      ]
-    }
+    const directory = await buildProgrammeDirectory("assignment")
+    popularPrograms = directory.popularPrograms
+    otherPrograms = directory.otherPrograms
   } catch {
+    popularPrograms = []
+    otherPrograms = []
   }
 
   return (
@@ -110,9 +65,6 @@ export default async function AssignmentsPage() {
               Download high-quality assignments for all IGNOU programs with detailed solutions and explanations
             </p>
           </div>
-
-          
-          
         </div>
       </div>
 
@@ -122,16 +74,15 @@ export default async function AssignmentsPage() {
           otherPrograms={otherPrograms}
           materialType="assignment"
           basePath="/assignments"
-          placeholder="Search for programs, subjects, or assignment codes..."
+          placeholder="Search programmes, course codes, or assignment titles..."
           popularTitle="Popular Programs"
-          popularDescription="Most downloaded assignments by our students"
-          allTitle="All Programs"
-          allDescription="Browse assignments for all IGNOU programs"
+          popularDescription="Top programmes with uploaded assignments in our library"
+          allTitle="All IGNOU Programmes"
+          allDescription="Complete IGNOU programme catalogue with live assignment counts from our library"
           countLabel="assignments"
           cardColors={CARD_COLORS}
         />
 
-        {/* AI-imported assignment resources */}
         <AiImportedResources
           type="assignment"
           limit={12}

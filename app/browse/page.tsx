@@ -8,8 +8,9 @@ import Footer from "@/components/ui/footer"
 import { previousPapersPath, previousPapersProgrammePath } from "@/lib/previous-paper-routes"
 
 export const metadata: Metadata = {
-  title: 'Browse IGNOU Study Materials – Assignments, Notes & Question Papers',
-  description: 'Browse IGNOU study materials by program, semester, and category. Find assignments, study notes, and previous year question papers for BA, BCA, MCA, MA, and all other IGNOU programs.',
+  title: 'Browse IGNOU Study Materials by Programme',
+  description: 'Find IGNOU assignments, notes, and question papers by programme, semester, and course code.',
+  alternates: { canonical: '/browse' },
   keywords: ['browse IGNOU materials', 'IGNOU assignments by program', 'IGNOU notes by semester', 'IGNOU BA assignments', 'IGNOU BCA notes', 'IGNOU MCA papers'],
 }
 

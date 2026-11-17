@@ -164,7 +164,7 @@ function TestimonialsSection() {
                   <div className="flex flex-col items-center px-5 py-6">
                     {/* Avatar */}
                     <div className={`relative mb-3 h-16 w-16 rounded-full bg-gradient-to-br ${t.avatarBg} ring-4 ${t.ring} shadow-md`}>
-                      <img src={t.avatar} alt={t.name} className="h-full w-full rounded-full object-cover" />
+                      <img src={t.avatar} alt={t.name} width={80} height={80} loading="lazy" className="h-full w-full rounded-full object-cover" />
                       {/* Verified badge */}
                       <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-bold text-white shadow">
                         ✓ Verified

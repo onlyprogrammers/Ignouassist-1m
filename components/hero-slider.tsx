@@ -66,6 +66,7 @@ export default function HeroSlider() {
       </div>
 
       <div className="relative z-10 container mx-auto px-1 pt-2 md:pt-2">
+        <h1 className="sr-only">IGNOU Study Guide: Assignments, Notes, and Exam Resources</h1>
         <div className="mx-auto max-w-3xl rounded-xl border border-white/10 bg-white/95 p-1.5 shadow-2xl shadow-blue-950/30">
           <SiteSearchBox
             placeholder="Search subject code (BCS-012, MCS-011...)"
@@ -99,6 +100,7 @@ export default function HeroSlider() {
               alt={slides[currentSlide].title}
               fill
               priority={currentSlide === 0}
+              sizes="100vw"
               
               className="sm:h-[60vw] md:scale-70 lg:scale-[.6] transition-transform lg:h-[50vw] duration-700 group-hover:scale-[1.02]"
             />
@@ -110,6 +112,7 @@ export default function HeroSlider() {
         <Button
           variant="ghost"
           size="icon"
+          aria-label="Show previous slide"
           onClick={prevSlide}
           className="h-8 w-8 md:h-9 md:w-9 text-white border border-slate-600 hover:bg-slate-700/50 hover:border-slate-500 rounded-full transition-all duration-300"
         >
@@ -135,6 +138,7 @@ export default function HeroSlider() {
         <Button
           variant="ghost"
           size="icon"
+          aria-label="Show next slide"
           onClick={nextSlide}
           className="h-8 w-8 md:h-9 md:w-9 text-white border border-slate-600 hover:bg-slate-700/50 hover:border-slate-500 rounded-full transition-all duration-300"
         >

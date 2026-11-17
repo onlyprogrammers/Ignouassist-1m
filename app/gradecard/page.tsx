@@ -658,6 +658,7 @@ export default function Home() {
       <Header />
       <main className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+          <h1 className="sr-only">IGNOU Grade Card Status</h1>
           <Card className="mb-8 border-0 shadow-lg">
             <CardHeader className="bg-gradient-to-r from-primary/5 to-primary/10">
               <CardTitle>Enter Your Details</CardTitle>
@@ -679,7 +680,7 @@ export default function Home() {
         </div>
       </main>
       <footer className="border-t border-border bg-card py-8 text-center text-sm text-muted-foreground">
-        <p>© 2025 IGNOU Grade Card Portal. This is a non-official service for checking academic results.</p>
+        <p>© 2026 IGNOU Grade Card Portal. This is a non-official service for checking academic results.</p>
         <p className="mt-2">Note: Your personal data and results are not saved on our servers.</p>
       </footer>
     </>

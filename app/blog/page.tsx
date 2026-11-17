@@ -77,6 +77,8 @@ export default function BlogPage() {
                 <img
                   src={featured.coverImage}
                   alt={featured.title}
+                  width={1200}
+                  height={630}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
@@ -124,6 +126,9 @@ export default function BlogPage() {
                   <img
                     src={post.coverImage}
                     alt={post.title}
+                    width={600}
+                    height={400}
+                    loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-3 left-3">

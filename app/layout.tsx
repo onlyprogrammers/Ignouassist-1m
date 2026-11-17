@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: '%s | IGNOU Study Guide',
   },
   description:
-    'IGNOU Study Guide is the #1 platform for IGNOU students. Access solved assignments, study notes, previous year question papers, grade cards, and career guidance — all in one place. Trusted by 50,000+ students.',
+    'Find IGNOU assignments, study notes, question papers, grade card help, exam resources, and academic services for your programme.',
   generator: 'IGNOU Study Guide',
   applicationName: 'IGNOU Study Guide',
   keywords: [
@@ -54,9 +54,6 @@ export const metadata: Metadata = {
     'IGNOU exam preparation',
     'IGNOU synopsis help',
   ],
-  alternates: {
-    canonical: '/',
-  },
   authors: [{ name: 'IGNOU Study Guide', url: siteUrl }],
   openGraph: {
     title: 'IGNOU Study Guide – Assignments, Notes & Grade Cards',
@@ -65,13 +62,14 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: 'IGNOU Study Guide',
     locale: 'en_IN',
-    url: siteUrl,
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'IGNOU Study Guide' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'IGNOU Study Guide – Assignments, Notes & Grade Cards',
     description:
       'Access IGNOU solved assignments, study notes, grade cards, and career guidance in one portal. Trusted by 50,000+ students.',
+    images: ['/twitter-image'],
     site: '@ignoustudyguide',
   },
   robots: {
@@ -103,12 +101,15 @@ export default function RootLayout({
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
+        <a href="#main-content" className="sr-only z-[100] rounded-md bg-white px-4 py-3 text-blue-800 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
+          Skip to main content
+        </a>
         <Suspense fallback={null}>
           <TopLoadingBar />
         </Suspense>
         <AuthProvider>
           <PageAnalytics />
-          {children}
+          <div id="main-content" tabIndex={-1}>{children}</div>
           <Toaster />
           <AppToastProvider />
           <JoinGroupsPopup />

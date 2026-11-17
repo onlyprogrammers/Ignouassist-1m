@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { GraduationCap, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -98,11 +98,11 @@ function SignInContent() {
             <GraduationCap className="h-8 w-8 text-blue-600" />
             <span className="text-2xl font-bold text-gray-900">Ignou Study Guide</span>
           </div>
-          <CardTitle className="text-2xl">Welcome Back</CardTitle>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight">Welcome Back</h1>
           <CardDescription>Sign in to access saved papers, uploads, and purchases</CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={submit} className="space-y-4">
+          <form action={submit} method="post" className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="login">Email or Enrollment Number</Label>
               <Input id="login" name="login" type="text" placeholder="your.email@example.com or enrollment number" required />

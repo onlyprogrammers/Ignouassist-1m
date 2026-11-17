@@ -7,9 +7,18 @@ import { SiteSearchBox } from "@/components/site-search-box"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import Footer from "@/components/ui/footer"
 import { searchMaterialListings } from "@/lib/materials"
-import { getAllProgrammes } from "@/lib/programmes"
+import type { ProgrammeEntry } from "@/lib/programmes"
+import {
+  getCourseMatches,
+  getProgrammeMatches,
+  slugFromProgrammeCode,
+  type CourseMatch,
+} from "@/lib/programme-search"
 import { materialThumbnailSrc } from "@/lib/thumbnail-url"
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: "Search IGNOU Materials - Notes, Assignments & Papers",
@@ -25,66 +34,6 @@ type SearchPageProps = {
 
 type SearchType = "all" | "assignment" | "notes"
 type SearchMaterial = Awaited<ReturnType<typeof searchMaterialListings>>[number]
-
-type CourseMatch = {
-  programmeCode: string
-  programmeTitle: string
-  courseCode: string
-  courseTitle: string
-  semester: string
-}
-
-function normalise(value: string) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()
-}
-
-function slugFromProgramme(code: string) {
-  return code.toLowerCase()
-}
-
-function matchesQuery(value: string, query: string) {
-  const tokens = normalise(query).split(" ").filter(Boolean)
-  const haystack = normalise(value)
-  const compactHaystack = haystack.replace(/\s+/g, "")
-  return tokens.length > 0 && tokens.every(token => haystack.includes(token) || compactHaystack.includes(token))
-}
-
-function getProgrammeMatches(query: string) {
-  if (!query.trim()) return []
-
-  return getAllProgrammes()
-    .filter(programme => matchesQuery(`${programme.programme_code} ${programme.title}`, query))
-    .slice(0, 12)
-}
-
-function getCourseMatches(query: string) {
-  if (!query.trim()) return []
-
-  const seen = new Set<string>()
-  const matches: CourseMatch[] = []
-
-  for (const programme of getAllProgrammes()) {
-    for (const course of programme.courses) {
-      const key = `${programme.programme_code}-${course.course_code}`
-      if (seen.has(key)) continue
-
-      if (matchesQuery(`${course.course_code} ${course.course_title} ${programme.programme_code} ${programme.title}`, query)) {
-        seen.add(key)
-        matches.push({
-          programmeCode: programme.programme_code,
-          programmeTitle: programme.title,
-          courseCode: course.course_code,
-          courseTitle: course.course_title,
-          semester: course.semester,
-        })
-      }
-
-      if (matches.length >= 24) return matches
-    }
-  }
-
-  return matches
-}
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q = "", type = "all" } = await searchParams
@@ -108,31 +57,33 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
       <SlidingNavbar />
 
-      <div className="bg-white border-b">
-        <div className="container mx-auto px-4 py-5 lg:py-7">
+      <div className="border-b border-blue-100 bg-gradient-to-r from-blue-700 to-indigo-700 text-white">
+        <div className="container mx-auto px-4 py-6 lg:py-10">
           <div className="flex items-center gap-3 mb-2">
-            <Search className="h-6 w-6 lg:h-8 lg:w-8 text-blue-600" />
-            <h1 className="text-xl lg:text-3xl font-bold text-gray-900">Search Results</h1>
+            <Search className="h-6 w-6 lg:h-8 lg:w-8 text-blue-100" />
+            <h1 className="text-xl lg:text-3xl font-bold">Search IGNOU Study Guide</h1>
           </div>
-          <p className="text-sm lg:text-lg text-gray-600">
+          <p className="text-sm lg:text-lg text-blue-100 max-w-3xl">
             {query
-              ? `Found ${totalResults} result${totalResults !== 1 ? "s" : ""} for "${query}"`
-              : "Search assignments, notes, programmes, and course codes in one place."}
+              ? `Found ${totalResults} result${totalResults !== 1 ? "s" : ""} for "${query}" across the programme catalogue and uploaded materials.`
+              : "Search assignments, notes, programmes, and course codes — catalogue data plus live library results."}
           </p>
         </div>
       </div>
 
-      <div className="bg-white border-b">
+      <div className="sticky top-0 z-30 border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
         <div className="container mx-auto px-4 py-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <SiteSearchBox
               initialQuery={query}
               materialType={safeType}
               placeholder="Search assignments, notes, papers, programmes..."
-              className="flex-1"
+              className="flex-1 gap-2"
+              inputClassName="h-11 text-sm"
+              buttonClassName="h-11 px-5"
             />
             {query && (
               <div className="flex flex-wrap gap-2">
@@ -172,7 +123,18 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </div>
         ) : (
           <Tabs defaultValue="all" className="w-full">
-            <TabsList className="grid w-full grid-cols-5 mb-5">
+            {query && (
+              <div className="mb-4 flex flex-wrap gap-2 text-xs">
+                <span className="rounded-full bg-blue-50 px-3 py-1 font-medium text-blue-700">
+                  {materials.length} from database
+                </span>
+                <span className="rounded-full bg-indigo-50 px-3 py-1 font-medium text-indigo-700">
+                  {programmes.length + courses.length} from programme catalogue
+                </span>
+              </div>
+            )}
+
+            <TabsList className="mb-5 grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-5">
               <TabsTrigger value="all" className="text-xs lg:text-sm">
                 All ({totalResults})
               </TabsTrigger>
@@ -221,6 +183,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </Tabs>
         )}
       </div>
+
+      <Footer />
     </div>
   )
 }
@@ -284,7 +248,7 @@ function MaterialGrid({
   )
 }
 
-function ProgrammeSection({ programmes }: { programmes: ReturnType<typeof getProgrammeMatches> }) {
+function ProgrammeSection({ programmes }: { programmes: ProgrammeEntry[] }) {
   if (programmes.length === 0) return null
 
   return (
@@ -305,10 +269,10 @@ function ProgrammeSection({ programmes }: { programmes: ReturnType<typeof getPro
               </div>
               <div className="flex gap-2">
                 <Button asChild size="sm" variant="outline" className="h-8 flex-1">
-                  <Link href={`/assignments/${slugFromProgramme(programme.programme_code)}`}>Assignments</Link>
+                  <Link href={`/assignments/${slugFromProgrammeCode(programme.programme_code)}`}>Assignments</Link>
                 </Button>
                 <Button asChild size="sm" className="h-8 flex-1">
-                  <Link href={`/notes/${slugFromProgramme(programme.programme_code)}`}>Notes</Link>
+                  <Link href={`/notes/${slugFromProgrammeCode(programme.programme_code)}`}>Notes</Link>
                 </Button>
               </div>
             </CardContent>
@@ -319,7 +283,7 @@ function ProgrammeSection({ programmes }: { programmes: ReturnType<typeof getPro
   )
 }
 
-function CourseSection({ courses }: { courses: ReturnType<typeof getCourseMatches> }) {
+function CourseSection({ courses }: { courses: CourseMatch[] }) {
   if (courses.length === 0) return null
 
   return (

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { GraduationCap, Loader2, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -112,11 +112,11 @@ export default function SignUpPage() {
             <GraduationCap className="h-8 w-8 text-blue-600" />
             <span className="text-2xl font-bold text-gray-900">Ignou Study Guide</span>
           </div>
-          <CardTitle className="text-2xl">Create Your Account</CardTitle>
+          <h1 className="text-2xl font-semibold leading-none tracking-tight">Create Your Account</h1>
           <CardDescription>Save searches, upload materials, and access purchases</CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={submit} className="space-y-4">
+          <form action={submit} method="post" className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="firstName">First Name</Label>

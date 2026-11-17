@@ -1,0 +1,20 @@
+# IGNOU Study Guide
+
+> Study resources and academic guidance for IGNOU students.
+
+## Study resources
+- [Assignments](/assignments): Browse assignments by programme, semester, and course.
+- [Notes](/notes): Find notes and study materials by programme and course.
+- [Previous question papers](/ignou-previous-year-question-papers): Browse past IGNOU exam papers.
+- [Study materials](/study-materials): Browse books and downloadable resources.
+- [Browse programmes](/browse): Find course resources by IGNOU programme.
+
+## Student services
+- [Grade card guide](/gradecard): Check grade card information.
+- [Exam resources](/exam-resources): Find results, date sheets, and hall-ticket information.
+- [Student support](/support): Get help with study materials and accounts.
+- [Frequently asked questions](/faq): Read answers to common questions.
+- [Contact](/contact): Contact the IGNOU Study Guide team.
+
+## About
+- [About IGNOU Study Guide](/about)

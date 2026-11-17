@@ -5,6 +5,13 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Input } from "@/components/ui/input"
 import { GraduationCap, Search, HelpCircle, MessageCircle } from "lucide-react"
 import { SlidingNavbar } from "@/components/sliding-navbar"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "IGNOU Study Guide FAQs",
+  description: "Answers about IGNOU assignments, study materials, payments, and student accounts.",
+  alternates: { canonical: "/faq" },
+}
 
 export default function FAQPage() {
   const faqCategories = [
@@ -228,7 +235,7 @@ export default function FAQPage() {
                 <CardDescription>Browse our comprehensive help documentation</CardDescription>
               </CardHeader>
               <CardContent>
-                <Link href="/help">
+                <Link href="/support">
                   <Button variant="outline" className="w-full">
                     Visit Help Center
                   </Button>
@@ -259,7 +266,7 @@ export default function FAQPage() {
         <div className="container mx-auto">
           <h2 className="text-3xl font-bold text-center text-gray-900 mb-12">Popular Help Topics</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
-            <Link href="/help/assignments">
+            <Link href="/assignments">
               <Card className="hover:shadow-md transition-shadow cursor-pointer">
                 <CardContent className="pt-6 text-center">
                   <h3 className="font-semibold text-blue-600">Assignment Help</h3>
@@ -268,7 +275,7 @@ export default function FAQPage() {
               </Card>
             </Link>
 
-            <Link href="/help/payments">
+            <Link href="/support">
               <Card className="hover:shadow-md transition-shadow cursor-pointer">
                 <CardContent className="pt-6 text-center">
                   <h3 className="font-semibold text-green-600">Payment Issues</h3>
@@ -277,7 +284,7 @@ export default function FAQPage() {
               </Card>
             </Link>
 
-            <Link href="/help/account">
+            <Link href="/signin?returnTo=%2Fprofile">
               <Card className="hover:shadow-md transition-shadow cursor-pointer">
                 <CardContent className="pt-6 text-center">
                   <h3 className="font-semibold text-purple-600">Account Management</h3>
@@ -286,7 +293,7 @@ export default function FAQPage() {
               </Card>
             </Link>
 
-            <Link href="/help/technical">
+            <Link href="/support">
               <Card className="hover:shadow-md transition-shadow cursor-pointer">
                 <CardContent className="pt-6 text-center">
                   <h3 className="font-semibold text-orange-600">Technical Support</h3>

@@ -174,8 +174,8 @@ export function SlidingNavbar() {
             </div>
 
             <div className="flex shrink-0 items-center gap-1">
-              <Link href="/cart">
-                <Button variant="outline" className="relative h-8 px-2 hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent xl:px-3">
+              <Link href="/cart" aria-label={`Shopping cart${cartCount > 0 ? `, ${cartCount} items` : ''}`}>
+                <Button aria-label={`Shopping cart${cartCount > 0 ? `, ${cartCount} items` : ''}`} variant="outline" className="relative h-8 px-2 hover:bg-blue-50 hover:border-blue-300 text-xs transition-all duration-300 bg-transparent xl:px-3">
                   <ShoppingCart className="mr-0 h-4 w-4" />
                   
                   {cartCount > 0 && (
@@ -261,8 +261,8 @@ export function SlidingNavbar() {
             </Link>
 
             <div className="flex items-center gap-1">
-              <Link href="/cart">
-                <Button variant="ghost" size="icon" className="hover:bg-blue-50 h-8 w-8 relative">
+              <Link href="/cart" aria-label={`Shopping cart${cartCount > 0 ? `, ${cartCount} items` : ''}`}>
+                <Button aria-label={`Shopping cart${cartCount > 0 ? `, ${cartCount} items` : ''}`} variant="ghost" size="icon" className="hover:bg-blue-50 h-8 w-8 relative">
                   <ShoppingCart className="h-4 w-4" />
                   {cartCount > 0 && (
                     <span className="absolute -right-1 -top-1 rounded-full bg-blue-600 px-1 py-0.5 text-[9px] font-bold text-white">
@@ -272,13 +272,13 @@ export function SlidingNavbar() {
                 </Button>
               </Link>
               <Link href={user ? "/profile" : "/signin?returnTo=%2Fprofile"}>
-                <Button variant="ghost" size="icon" className="hover:bg-blue-50 h-8 w-8">
+                <Button variant="ghost" size="icon" className="hover:bg-blue-50 h-8 w-8" aria-label="Profile">
                   <UserCircle className="h-4 w-4" />
                 </Button>
               </Link>
               <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" className="hover:bg-blue-50 h-8 w-8">
+                  <Button variant="ghost" size="icon" className="hover:bg-blue-50 h-8 w-8" aria-label="Open navigation menu">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>

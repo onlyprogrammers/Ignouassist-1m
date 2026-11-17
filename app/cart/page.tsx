@@ -4,6 +4,8 @@ import CartClient from "./cart-client"
 
 export const metadata: Metadata = {
   title: "Cart | IGNOU Study Guide",
+  description: "Review IGNOU study materials in your cart before checkout or download.",
+  alternates: { canonical: "/cart" },
 }
 
 export default function CartPage() {
